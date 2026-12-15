@@ -17,6 +17,9 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      'three-mesh-ui/keyboard': fileURLToPath(
+        new URL('./src/keyboard/index.ts', import.meta.url),
+      ),
       'three-mesh-ui': libEntry,
     },
   },

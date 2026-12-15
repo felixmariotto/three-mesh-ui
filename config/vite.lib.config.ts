@@ -1,12 +1,8 @@
-import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 
 const rootDir = fileURLToPath(new URL('..', import.meta.url))
-const tsEntry = path.resolve(rootDir, 'src/three-mesh-ui.ts')
-const jsEntry = path.resolve(rootDir, 'src/three-mesh-ui.js')
-const libEntry = fs.existsSync(tsEntry) ? tsEntry : jsEntry
 
 export default defineConfig({
   resolve: {
@@ -20,9 +16,12 @@ export default defineConfig({
     sourcemap: true,
     minify: 'terser',
     lib: {
-      entry: libEntry,
+      entry: {
+        'three-mesh-ui': path.resolve(rootDir, 'src/three-mesh-ui.ts'),
+        keyboard: path.resolve(rootDir, 'src/keyboard/index.ts'),
+      },
       formats: ['es'],
-      fileName: () => 'three-mesh-ui.js',
+      fileName: (_format, entryName) => `${entryName}.js`,
     },
     rollupOptions: {
       external: ['three', /^three\//],

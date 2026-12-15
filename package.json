@@ -8,12 +8,17 @@
   },
   "main": "./build/three-mesh-ui.js",
   "module": "./build/three-mesh-ui.js",
-  "types": "./src/types.d.ts",
+  "types": "./build/types/three-mesh-ui.d.ts",
   "exports": {
     ".": {
-      "types": "./src/types.d.ts",
+      "types": "./build/types/three-mesh-ui.d.ts",
       "import": "./build/three-mesh-ui.js",
       "default": "./build/three-mesh-ui.js"
+    },
+    "./keyboard": {
+      "types": "./build/types/keyboard/index.d.ts",
+      "import": "./build/keyboard.js",
+      "default": "./build/keyboard.js"
     },
     "./package.json": "./package.json"
   },
@@ -26,7 +31,7 @@
   "scripts": {
     "dev": "vite",
     "start": "vite --open",
-    "build": "pnpm typecheck && vite build --config config/vite.lib.config.ts",
+    "build": "pnpm typecheck && vite build --config config/vite.lib.config.ts && tsc -p tsconfig.build.json",
     "build-site": "pnpm typecheck && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",

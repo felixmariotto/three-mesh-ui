@@ -1,0 +1,223 @@
+import type { Texture } from 'three'
+import { Block, type BlockOptions } from './components/block'
+import { InlineBlock, type InlineBlockOptions } from './components/inline-block'
+import { Text, type TextOptions } from './components/text'
+import { UINode, type UINodeOptions } from './components/ui-node'
+import {
+  BackgroundSize,
+  BestFit,
+  DirtyFlag,
+  FontKerning,
+  TextType,
+} from './core/constants'
+import {
+  createFontAsset,
+  FontRegistry,
+  type AddFontParams,
+  type FontRecord,
+} from './core/font-registry'
+import { PROPERTY_REGISTRY } from './core/property-registry'
+import { StateController } from './core/state-controller'
+import { StyleStore } from './core/style-store'
+import type {
+  BackgroundSizeValue,
+  BestFitValue,
+  BorderRadiusTuple,
+  BorderRadiusValue,
+  ComponentStateDefinition,
+  Disposable,
+  FontAsset,
+  FontCharMetrics,
+  FontCommon,
+  FontDistanceField,
+  FontInfo,
+  FontJson,
+  FontKerningEntry,
+  FontKerningValue,
+  FontSubscriber,
+  StyleInput,
+  StyleProperties,
+} from './core/types'
+import {
+  createUIContext,
+  getDefaultUIContext,
+  UIContext,
+} from './core/ui-context'
+import { UpdateScheduler } from './core/update-scheduler'
+import { Keyboard } from './keyboard/keyboard'
+import {
+  getDefaultKeymapRegistry,
+  KeymapRegistry,
+} from './keyboard/keymap-registry'
+import type {
+  KeyboardKeyBlock,
+  KeyboardOptions,
+  KeyboardPanelBlock,
+  KeyCharVariant,
+  KeyItemDefinition,
+  KeymapDefinition,
+} from './keyboard/types'
+import {
+  AlignItems,
+  ContentDirection,
+  JustifyContent,
+  TextAlign,
+  Whitespace,
+  type AlignItemsValue,
+  type ContentDirectionValue,
+  type JustifyContentValue,
+  type TextAlignValue,
+  type WhitespaceValue,
+} from './layout/constants'
+import { ClippingController } from './rendering/clipping-controller'
+import { Frame } from './rendering/frame'
+import { MaterialController } from './rendering/material-controller'
+import { MSDFTextRenderer } from './rendering/text/msdf-text-renderer'
+import { TextRendererRegistry } from './rendering/text/text-renderer-registry'
+import type {
+  BuildTextMeshParams,
+  GlyphDimensions,
+  KerningLookupParams,
+  MeasureGlyphParams,
+  TextRenderer,
+} from './rendering/text/text-renderer.interface'
+
+const update = (): void => {
+  getDefaultUIContext().update()
+}
+
+export interface FontLibraryFacade {
+  addFont(name: string, json: FontJson, texture?: Texture): FontAsset
+  setFontFamily(
+    subscriber: FontSubscriber,
+    fontFamily: string | FontJson | FontAsset,
+  ): void
+  setFontTexture(
+    subscriber: FontSubscriber,
+    textureOrUrl: string | Texture,
+  ): void
+  getFontOf(subscriber: FontSubscriber): FontRecord | undefined
+}
+
+const FontLibrary: FontLibraryFacade = {
+  addFont(name: string, json: FontJson, texture?: Texture): FontAsset {
+    return getDefaultUIContext().fonts.addFont({ name, json, texture })
+  },
+  setFontFamily(
+    subscriber: FontSubscriber,
+    fontFamily: string | FontJson | FontAsset,
+  ): void {
+    getDefaultUIContext().fonts.setFontFamily(subscriber, fontFamily)
+  },
+  setFontTexture(
+    subscriber: FontSubscriber,
+    textureOrUrl: string | Texture,
+  ): void {
+    getDefaultUIContext().fonts.setFontTexture(subscriber, textureOrUrl)
+  },
+  getFontOf(subscriber: FontSubscriber): FontRecord | undefined {
+    return getDefaultUIContext().fonts.getFontOf(subscriber)
+  },
+}
+
+const ThreeMeshUI = {
+  Block,
+  Text,
+  InlineBlock,
+  Keyboard,
+  FontLibrary,
+  update,
+  TextAlign,
+  Whitespace,
+  JustifyContent,
+  AlignItems,
+  ContentDirection,
+  DirtyFlag,
+  UIContext,
+  createUIContext,
+  getDefaultUIContext,
+  KeymapRegistry,
+  getDefaultKeymapRegistry,
+  TextRendererRegistry,
+  MSDFTextRenderer,
+}
+
+export {
+  AlignItems,
+  BackgroundSize,
+  BestFit,
+  Block,
+  ClippingController,
+  ContentDirection,
+  createFontAsset,
+  createUIContext,
+  DirtyFlag,
+  FontKerning,
+  FontLibrary,
+  FontRegistry,
+  Frame,
+  getDefaultKeymapRegistry,
+  getDefaultUIContext,
+  InlineBlock,
+  JustifyContent,
+  Keyboard,
+  KeymapRegistry,
+  MaterialController,
+  MSDFTextRenderer,
+  PROPERTY_REGISTRY,
+  StateController,
+  StyleStore,
+  Text,
+  TextAlign,
+  TextRendererRegistry,
+  TextType,
+  UIContext,
+  UINode,
+  update,
+  UpdateScheduler,
+  Whitespace,
+}
+
+export type {
+  AddFontParams,
+  AlignItemsValue,
+  BackgroundSizeValue,
+  BestFitValue,
+  BlockOptions,
+  BorderRadiusTuple,
+  BorderRadiusValue,
+  BuildTextMeshParams,
+  ComponentStateDefinition,
+  ContentDirectionValue,
+  Disposable,
+  FontAsset,
+  FontCharMetrics,
+  FontCommon,
+  FontDistanceField,
+  FontInfo,
+  FontJson,
+  FontKerningEntry,
+  FontKerningValue,
+  FontRecord,
+  FontSubscriber,
+  GlyphDimensions,
+  InlineBlockOptions,
+  JustifyContentValue,
+  KerningLookupParams,
+  KeyboardKeyBlock,
+  KeyboardOptions,
+  KeyboardPanelBlock,
+  KeyCharVariant,
+  KeyItemDefinition,
+  KeymapDefinition,
+  MeasureGlyphParams,
+  StyleInput,
+  StyleProperties,
+  TextAlignValue,
+  TextOptions,
+  TextRenderer,
+  UINodeOptions,
+  WhitespaceValue,
+}
+
+export default ThreeMeshUI

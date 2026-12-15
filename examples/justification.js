@@ -5,7 +5,7 @@ import { BoxLineGeometry } from 'three/examples/jsm/geometries/BoxLineGeometry.j
 
 import Stats from 'three/examples/jsm/libs/stats.module.js'
 
-import ThreeMeshUI from '../src/three-mesh-ui.js'
+import ThreeMeshUI from 'three-mesh-ui'
 
 import FontJSON from './assets/Roboto-msdf.json'
 import FontImage from './assets/Roboto-msdf.png'

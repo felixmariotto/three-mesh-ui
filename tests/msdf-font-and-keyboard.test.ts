@@ -1,6 +1,12 @@
 import { Mesh, Texture } from 'three'
 import { beforeAll, describe, expect, it } from 'vitest'
-import ThreeMeshUI, { Block, FontLibrary, Keyboard, Text } from 'three-mesh-ui'
+import ThreeMeshUI, {
+  Block,
+  FontLibrary,
+  Keyboard,
+  Text,
+  type FontJson,
+} from 'three-mesh-ui'
 import robotoJson from '../examples/assets/Roboto-msdf.json'
 
 const TEST_FONT_NAME = 'RobotoVitest'
@@ -14,7 +20,7 @@ beforeAll(() => {
   sharedFontTexture = new Texture(canvas)
   FontLibrary.addFont(
     TEST_FONT_NAME,
-    structuredClone(robotoJson) as Record<string, unknown>,
+    structuredClone(robotoJson) as unknown as FontJson,
     sharedFontTexture,
   )
 })

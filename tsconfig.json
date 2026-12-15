@@ -7,8 +7,6 @@
     "skipLibCheck": true,
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
-    "allowJs": true,
-    "checkJs": false,
     "resolveJsonModule": true,
     "isolatedModules": true,
     "moduleDetection": "force",
@@ -20,13 +18,13 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "three-mesh-ui": ["./src/types.d.ts"]
+      "three-mesh-ui": ["./src/three-mesh-ui.ts"],
+      "three-mesh-ui/keyboard": ["./src/keyboard/index.ts"]
     }
   },
   "include": [
     "src/**/*.ts",
     "src/**/*.d.ts",
-    "src/**/*.js",
     "config/**/*.ts",
     "tests/**/*.ts",
     "vite.config.ts"

@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { BoxLineGeometry } from 'three/examples/jsm/geometries/BoxLineGeometry.js'
 import { TextureLoader } from 'three'
 
-import ThreeMeshUI from '../src/three-mesh-ui.js'
+import ThreeMeshUI from 'three-mesh-ui'
 
 import FontJSON from './assets/Roboto-msdf.json'
 import FontImage from './assets/Roboto-msdf.png'
