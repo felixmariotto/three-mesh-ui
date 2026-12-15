@@ -12,6 +12,7 @@ export declare class Text extends UINode {
     inlines: InlineGlyph[] | null;
     fitFontSize: number | undefined;
     textContent: Mesh | null;
+    private activeTextType;
     constructor(options?: TextOptions);
     parseParams(): void;
     updateLayout(): void;

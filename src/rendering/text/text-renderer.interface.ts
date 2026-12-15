@@ -27,9 +27,16 @@ export interface BuildTextMeshParams {
   readonly material: Material
 }
 
+export interface UpdateTextMeshParams {
+  readonly mesh: Mesh
+  readonly inlines: readonly InlineGlyph[]
+  readonly font: FontAsset
+}
+
 export interface TextRenderer {
   readonly type: string
   measureGlyph(params: MeasureGlyphParams): GlyphDimensions
   getKerning(params: KerningLookupParams): number
   buildMesh(params: BuildTextMeshParams): Mesh
+  updateMesh?(params: UpdateTextMeshParams): boolean
 }

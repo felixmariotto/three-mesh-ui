@@ -21,6 +21,7 @@ export class Text extends UINode {
   inlines: InlineGlyph[] | null = null
   fitFontSize: number | undefined = undefined
   textContent: Mesh | null = null
+  private activeTextType: string | null = null
 
   constructor(options?: TextOptions) {
     super(options)
@@ -33,35 +34,67 @@ export class Text extends UINode {
   }
 
   updateLayout(): void {
-    this.disposeTextMesh()
+    const font = this.getFontAsset()
+    const textType = this.getTextType()
+    const renderer = this.context.textRenderers.get(textType)
 
-    if (this.inlines) {
-      const font = this.getFontAsset()
-      const textType = this.getTextType()
-      const renderer = this.context.textRenderers.get(textType)
+    if (this.inlines && font && renderer) {
+      const canReuse =
+        this.textContent !== null
+        && this.activeTextType === textType
+        && typeof renderer.updateMesh === 'function'
 
-      if (font && renderer) {
+      let reused = false
+
+      if (canReuse && this.textContent && renderer.updateMesh) {
+        reused = renderer.updateMesh({
+          mesh: this.textContent,
+          inlines: this.inlines,
+          font,
+        })
+      }
+
+      if (!reused) {
+        this.disposeTextMesh()
+
         const mesh = renderer.buildMesh({
           inlines: this.inlines,
           font,
           material: this.materials.getTextMaterial(),
         })
 
-        const depth = this.getParentsNumber()
-
-        mesh.renderOrder = depth * 2 + 1
-        this.materials.updateDepthLayer(depth)
         mesh.onBeforeRender = () => {
           this.materials.setClippingPlanes(this.getClippingPlanes())
         }
 
         this.textContent = mesh
+        this.activeTextType = textType
+        this.add(mesh)
+      }
+
+      if (this.textContent) {
+        const depth = this.getParentsNumber()
+
+        this.textContent.renderOrder = depth * 2 + 1
+        this.materials.updateDepthLayer(depth)
         this.materials.updateTextUniforms({
           fontTexture: this.getFontTexture(),
           fontAsset: font,
         })
-        this.add(mesh)
       }
+    } else if (
+      this.textContent !== null
+      && this.activeTextType === textType
+      && font
+      && renderer?.updateMesh
+    ) {
+      renderer.updateMesh({
+        mesh: this.textContent,
+        inlines: [],
+        font,
+      })
+    } else {
+      this.disposeTextMesh()
     }
 
     this.position.z = this.getOffset()
@@ -174,5 +207,6 @@ export class Text extends UINode {
     this.remove(this.textContent)
     this.textContent.geometry.dispose()
     this.textContent = null
+    this.activeTextType = null
   }
 }
