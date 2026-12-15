@@ -41,41 +41,41 @@ const TEXT2 = [
 let scene, camera, renderer, controls, stats
 const innerContainers = []
 
-window.addEventListener( 'load', init )
-window.addEventListener( 'resize', onWindowResize )
+window.addEventListener('load', init)
+window.addEventListener('resize', onWindowResize)
 
 //
 
 function init() {
 
   scene = new THREE.Scene()
-  scene.background = new THREE.Color( 0x505050 )
+  scene.background = new THREE.Color(0x505050)
 
-  camera = new THREE.PerspectiveCamera( 60, WIDTH / HEIGHT, 0.1, 100 )
+  camera = new THREE.PerspectiveCamera(60, WIDTH / HEIGHT, 0.1, 100)
 
-  renderer = new THREE.WebGLRenderer( { antialias: true } )
-  renderer.setPixelRatio( window.devicePixelRatio )
-  renderer.setSize( WIDTH, HEIGHT )
+  renderer = new THREE.WebGLRenderer({ antialias: true })
+  renderer.setPixelRatio(window.devicePixelRatio)
+  renderer.setSize(WIDTH, HEIGHT)
   renderer.xr.enabled = true
-  document.body.appendChild( VRButton.createButton( renderer ) )
-  document.body.appendChild( renderer.domElement )
+  document.body.appendChild(VRButton.createButton(renderer))
+  document.body.appendChild(renderer.domElement)
 
   stats = new Stats()
-  document.body.appendChild( stats.dom )
+  document.body.appendChild(stats.dom)
 
-  controls = new OrbitControls( camera, renderer.domElement )
-  camera.position.set( 0, 1.6, 1.5 )
-  controls.target = new THREE.Vector3( 0, 1, -1.8 )
+  controls = new OrbitControls(camera, renderer.domElement)
+  camera.position.set(0, 1.6, 1.5)
+  controls.target = new THREE.Vector3(0, 1, -1.8)
   controls.update()
 
   // ROOM
 
   const room = new THREE.LineSegments(
-    new BoxLineGeometry( 6, 6, 6, 10, 10, 10 ).translate( 0, 3, 0 ),
-    new THREE.LineBasicMaterial( { color: 0x808080 } )
+    new BoxLineGeometry(6, 6, 6, 10, 10, 10).translate(0, 3, 0),
+    new THREE.LineBasicMaterial({ color: 0x808080 })
   )
 
-  scene.add( room )
+  scene.add(room)
 
   // TEXT PANEL
 
@@ -83,7 +83,7 @@ function init() {
 
   //
 
-  renderer.setAnimationLoop( loop )
+  renderer.setAnimationLoop(loop)
 
 }
 
@@ -91,38 +91,38 @@ function init() {
 
 function makeTextPanel() {
 
-  const warningContainer = new ThreeMeshUI.Block( {
+  const warningContainer = new ThreeMeshUI.Block({
     padding: 0.05,
-    backgroundColor: new THREE.Color( 0xf1c232 ),
+    backgroundColor: new THREE.Color(0xf1c232),
     backgroundOpacity: 1,
     borderRadius: 0.05,
     borderWidth: 0.02,
     borderOpacity: 1,
-    borderColor: new THREE.Color( 'orange' ),
-    fontColor: new THREE.Color( 0x333333 ),
+    borderColor: new THREE.Color('orange'),
+    fontColor: new THREE.Color(0x333333),
     fontFamily: FontJSON,
     fontTexture: FontImage,
     width: 4,
     height: 0.35
-  } )
+  })
 
-  warningContainer.position.set( 0, 0.35, -1 )
+  warningContainer.position.set(0, 0.35, -1)
   warningContainer.rotation.x = -0.55
-  scene.add( warningContainer )
+  scene.add(warningContainer)
 
-  const warningTextBlock = new ThreeMeshUI.Text( {
+  const warningTextBlock = new ThreeMeshUI.Text({
     content: '* Warning - The Best Fit functionality is computationally expensive and therefore should not be used if you intend to update the container size every frame. ' +
 			'If you do need to update the container while using this functionality, it may be wise to only do so at intervals.',
     fontSize: 0.075
-  } )
+  })
 
-  warningContainer.add( warningTextBlock )
+  warningContainer.add(warningTextBlock)
 
-  for ( let i = 0; i < 4; i++ ) {
+  for (let i = 0; i < 4; i++) {
 
     let bestFit
 
-    switch ( i ) {
+    switch (i) {
 
       case 0:
         bestFit = 'none'
@@ -139,77 +139,77 @@ function makeTextPanel() {
 
     }
 
-    const titleContainer = new ThreeMeshUI.Block( {
+    const titleContainer = new ThreeMeshUI.Block({
       padding: 0.05,
-      backgroundColor: new THREE.Color( 0xd9d9d9 ),
+      backgroundColor: new THREE.Color(0xd9d9d9),
       backgroundOpacity: 1,
       borderRadius: 0.05,
-      fontColor: new THREE.Color( 0x111111 ),
+      fontColor: new THREE.Color(0x111111),
       fontFamily: FontJSON,
       fontTexture: FontImage,
       width: 1.1,
       height: 0.15
-    } )
+    })
 
-    titleContainer.position.set( -1.725 + 1.15 * i, 1.8, -2 )
+    titleContainer.position.set(-1.725 + 1.15 * i, 1.8, -2)
 
-    scene.add( titleContainer )
+    scene.add(titleContainer)
 
-    const titleTextBlock = new ThreeMeshUI.Text( {
-      content: HEADER_TEXT[ i ],
+    const titleTextBlock = new ThreeMeshUI.Text({
+      content: HEADER_TEXT[i],
       fontSize: 0.075
-    } )
+    })
 
-    titleContainer.add( titleTextBlock )
+    titleContainer.add(titleTextBlock)
 
-    const outerContainer = new ThreeMeshUI.Block( {
+    const outerContainer = new ThreeMeshUI.Block({
       padding: 0.05,
-      backgroundColor: new THREE.Color( 0xd9d9d9 ),
+      backgroundColor: new THREE.Color(0xd9d9d9),
       backgroundOpacity: 0.5,
       borderRadius: 0.05,
       borderWidth: 0.01,
       borderOpacity: 1,
-      borderColor: new THREE.Color( 0x333333 ),
+      borderColor: new THREE.Color(0x333333),
       justifyContent: 'end',
       alignItems: 'end',
-      fontColor: new THREE.Color( 0x111111 ),
+      fontColor: new THREE.Color(0x111111),
       fontFamily: FontJSON,
       fontTexture: FontImage,
       width: 1.1,
       height: 0.95
-    } )
+    })
 
-    outerContainer.position.set( -1.725 + 1.15 * i, 1, -1.8 )
+    outerContainer.position.set(-1.725 + 1.15 * i, 1, -1.8)
     outerContainer.rotation.x = -0.55
-    scene.add( outerContainer )
+    scene.add(outerContainer)
 
     //
 
-    const innerContainer = new ThreeMeshUI.Block( {
+    const innerContainer = new ThreeMeshUI.Block({
       width: 1,
       height: 0.7,
       padding: 0.05,
-      backgroundColor: new THREE.Color( 0xffffff ),
+      backgroundColor: new THREE.Color(0xffffff),
       backgroundOpacity: 0.5,
       bestFit: bestFit
-    } )
+    })
 
-    outerContainer.add( innerContainer )
-    innerContainers.push( innerContainer )
+    outerContainer.add(innerContainer)
+    innerContainers.push(innerContainer)
 
-    const firstTextBlock = new ThreeMeshUI.Text( {
-      content: TEXT1[ i ],
+    const firstTextBlock = new ThreeMeshUI.Text({
+      content: TEXT1[i],
       fontSize: 0.085
-    } )
+    })
 
-    innerContainer.add( firstTextBlock )
+    innerContainer.add(firstTextBlock)
 
-    const secondTextBlock = new ThreeMeshUI.Text( {
-      content: TEXT2[ i ],
+    const secondTextBlock = new ThreeMeshUI.Text({
+      content: TEXT2[i],
       fontSize: 0.066
-    } )
+    })
 
-    innerContainer.add( secondTextBlock )
+    innerContainer.add(secondTextBlock)
 
   }
 
@@ -221,7 +221,7 @@ function onWindowResize() {
 
   camera.aspect = window.innerWidth / window.innerHeight
   camera.updateProjectionMatrix()
-  renderer.setSize( window.innerWidth, window.innerHeight )
+  renderer.setSize(window.innerWidth, window.innerHeight)
 
 }
 
@@ -232,14 +232,14 @@ function loop() {
 
   const now = Date.now()
 
-  innerContainers.forEach( innerContainer => {
+  innerContainers.forEach(innerContainer => {
 
-    innerContainer.set( {
-      width: Math.sin( now / 1000 ) * 0 + 1,
-      height: Math.sin( now / 500 ) * 0.25 + 0.6
-    } )
+    innerContainer.set({
+      width: Math.sin(now / 1000) * 0 + 1,
+      height: Math.sin(now / 500) * 0.25 + 0.6
+    })
 
-  } )
+  })
 
   // Don't forget, ThreeMeshUI must be updated manually.
   // This has been introduced in version 3.0.0 in order
@@ -247,7 +247,7 @@ function loop() {
   ThreeMeshUI.update()
 
   controls.update()
-  renderer.render( scene, camera )
+  renderer.render(scene, camera)
   stats.update()
 
 }

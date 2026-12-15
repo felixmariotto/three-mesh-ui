@@ -6,6 +6,7 @@ tests/
 dist/
 coverage/
 .github/
+.vscode/
 Procfile
 vite.config.ts
 tsconfig.json

@@ -23,44 +23,40 @@ export default {
   justifyContent,
   textAlign,
   textType: 'MSDF',
-  fontColor: new Color( 0xffffff ),
+  fontColor: new Color(0xffffff),
   fontOpacity: 1,
   fontPXRange: 4,
   fontSupersampling: true,
   borderRadius: 0.01,
   borderWidth: 0,
-  borderColor: new Color( 'black' ),
+  borderColor: new Color('black'),
   borderOpacity: 1,
   backgroundSize: 'cover',
-  backgroundColor: new Color( 0x222222 ),
-  backgroundWhiteColor: new Color( 0xffffff ),
+  backgroundColor: new Color(0x222222),
+  backgroundWhiteColor: new Color(0xffffff),
   backgroundOpacity: 0.8,
   backgroundOpaqueOpacity: 1.0,
-  // this default value is a function to avoid initialization issues (see issue #126)
+  // this default value is a function to avoid initialization
+  // issues (see issue #126)
   getDefaultTexture,
   hiddenOverflow: false,
   letterSpacing: 0
 }
 
-//
-
 let defaultTexture
 
 function getDefaultTexture() {
 
-  if ( !defaultTexture ) {
-
-    const ctx = document.createElement( 'canvas' ).getContext( '2d' )
+  if (!defaultTexture) {
+    const ctx = document.createElement('canvas').getContext('2d')
 
     ctx.canvas.width = 1
     ctx.canvas.height = 1
     ctx.fillStyle = '#ffffff'
-    ctx.fillRect( 0, 0, 1, 1 )
-    defaultTexture = new CanvasTexture( ctx.canvas )
+    ctx.fillRect(0, 0, 1, 1)
+    defaultTexture = new CanvasTexture(ctx.canvas)
     defaultTexture.isDefault = true
-
   }
 
   return defaultTexture
-
 }

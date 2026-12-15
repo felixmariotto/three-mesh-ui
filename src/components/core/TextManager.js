@@ -3,7 +3,8 @@ import MSDFText from '../../content/MSDFText.js'
 /**
 
 Job:
-- Routing the request for Text dimensions and Text creation depending on Text type.
+- Routing the request for Text dimensions and Text creation depending
+on Text type.
 
 Knows:
 - this component's textType attribute
@@ -15,87 +16,69 @@ More information here :
 https://github.com/felixmariotto/three-mesh-ui/wiki/Using-a-custom-text-type
 
  */
-export default function TextManager( Base ) {
+export default function TextManager(Base) {
 
   return class TextManager extends Base {
 
     createText() {
 
-      const mesh = ( () => {
+      const mesh = (() => {
 
-        switch ( this.getTextType() ) {
-
+        switch (this.getTextType()) {
           case 'MSDF' :
-            return MSDFText.buildText.call( this )
-
+            return MSDFText.buildText.call(this)
           default :
-            console.warn( `'${this.getTextType()}' is not a supported text type.\nSee https://github.com/felixmariotto/three-mesh-ui/wiki/Using-a-custom-text-type` )
+            console.warn(`'${this.getTextType()}' is not a supported text type.\nSee https://github.com/felixmariotto/three-mesh-ui/wiki/Using-a-custom-text-type`)
             break
-
         }
-
-      } )()
+      })()
 
       mesh.renderOrder = Infinity
-
       // This is for hiddenOverflow to work
       mesh.onBeforeRender = () => {
 
-        if ( this.updateClippingPlanes ) {
-
+        if (this.updateClippingPlanes) {
           this.updateClippingPlanes()
-
         }
-
       }
 
       return mesh
-
     }
 
     /**
-		 * Called by Text to get the dimensions of a particular glyph,
-		 * in order for InlineManager to compute its position
-		 */
-    getGlyphDimensions( options ) {
+     * Called by Text to get the dimensions of a particular glyph,
+     * in order for InlineManager to compute its position
+     */
+    getGlyphDimensions(options) {
 
-      switch ( options.textType ) {
+      switch (options.textType) {
 
         case 'MSDF' :
-
-          return MSDFText.getGlyphDimensions( options )
-
+          return MSDFText.getGlyphDimensions(options)
         default :
-          console.warn( `'${options.textType}' is not a supported text type.\nSee https://github.com/felixmariotto/three-mesh-ui/wiki/Using-a-custom-text-type` )
+          console.warn(`'${options.textType}' is not a supported text type.\nSee https://github.com/felixmariotto/three-mesh-ui/wiki/Using-a-custom-text-type`)
           break
-
       }
-
     }
 
 
     /**
-		 * Called by Text to get the amount of kerning for pair of glyph
-		 * @param textType
-		 * @param font
-		 * @param glyphPair
-		 * @returns {number}
-		 */
-    getGlyphPairKerning( textType, font, glyphPair ) {
+   * Called by Text to get the amount of kerning for pair of glyph
+   * @param textType
+   * @param font
+   * @param glyphPair
+   * @returns {number}
+   */
+    getGlyphPairKerning(textType, font, glyphPair) {
 
-      switch ( textType ) {
-
+      switch (textType) {
         case 'MSDF' :
-
-          return MSDFText.getGlyphPairKerning( font, glyphPair )
-
+          return MSDFText.getGlyphPairKerning(font, glyphPair)
         default :
-          console.warn( `'${textType}' is not a supported text type.\nSee https://github.com/felixmariotto/three-mesh-ui/wiki/Using-a-custom-text-type` )
+          console.warn(`'${textType}' is not a supported text type.\nSee https://github.com/felixmariotto/three-mesh-ui/wiki/Using-a-custom-text-type`)
+
           break
-
       }
-
     }
   }
-
 }

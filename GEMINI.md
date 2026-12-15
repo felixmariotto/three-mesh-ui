@@ -10,6 +10,9 @@ All AI agents must respect the strict style guide enforced in the project:
 - **Control Structures**: Always wrap control structures (`if`, `for`, `switch`, etc.) in braces `{}`. No single-line shorthand statement structures.
 - **Vertical Spacing**: Ensure there is one empty line before and after control structures and variable declaration blocks (`const`, `let`, `var`).
 - **Inline Objects**: Always add whitespace padding inside inline object declarations, e.g., `{ key: 'value' }`.
+- **Parentheses Spacing**: Never add spaces inside parentheses in functions, control structures (`if`, `for`, `while`, `switch`), class methods/constructors, or calls, e.g., `(param)` instead of `( param )`.
+- **Brackets Spacing**: Never add spaces inside square brackets for arrays or computed property access, e.g., `[1]`, `[1, 2]`, `arr[0]` instead of `[ 1 ]` or `arr[ 0 ]`.
+- **Blocks & Keywords Spacing**: Always add a space before block opening braces (`{`) and around keywords (`if (`, `else {`, `for (`, `while (`, `switch (`, `function fn() {`, `class Foo {`).
 - **End of File**: All files must end with exactly one blank line.
 - **Max column**: The code must be kept within 80 columns (`@stylistic/max-len: 80`).
 

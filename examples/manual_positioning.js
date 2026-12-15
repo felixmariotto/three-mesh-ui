@@ -32,43 +32,43 @@ let scene, camera, renderer, controls
 let outerContainer, innerContainer
 let text
 
-window.addEventListener( 'load', init )
-window.addEventListener( 'resize', onWindowResize )
+window.addEventListener('load', init)
+window.addEventListener('resize', onWindowResize)
 
 //
 
 function init() {
 
   scene = new THREE.Scene()
-  scene.background = new THREE.Color( 0x505050 )
+  scene.background = new THREE.Color(0x505050)
 
-  camera = new THREE.PerspectiveCamera( 60, WIDTH / HEIGHT, 0.1, 100 )
+  camera = new THREE.PerspectiveCamera(60, WIDTH / HEIGHT, 0.1, 100)
 
-  renderer = new THREE.WebGLRenderer( {
+  renderer = new THREE.WebGLRenderer({
     antialias: true
-  } )
-  renderer.setPixelRatio( window.devicePixelRatio )
-  renderer.setSize( WIDTH, HEIGHT )
+  })
+  renderer.setPixelRatio(window.devicePixelRatio)
+  renderer.setSize(WIDTH, HEIGHT)
   renderer.xr.enabled = true
-  document.body.appendChild( VRButton.createButton( renderer ) )
-  document.body.appendChild( renderer.domElement )
+  document.body.appendChild(VRButton.createButton(renderer))
+  document.body.appendChild(renderer.domElement)
 
   // stats = new Stats();
   // document.body.appendChild( stats.dom );
 
-  controls = new OrbitControls( camera, renderer.domElement )
-  camera.position.set( 0, 1.6, 0 )
-  controls.target = new THREE.Vector3( 0, 1, -1.8 )
+  controls = new OrbitControls(camera, renderer.domElement)
+  camera.position.set(0, 1.6, 0)
+  controls.target = new THREE.Vector3(0, 1, -1.8)
   controls.update()
 
   // ROOM
 
   const room = new THREE.LineSegments(
-    new BoxLineGeometry( 6, 6, 6, 10, 10, 10 ).translate( 0, 3, 0 ),
-    new THREE.LineBasicMaterial( { color: 0x808080 } )
+    new BoxLineGeometry(6, 6, 6, 10, 10, 10).translate(0, 3, 0),
+    new THREE.LineBasicMaterial({ color: 0x808080 })
   )
 
-  scene.add( room )
+  scene.add(room)
 
   // TEXT PANEL
 
@@ -76,7 +76,7 @@ function init() {
 
   //
 
-  renderer.setAnimationLoop( loop )
+  renderer.setAnimationLoop(loop)
 
 }
 
@@ -84,54 +84,54 @@ function init() {
 
 function makeTextPanel() {
 
-  outerContainer = new ThreeMeshUI.Block( {
+  outerContainer = new ThreeMeshUI.Block({
     padding: 0.05,
-    backgroundColor: new THREE.Color( 0xd9d9d9 ),
+    backgroundColor: new THREE.Color(0xd9d9d9),
     backgroundOpacity: 0.5,
     justifyContent: 'end',
     alignItems: 'end',
-    fontColor: new THREE.Color( 0x333333 ),
+    fontColor: new THREE.Color(0x333333),
     fontFamily: FontJSON,
     fontTexture: FontImage
-  } )
+  })
 
-  outerContainer.position.set( 0, 1, -1.8 )
+  outerContainer.position.set(0, 1, -1.8)
   outerContainer.rotation.x = -0.55
-  scene.add( outerContainer )
+  scene.add(outerContainer)
 
   //
 
-  innerContainer = new ThreeMeshUI.Block( {
-    backgroundColor: new THREE.Color( 0xffffff ),
+  innerContainer = new ThreeMeshUI.Block({
+    backgroundColor: new THREE.Color(0xffffff),
     backgroundOpacity: 0.5
-  } )
+  })
 
-  outerContainer.add( innerContainer )
+  outerContainer.add(innerContainer)
 
   //
 
-  makeAbsoluteBlock( 'set .autoLayout = false', -0.1, 0.15 )
-  makeAbsoluteBlock( 'on a Block component', 0.1, 0.05 )
-  makeAbsoluteBlock( 'to make three-mesh-ui', -0.1, -0.05 )
-  makeAbsoluteBlock( 'skip its automatic layout', 0.1, -0.15 )
+  makeAbsoluteBlock('set .autoLayout = false', -0.1, 0.15)
+  makeAbsoluteBlock('on a Block component', 0.1, 0.05)
+  makeAbsoluteBlock('to make three-mesh-ui', -0.1, -0.05)
+  makeAbsoluteBlock('skip its automatic layout', 0.1, -0.15)
 
 }
 
-function makeAbsoluteBlock( string, x, y ) {
+function makeAbsoluteBlock(string, x, y) {
 
-  text = new ThreeMeshUI.Block( {
+  text = new ThreeMeshUI.Block({
     height: 0.08,
     width: 0.6,
     justifyContent: 'center',
     backgroundOpacity: 0.2
-  } )
+  })
 
-  text.add( new ThreeMeshUI.Text( { content: string } ) )
+  text.add(new ThreeMeshUI.Text({ content: string }))
 
   text.autoLayout = false
-  text.position.set( x, y, 0 )
+  text.position.set(x, y, 0)
 
-  innerContainer.add( text )
+  innerContainer.add(text)
 
 }
 
@@ -141,7 +141,7 @@ function onWindowResize() {
 
   camera.aspect = window.innerWidth / window.innerHeight
   camera.updateProjectionMatrix()
-  renderer.setSize( window.innerWidth, window.innerHeight )
+  renderer.setSize(window.innerWidth, window.innerHeight)
 
 }
 
@@ -152,15 +152,15 @@ function loop() {
 
   const now = Date.now()
 
-  innerContainer.set( {
-    width: Math.sin( now / 1000 ) * 0.25 + 1.2,
-    height: Math.sin( now / 500 ) * 0.15 + 0.7
-  } )
+  innerContainer.set({
+    width: Math.sin(now / 1000) * 0.25 + 1.2,
+    height: Math.sin(now / 500) * 0.15 + 0.7
+  })
 
-  outerContainer.set( {
-    width: Math.sin( now / 1200 ) * 0.25 + 1.8,
+  outerContainer.set({
+    width: Math.sin(now / 1200) * 0.25 + 1.8,
     height: 1.4
-  } )
+  })
 
   // Don't forget, ThreeMeshUI must be updated manually.
   // This has been introduced in version 3.0.0 in order
@@ -168,6 +168,6 @@ function loop() {
   ThreeMeshUI.update()
 
   controls.update()
-  renderer.render( scene, camera )
+  renderer.render(scene, camera)
 
 }

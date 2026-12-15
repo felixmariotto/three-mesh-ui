@@ -13,40 +13,40 @@ const HEIGHT = window.innerHeight
 
 let scene, camera, renderer, controls, panel
 
-window.addEventListener( 'load', init )
-window.addEventListener( 'resize', onWindowResize )
+window.addEventListener('load', init)
+window.addEventListener('resize', onWindowResize)
 
 //
 
 function init() {
 
   scene = new THREE.Scene()
-  scene.background = new THREE.Color( 0x505050 )
+  scene.background = new THREE.Color(0x505050)
 
-  camera = new THREE.PerspectiveCamera( 60, WIDTH / HEIGHT, 0.1, 100 )
+  camera = new THREE.PerspectiveCamera(60, WIDTH / HEIGHT, 0.1, 100)
 
-  renderer = new THREE.WebGLRenderer( {
+  renderer = new THREE.WebGLRenderer({
     antialias: true
-  } )
-  renderer.setPixelRatio( window.devicePixelRatio )
-  renderer.setSize( WIDTH, HEIGHT )
+  })
+  renderer.setPixelRatio(window.devicePixelRatio)
+  renderer.setSize(WIDTH, HEIGHT)
   renderer.xr.enabled = true
-  document.body.appendChild( VRButton.createButton( renderer ) )
-  document.body.appendChild( renderer.domElement )
+  document.body.appendChild(VRButton.createButton(renderer))
+  document.body.appendChild(renderer.domElement)
 
-  controls = new OrbitControls( camera, renderer.domElement )
-  camera.position.set( 0, 1.6, 0 )
-  controls.target = new THREE.Vector3( 0, 1, -1.8 )
+  controls = new OrbitControls(camera, renderer.domElement)
+  camera.position.set(0, 1.6, 0)
+  controls.target = new THREE.Vector3(0, 1, -1.8)
   controls.update()
 
   // ROOM
 
   const room = new THREE.LineSegments(
-    new BoxLineGeometry( 6, 6, 6, 10, 10, 10 ).translate( 0, 3, 0 ),
-    new THREE.LineBasicMaterial( { color: 0x808080 } )
+    new BoxLineGeometry(6, 6, 6, 10, 10, 10).translate(0, 3, 0),
+    new THREE.LineBasicMaterial({ color: 0x808080 })
   )
 
-  scene.add( room )
+  scene.add(room)
 
   // TEXT PANEL
 
@@ -54,7 +54,7 @@ function init() {
 
   //
 
-  renderer.setAnimationLoop( loop )
+  renderer.setAnimationLoop(loop)
 
 }
 
@@ -62,7 +62,7 @@ function init() {
 
 function makeTextPanel() {
 
-  panel = new ThreeMeshUI.Block( {
+  panel = new ThreeMeshUI.Block({
     width: 1,
     height: 0.8,
     fontSize: 0.055,
@@ -70,18 +70,18 @@ function makeTextPanel() {
     textAlign: 'center',
     fontFamily: FontJSON,
     fontTexture: FontImage
-  } )
+  })
 
-  panel.position.set( 0, 1, -1.8 )
+  panel.position.set(0, 1, -1.8)
   panel.rotation.x = -0.55
-  scene.add( panel )
+  scene.add(panel)
 
   //
 
   panel.add(
-    new ThreeMeshUI.Text( {
+    new ThreeMeshUI.Text({
       content: 'Block.borderRadius\n\nBlock.borderWidth\n\nBlock.borderColor\n\nBlock.borderOpacity',
-    } )
+    })
   )
 
 }
@@ -92,7 +92,7 @@ function onWindowResize() {
 
   camera.aspect = window.innerWidth / window.innerHeight
   camera.updateProjectionMatrix()
-  renderer.setSize( window.innerWidth, window.innerHeight )
+  renderer.setSize(window.innerWidth, window.innerHeight)
 
 }
 
@@ -100,12 +100,12 @@ function onWindowResize() {
 
 function loop() {
 
-  panel.set( {
-    borderRadius: [ 0, 0.2 + 0.2 * Math.sin( Date.now() / 500 ), 0, 0 ],
-    borderWidth: 0.05 - 0.06 * Math.sin( Date.now() / 500 ),
-    borderColor: new THREE.Color( 0.5 + 0.5 * Math.sin( Date.now() / 500 ), 0.5, 1 ),
+  panel.set({
+    borderRadius: [0, 0.2 + 0.2 * Math.sin(Date.now() / 500), 0, 0],
+    borderWidth: 0.05 - 0.06 * Math.sin(Date.now() / 500),
+    borderColor: new THREE.Color(0.5 + 0.5 * Math.sin(Date.now() / 500), 0.5, 1),
     borderOpacity: 1
-  } )
+  })
 
   // Don't forget, ThreeMeshUI must be updated manually.
   // This has been introduced in version 3.0.0 in order
@@ -113,6 +113,6 @@ function loop() {
   ThreeMeshUI.update()
 
   controls.update()
-  renderer.render( scene, camera )
+  renderer.render(scene, camera)
 
 }

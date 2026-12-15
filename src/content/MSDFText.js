@@ -4,7 +4,6 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import MSDFGlyph from './MSDFGlyph.js'
 
 /**
-
 Job:
 - Computing glyphs dimensions according to this component's font and content
 - Create the text Mesh (call MSDFGlyph for each letter)
@@ -12,40 +11,31 @@ Job:
 Knows:
 - The Text component for which it creates Meshes
 - The parameters of the text mesh it must return
-
  */
 
-function getGlyphDimensions( options ) {
-
+function getGlyphDimensions(options) {
   const FONT = options.font
-
   const FONT_SIZE = options.fontSize
-
   const GLYPH = options.glyph
-
   const SCALE_MULT = FONT_SIZE / FONT.info.size
-
-  //
-
-  const charOBJ = FONT.chars.find( charOBJ => charOBJ.char === GLYPH )
-
+  const charOBJ = FONT.chars.find(charOBJ => charOBJ.char === GLYPH)
   let width = charOBJ ? charOBJ.width * SCALE_MULT : FONT_SIZE / 3
-
   let height = charOBJ ? charOBJ.height * SCALE_MULT : 0
 
   // handle exported whitespaces
-  if ( width === 0 ) {
-
+  if (width === 0) {
     // if this whitespaces in is the charset, use its xadvance value
     // or fallback to fontSize
     width = charOBJ ? charOBJ.xadvance * SCALE_MULT : FONT_SIZE
-
   }
 
+  if (height === 0) {
+    height = FONT_SIZE * 0.7
+  }
 
-  if ( height === 0 ) {height = FONT_SIZE * 0.7}
-
-  if ( GLYPH === '\n' ) {width = 0}
+  if (GLYPH === '\n') {
+    width = 0
+  }
 
   const xadvance = charOBJ ? charOBJ.xadvance * SCALE_MULT : width
   const xoffset = charOBJ ? charOBJ.xoffset * SCALE_MULT : 0
@@ -55,17 +45,13 @@ function getGlyphDimensions( options ) {
 
   const anchor = charOBJ ? charOBJ.yoffset * SCALE_MULT : 0
 
-  // console.log( lineHeight )
-
   return {
-    // lineHeight,
     width,
     height,
     anchor,
     xadvance,
     xoffset
   }
-
 }
 
 
@@ -75,16 +61,14 @@ function getGlyphDimensions( options ) {
  * @param {string} glyphPair
  * @returns {number}
  */
-function getGlyphPairKerning( font, glyphPair ) {
+function getGlyphPairKerning(font, glyphPair) {
 
   const KERNINGS = font._kernings
 
-  return KERNINGS[ glyphPair ] ? KERNINGS[ glyphPair ] : 0
-
+  return KERNINGS[glyphPair]
+    ? KERNINGS[glyphPair]
+    : 0
 }
-
-
-//
 
 /**
  * Creates a THREE.Plane geometry, with UVs carefully positioned to map a particular
@@ -96,23 +80,16 @@ function buildText() {
 
   const translatedGeom = []
 
-  this.inlines.forEach( ( inline, i ) => {
+  this.inlines.forEach((inline, i) => {
+    translatedGeom[i] = new MSDFGlyph(inline, this.getFontFamily())
+    translatedGeom[i].translate(inline.offsetX, inline.offsetY, 0)
+  })
 
-    translatedGeom[ i ] = new MSDFGlyph( inline, this.getFontFamily() )
-
-    translatedGeom[ i ].translate( inline.offsetX, inline.offsetY, 0 )
-
-  } )
-
-  const mergedGeom = mergeGeometries( translatedGeom )
-
-  const mesh = new Mesh( mergedGeom, this.getFontMaterial() )
+  const mergedGeom = mergeGeometries(translatedGeom)
+  const mesh = new Mesh(mergedGeom, this.getFontMaterial())
 
   return mesh
-
 }
-
-//
 
 export default {
   getGlyphDimensions,

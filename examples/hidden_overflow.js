@@ -13,41 +13,41 @@ const HEIGHT = window.innerHeight
 let scene, camera, renderer, controls,
   container, textContainer
 
-window.addEventListener( 'load', init )
-window.addEventListener( 'resize', onWindowResize )
+window.addEventListener('load', init)
+window.addEventListener('resize', onWindowResize)
 
 //
 
 function init() {
 
   scene = new THREE.Scene()
-  scene.background = new THREE.Color( 0x505050 )
+  scene.background = new THREE.Color(0x505050)
 
-  camera = new THREE.PerspectiveCamera( 60, WIDTH / HEIGHT, 0.1, 100 )
-  camera.position.set( 0, 1.6, 0 )
-  camera.lookAt( 0, 1, -1.8 )
+  camera = new THREE.PerspectiveCamera(60, WIDTH / HEIGHT, 0.1, 100)
+  camera.position.set(0, 1.6, 0)
+  camera.lookAt(0, 1, -1.8)
 
-  renderer = new THREE.WebGLRenderer( { antialias: true } )
+  renderer = new THREE.WebGLRenderer({ antialias: true })
   renderer.localClippingEnabled = true
-  renderer.setPixelRatio( window.devicePixelRatio )
-  renderer.setSize( WIDTH, HEIGHT )
+  renderer.setPixelRatio(window.devicePixelRatio)
+  renderer.setSize(WIDTH, HEIGHT)
   renderer.xr.enabled = true
-  document.body.appendChild( VRButton.createButton( renderer ) )
-  document.body.appendChild( renderer.domElement )
+  document.body.appendChild(VRButton.createButton(renderer))
+  document.body.appendChild(renderer.domElement)
 
-  controls = new OrbitControls( camera, renderer.domElement )
-  camera.position.set( 0, 1.6, 0 )
-  controls.target = new THREE.Vector3( 0, 1, -1.8 )
+  controls = new OrbitControls(camera, renderer.domElement)
+  camera.position.set(0, 1.6, 0)
+  controls.target = new THREE.Vector3(0, 1, -1.8)
   controls.update()
 
   // ROOM
 
   const room = new THREE.LineSegments(
-    new BoxLineGeometry( 6, 6, 6, 10, 10, 10 ).translate( 0, 3, 0 ),
-    new THREE.LineBasicMaterial( { color: 0x808080 } )
+    new BoxLineGeometry(6, 6, 6, 10, 10, 10).translate(0, 3, 0),
+    new THREE.LineBasicMaterial({ color: 0x808080 })
   )
 
-  scene.add( room )
+  scene.add(room)
 
   // TEXT PANEL
 
@@ -55,7 +55,7 @@ function init() {
 
   //
 
-  renderer.setAnimationLoop( loop )
+  renderer.setAnimationLoop(loop)
 
 }
 
@@ -63,88 +63,88 @@ function init() {
 
 function makeTextPanel() {
 
-  const title = new ThreeMeshUI.Block( {
+  const title = new ThreeMeshUI.Block({
     height: 0.2,
     width: 1.2,
     fontSize: 0.09,
     justifyContent: 'center',
     fontFamily: FontJSON,
     fontTexture: FontImage,
-    backgroundColor: new THREE.Color( 'blue' ),
+    backgroundColor: new THREE.Color('blue'),
     backgroundOpacity: 0.2
-  } ).add(
-    new ThreeMeshUI.Text( { content: 'hiddenOverflow attribute :' } )
+  }).add(
+    new ThreeMeshUI.Text({ content: 'hiddenOverflow attribute :' })
   )
 
-  title.position.set( 0, 1.8, -2 )
-  scene.add( title )
+  title.position.set(0, 1.8, -2)
+  scene.add(title)
 
   // !!! BEWARE !!!
   // three-mesh-ui uses three.js local clipping to hide overflows, so don't
   // forget to enable local clipping with renderer.localClippingEnabled = true;
 
-  container = new ThreeMeshUI.Block( {
+  container = new ThreeMeshUI.Block({
     height: 0.7,
     width: 0.6,
     padding: 0.05,
     justifyContent: 'center',
     backgroundOpacity: 1,
-    backgroundColor: new THREE.Color( 'grey' )
-  } )
+    backgroundColor: new THREE.Color('grey')
+  })
 
-  container.setupState( {
+  container.setupState({
     state: 'hidden-on',
     attributes: { hiddenOverflow: true }
-  } )
+  })
 
-  container.setupState( {
+  container.setupState({
     state: 'hidden-off',
     attributes: { hiddenOverflow: false }
-  } )
+  })
 
-  container.setState( 'hidden-on' )
+  container.setState('hidden-on')
 
-  container.position.set( 0, 1, -1.8 )
+  container.position.set(0, 1, -1.8)
   container.rotation.x = -0.55
-  scene.add( container )
+  scene.add(container)
 
   //
 
-  textContainer = new ThreeMeshUI.Block( {
+  textContainer = new ThreeMeshUI.Block({
     width: 1,
     height: 1,
     padding: 0.09,
-    backgroundColor: new THREE.Color( 'blue' ),
+    backgroundColor: new THREE.Color('blue'),
     backgroundOpacity: 0.2,
     justifyContent: 'center'
-  } )
+  })
 
-  container.add( textContainer )
+  container.add(textContainer)
 
   //
 
-  const text = new ThreeMeshUI.Text( {
-    content: 'hiddenOverflow '.repeat( 28 ),
+  const text = new ThreeMeshUI.Text({
+    content: 'hiddenOverflow '.repeat(28),
     fontSize: 0.054,
     fontFamily: FontJSON,
     fontTexture: FontImage
-  } )
+  })
 
-  textContainer.add( text )
+  textContainer.add(text)
 
-  setInterval( () => {
+  setInterval(() => {
 
-    if ( container.currentState === 'hidden-on' ) {
+    if (container.currentState === 'hidden-on') {
 
-      container.setState( 'hidden-off' )
+      container.setState('hidden-off')
 
     } else {
 
-      container.setState( 'hidden-on' )
+      container.setState('hidden-on')
 
     }
 
-  }, 1500 )
+  }, 1500)
 
 }
 
@@ -154,7 +154,7 @@ function onWindowResize() {
 
   camera.aspect = window.innerWidth / window.innerHeight
   camera.updateProjectionMatrix()
-  renderer.setSize( window.innerWidth, window.innerHeight )
+  renderer.setSize(window.innerWidth, window.innerHeight)
 
 }
 
@@ -164,8 +164,8 @@ function loop() {
 
   // animate user interface
 
-  const x = Math.sin( Date.now() / 2000 ) * 0.25
-  const y = ( Math.cos( Date.now() / 2000 ) * 0.25 )
+  const x = Math.sin(Date.now() / 2000) * 0.25
+  const y = (Math.cos(Date.now() / 2000) * 0.25)
 
   container.position.x = x
   container.position.y = y + 0.85
@@ -181,6 +181,6 @@ function loop() {
   //
 
   controls.update()
-  renderer.render( scene, camera )
+  renderer.render(scene, camera)
 
 }

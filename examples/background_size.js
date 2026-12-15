@@ -17,40 +17,40 @@ const HEIGHT = window.innerHeight
 let scene, camera, renderer, controls
 const imageBlocks = []
 
-window.addEventListener( 'load', init )
-window.addEventListener( 'resize', onWindowResize )
+window.addEventListener('load', init)
+window.addEventListener('resize', onWindowResize)
 
 //
 
 function init() {
 
   scene = new THREE.Scene()
-  scene.background = new THREE.Color( 0x505050 )
+  scene.background = new THREE.Color(0x505050)
 
-  camera = new THREE.PerspectiveCamera( 60, WIDTH / HEIGHT, 0.1, 100 )
+  camera = new THREE.PerspectiveCamera(60, WIDTH / HEIGHT, 0.1, 100)
 
-  renderer = new THREE.WebGLRenderer( {
+  renderer = new THREE.WebGLRenderer({
     antialias: true
-  } )
-  renderer.setPixelRatio( window.devicePixelRatio )
-  renderer.setSize( WIDTH, HEIGHT )
+  })
+  renderer.setPixelRatio(window.devicePixelRatio)
+  renderer.setSize(WIDTH, HEIGHT)
   renderer.xr.enabled = true
-  document.body.appendChild( VRButton.createButton( renderer ) )
-  document.body.appendChild( renderer.domElement )
+  document.body.appendChild(VRButton.createButton(renderer))
+  document.body.appendChild(renderer.domElement)
 
-  controls = new OrbitControls( camera, renderer.domElement )
-  camera.position.set( 0, 1.6, 0 )
-  controls.target = new THREE.Vector3( 0, 1, -1.8 )
+  controls = new OrbitControls(camera, renderer.domElement)
+  camera.position.set(0, 1.6, 0)
+  controls.target = new THREE.Vector3(0, 1, -1.8)
   controls.update()
 
   // ROOM
 
   const room = new THREE.LineSegments(
-    new BoxLineGeometry( 6, 6, 6, 10, 10, 10 ).translate( 0, 3, 0 ),
-    new THREE.LineBasicMaterial( { color: 0x808080 } )
+    new BoxLineGeometry(6, 6, 6, 10, 10, 10).translate(0, 3, 0),
+    new THREE.LineBasicMaterial({ color: 0x808080 })
   )
 
-  scene.add( room )
+  scene.add(room)
 
   // TEXT PANEL
 
@@ -58,7 +58,7 @@ function init() {
 
   //
 
-  renderer.setAnimationLoop( loop )
+  renderer.setAnimationLoop(loop)
 
 }
 
@@ -66,23 +66,23 @@ function init() {
 
 function makePanels() {
 
-  const container = new ThreeMeshUI.Block( {
+  const container = new ThreeMeshUI.Block({
     height: 1.6,
     width: 2,
     contentDirection: 'row',
     justifyContent: 'center',
     backgroundOpacity: 0
-  } )
+  })
 
-  container.position.set( 0, 1, -1.8 )
+  container.position.set(0, 1, -1.8)
   container.rotation.x = -0.55
-  scene.add( container )
+  scene.add(container)
 
   //
 
   const loader = new THREE.TextureLoader()
 
-  loader.load( UVImage, ( texture ) => {
+  loader.load(UVImage, (texture) => {
 
     // necessary for backgroundSize: 'contain'
     texture.wrapS = THREE.RepeatWrapping
@@ -109,35 +109,35 @@ function makePanels() {
       ' extends the texture while keeping its aspect ratio, so that it covers the Block entirely.'
     )
 
-    container.add( stretchSection, containSection, coverSection )
+    container.add(stretchSection, containSection, coverSection)
 
-  } )
+  })
 
 }
 
 //
 
-function makeSection( texture, backgroundSize, text1, text2 ) {
+function makeSection(texture, backgroundSize, text1, text2) {
 
-  const block = new ThreeMeshUI.Block( {
+  const block = new ThreeMeshUI.Block({
     height: 1.6,
     width: 0.6,
     margin: 0.05,
     backgroundOpacity: 0
-  } )
+  })
 
-  const imageBlock = new ThreeMeshUI.Block( {
+  const imageBlock = new ThreeMeshUI.Block({
     height: 1.1,
     width: 0.6,
     borderRadius: 0.05,
     backgroundTexture: texture,
     backgroundOpacity: 1,
     backgroundSize
-  } )
+  })
 
-  imageBlocks.push( imageBlock )
+  imageBlocks.push(imageBlock)
 
-  const textBlock = new ThreeMeshUI.Block( {
+  const textBlock = new ThreeMeshUI.Block({
     height: 0.45,
     width: 0.6,
     margin: 0.05,
@@ -147,20 +147,20 @@ function makeSection( texture, backgroundSize, text1, text2 ) {
     fontTexture: FontImage,
     backgroundOpacity: 0.7,
     fontSize: 0.04
-  } )
+  })
 
   textBlock.add(
-    new ThreeMeshUI.Text( {
+    new ThreeMeshUI.Text({
       content: text1 + '\n',
-      fontColor: new THREE.Color( 0x96ffba )
-    } ),
+      fontColor: new THREE.Color(0x96ffba)
+    }),
 
-    new ThreeMeshUI.Text( {
+    new ThreeMeshUI.Text({
       content: text2
-    } )
+    })
   )
 
-  block.add( imageBlock, textBlock )
+  block.add(imageBlock, textBlock)
 
   return block
 
@@ -172,7 +172,7 @@ function onWindowResize() {
 
   camera.aspect = window.innerWidth / window.innerHeight
   camera.updateProjectionMatrix()
-  renderer.setSize( window.innerWidth, window.innerHeight )
+  renderer.setSize(window.innerWidth, window.innerHeight)
 
 }
 
@@ -185,6 +185,6 @@ function loop() {
   // to improve performance
   ThreeMeshUI.update()
 
-  renderer.render( scene, camera )
+  renderer.render(scene, camera)
 
 }

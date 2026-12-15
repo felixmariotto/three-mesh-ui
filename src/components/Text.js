@@ -11,32 +11,26 @@ import { mix } from '../utils/mix.js'
 import * as Whitespace from '../utils/inline-layout/Whitespace.js'
 
 /**
-
 Job:
 - computing its own size according to user measurements or content measurement
-- creating 'inlines' objects with info, so that the parent component can organise them in lines
+- creating 'inlines' objects with info, so that the parent component can
+organise them in lines
 
 Knows:
 - Its text content (string)
 - Font attributes ('font', 'fontSize'.. etc..)
 - Parent block
-
  */
-export default class Text extends mix.withBase( Object3D )(
+export default class Text extends mix.withBase(Object3D)(
   InlineComponent,
   TextManager,
   MaterialManager,
   MeshUIComponent
 ) {
-
-  constructor( options ) {
-
-    super( options )
-
+  constructor(options) {
+    super(options)
     this.isText = true
-
-    this.set( options )
-
+    this.set(options)
   }
 
   ///////////
@@ -50,9 +44,7 @@ export default class Text extends mix.withBase( Object3D )(
 	 * compute each glyph position on updateLayout.
 	 */
   parseParams() {
-
-    this.calculateInlines( this._fitFontSize || this.getFontSize() )
-
+    this.calculateInlines(this._fitFontSize || this.getFontSize())
   }
 
   /**
@@ -63,34 +55,27 @@ export default class Text extends mix.withBase( Object3D )(
 	 * This way, TextContent knows were to position each character.
 	 */
   updateLayout() {
+    deepDelete(this)
 
-    deepDelete( this )
-
-    if ( this.inlines ) {
-
+    if (this.inlines) {
       // happening in TextManager
       this.textContent = this.createText()
-
       this.updateTextMaterial()
-
-      this.add( this.textContent )
-
+      this.add(this.textContent)
     }
 
     this.position.z = this.getOffset()
-
   }
 
   updateInner() {
-
     this.position.z = this.getOffset()
 
-    if ( this.textContent ) {this.updateTextMaterial()}
-
+    if (this.textContent) {
+      this.updateTextMaterial()
+    }
   }
 
-  calculateInlines( fontSize ) {
-
+  calculateInlines(fontSize) {
     const content = this.content
     const font = this.getFontFamily()
     const breakChars = this.getBreakOn()
@@ -99,67 +84,57 @@ export default class Text extends mix.withBase( Object3D )(
 
     // Abort condition
 
-    if ( !font || typeof font === 'string' ) {
-
-      if ( !FontLibrary.getFontOf( this ) ) {console.warn( 'no font was found' )}
+    if (!font || typeof font === 'string') {
+      if (!FontLibrary.getFontOf(this)) {
+        console.warn('no font was found')
+      }
 
       return
-
     }
 
-    if ( !this.content ) {
-
+    if (!this.content) {
       this.inlines = null
-      return
 
+      return
     }
 
-    if ( !textType ) {
+    if (!textType) {
+      console.error('You must provide a \'textType\' attribute so three-mesh-ui knows how to render your text.\n See https://github.com/felixmariotto/three-mesh-ui/wiki/Using-a-custom-text-type')
 
-      console.error( 'You must provide a \'textType\' attribute so three-mesh-ui knows how to render your text.\n See https://github.com/felixmariotto/three-mesh-ui/wiki/Using-a-custom-text-type' )
       return
-
     }
 
     // collapse whitespace for white-space normal
-    const whitespaceProcessedContent = Whitespace.collapseWhitespaceOnString( content, whiteSpace )
-    const chars = Array.from ? Array.from( whitespaceProcessedContent ) : String( whitespaceProcessedContent ).split( '' )
-
-
-    // Compute glyphs sizes
+    const whitespaceProcessedContent = Whitespace.collapseWhitespaceOnString(
+      content, whiteSpace
+    )
+    const chars = Array.from
+      ? Array.from(whitespaceProcessedContent)
+      : String(whitespaceProcessedContent).split('')
 
     const SCALE_MULT = fontSize / font.info.size
     const lineHeight = font.common.lineHeight * SCALE_MULT
     const lineBase = font.common.base * SCALE_MULT
-
-    const glyphInfos = chars.map( ( glyph ) => {
-
+    const glyphInfos = chars.map((glyph) => {
       // Get height, width, and anchor point of this glyph
-      const dimensions = this.getGlyphDimensions( {
+      const dimensions = this.getGlyphDimensions({
         textType,
         glyph,
         font,
         fontSize
-      } )
-
-      //
+      })
 
       let lineBreak = null
 
-      if( whiteSpace !== Whitespace.NOWRAP ) {
-
-        if ( breakChars.includes( glyph ) || glyph.match( /\s/g ) ) {lineBreak = 'possible'}
-
+      if (whiteSpace !== Whitespace.NOWRAP) {
+        if (breakChars.includes(glyph) || glyph.match(/\s/g)) {
+          lineBreak = 'possible'
+        }
       }
 
-
-      if ( glyph.match( /\n/g ) ) {
-
-        lineBreak = Whitespace.newlineBreakability( whiteSpace )
-
+      if (glyph.match(/\n/g)) {
+        lineBreak = Whitespace.newlineBreakability(whiteSpace)
       }
-
-      //
 
       return {
         height: dimensions.height,
@@ -173,31 +148,24 @@ export default class Text extends mix.withBase( Object3D )(
         lineHeight,
         lineBase
       }
-
-    } )
+    })
 
     // apply kerning
-    if ( this.getFontKerning() !== 'none' ) {
-
+    if (this.getFontKerning() !== 'none') {
       // First character won't be kerned with its void lefthanded peer
-      for ( let i = 1; i < glyphInfos.length; i++ ) {
-
-        const glyphInfo = glyphInfos[ i ]
-        const glyphPair = glyphInfos[ i - 1 ].glyph + glyphInfos[ i ].glyph
-
+      for (let i = 1; i < glyphInfos.length; i++) {
+        const glyphInfo = glyphInfos[i]
+        const glyphPair = glyphInfos[i - 1].glyph + glyphInfos[i].glyph
         // retrieve the kerning from the font
-        const kerning = this.getGlyphPairKerning( textType, font, glyphPair )
+        const kerning = this.getGlyphPairKerning(textType, font, glyphPair)
 
         // compute the final kerning value according to requested fontSize
-        glyphInfo[ 'kerning' ] = kerning * ( fontSize / font.info.size )
-
+        glyphInfo['kerning'] = kerning * (fontSize / font.info.size)
       }
     }
 
-
-    // Update 'inlines' property, so that the parent can compute each glyph position
-
+    // Update 'inlines' property, so that the parent can compute each
+    // glyph position
     this.inlines = glyphInfos
   }
-
 }

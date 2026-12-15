@@ -71,13 +71,24 @@ export default ts.config(
       // 6. Inline objects: spacing inside braces
       '@stylistic/object-curly-spacing': ['error', 'always'],
 
-      // 7. End of file: single blank line
+      // 7. Parentheses: no spaces inside parentheses
+      '@stylistic/space-in-parens': ['error', 'never'],
+
+      // 8. Brackets: no spaces inside array literals or computed properties
+      '@stylistic/array-bracket-spacing': ['error', 'never'],
+      '@stylistic/computed-property-spacing': ['error', 'never'],
+
+      // 9. Blocks & keywords: space before opening brace and around keywords
+      '@stylistic/space-before-blocks': ['error', 'always'],
+      '@stylistic/keyword-spacing': ['error', { before: true, after: true }],
+
+      // 10. End of file: single blank line
       '@stylistic/eol-last': ['error', 'always'],
 
-      // 8. Functions with > 2 parameters should use an object
+      // 11. Functions with > 2 parameters should use an object
       'max-params': ['warn', 2],
 
-      // 9. Max column: limit code to 80 columns
+      // 12. Max column: limit code to 80 columns
       '@stylistic/max-len': [
         'warn',
         {

@@ -1,10 +1,10 @@
 import * as THREE from 'three'
 
-export default function ShadowedLight( options ) {
+export default function ShadowedLight(options) {
 
   // DEFAULTS
 
-  if ( !options ) {options = {}}
+  if (!options) {options = {}}
 
   const x = options.x || 2
   const y = options.y || 10
@@ -21,9 +21,9 @@ export default function ShadowedLight( options ) {
 
   // LIGHT CONSTRUCTION
 
-  const directionalLight = new THREE.DirectionalLight( color, intensity )
+  const directionalLight = new THREE.DirectionalLight(color, intensity)
 
-  directionalLight.position.set( x, y, z )
+  directionalLight.position.set(x, y, z)
   directionalLight.castShadow = castShadow
 
   const d = width / 2
@@ -42,12 +42,12 @@ export default function ShadowedLight( options ) {
 
   directionalLight.helpers = new THREE.Group()
 
-  if ( useHelpers ) {
+  if (useHelpers) {
 
-    const lightHelper = new THREE.DirectionalLightHelper( directionalLight, 5 )
-    const cameraHelper = new THREE.CameraHelper( directionalLight.shadow.camera )
+    const lightHelper = new THREE.DirectionalLightHelper(directionalLight, 5)
+    const cameraHelper = new THREE.CameraHelper(directionalLight.shadow.camera)
 
-    directionalLight.helpers.add( lightHelper, cameraHelper )
+    directionalLight.helpers.add(lightHelper, cameraHelper)
 
   }
 

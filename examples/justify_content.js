@@ -14,40 +14,40 @@ const HEIGHT = window.innerHeight
 
 let scene, camera, renderer, controls
 
-window.addEventListener( 'load', init )
-window.addEventListener( 'resize', onWindowResize )
+window.addEventListener('load', init)
+window.addEventListener('resize', onWindowResize)
 
 //
 
 function init() {
 
   scene = new THREE.Scene()
-  scene.background = new THREE.Color( 0x505050 )
+  scene.background = new THREE.Color(0x505050)
 
-  camera = new THREE.PerspectiveCamera( 60, WIDTH / HEIGHT, 0.1, 100 )
+  camera = new THREE.PerspectiveCamera(60, WIDTH / HEIGHT, 0.1, 100)
 
-  renderer = new THREE.WebGLRenderer( {
+  renderer = new THREE.WebGLRenderer({
     antialias: true
-  } )
-  renderer.setPixelRatio( window.devicePixelRatio )
-  renderer.setSize( WIDTH, HEIGHT )
+  })
+  renderer.setPixelRatio(window.devicePixelRatio)
+  renderer.setSize(WIDTH, HEIGHT)
   renderer.xr.enabled = true
-  document.body.appendChild( VRButton.createButton( renderer ) )
-  document.body.appendChild( renderer.domElement )
+  document.body.appendChild(VRButton.createButton(renderer))
+  document.body.appendChild(renderer.domElement)
 
-  controls = new OrbitControls( camera, renderer.domElement )
-  camera.position.set( 0, 1.6, 0.75 )
-  controls.target = new THREE.Vector3( 0, 1.5, -1.8 )
+  controls = new OrbitControls(camera, renderer.domElement)
+  camera.position.set(0, 1.6, 0.75)
+  controls.target = new THREE.Vector3(0, 1.5, -1.8)
   controls.update()
 
   // ROOM
 
   const room = new THREE.LineSegments(
-    new BoxLineGeometry( 6, 6, 6, 10, 10, 10 ).translate( 0, 3, 0 ),
-    new THREE.LineBasicMaterial( { color: 0x808080 } )
+    new BoxLineGeometry(6, 6, 6, 10, 10, 10).translate(0, 3, 0),
+    new THREE.LineBasicMaterial({ color: 0x808080 })
   )
 
-  scene.add( room )
+  scene.add(room)
 
   // TEXT PANEL
   const justifications = [
@@ -59,46 +59,46 @@ function init() {
     'space-evenly'		// 'space-evenly' or ThreeMeshUI.JustifyContent.SPACE_EVENLY
   ]
 
-  for ( let i = 0; i < justifications.length; i++ ) {
-    const contentDirection = justifications[ i ]
+  for (let i = 0; i < justifications.length; i++) {
+    const contentDirection = justifications[i]
 
-    makeTextPanelColumn( i, contentDirection )
-    makeTextPanelRow( i, contentDirection )
+    makeTextPanelColumn(i, contentDirection)
+    makeTextPanelRow(i, contentDirection)
   }
 
   //
 
-  renderer.setAnimationLoop( loop )
+  renderer.setAnimationLoop(loop)
 
 }
 
 //
 
-function makeTextPanelColumn( index, contentDirection ) {
+function makeTextPanelColumn(index, contentDirection) {
 
 
   const group = new Object3D()
 
-  const title = new ThreeMeshUI.Block( {
+  const title = new ThreeMeshUI.Block({
     width: 0.75,
     height: 0.15,
     padding: 0.05,
-    backgroundColor: new THREE.Color( 0xff9900 ),
+    backgroundColor: new THREE.Color(0xff9900),
     justifyContent: 'center',
     fontFamily: FontJSON,
     fontTexture: FontImage
-  } )
+  })
 
-  const titleText = new ThreeMeshUI.Text( {
+  const titleText = new ThreeMeshUI.Text({
     content: contentDirection,
     fontSize: 0.075
-  } )
+  })
 
-  title.add( titleText )
-  title.position.set( 0, 0.6, 0 )
-  group.add( title )
+  title.add(titleText)
+  title.position.set(0, 0.6, 0)
+  group.add(title)
 
-  const container = new ThreeMeshUI.Block( {
+  const container = new ThreeMeshUI.Block({
     width: 0.7,
     height: 1,
     padding: 0.05,
@@ -107,14 +107,14 @@ function makeTextPanelColumn( index, contentDirection ) {
     contentDirection: 'column',
     fontFamily: FontJSON,
     fontTexture: FontImage
-  } )
+  })
 
   const letters = 'ABC'
-  const colors = [ 0xff9900, 0xff0099, 0x00ff99, 0x99ff00, 0x9900ff, 0x0099ff ]
+  const colors = [0xff9900, 0xff0099, 0x00ff99, 0x99ff00, 0x9900ff, 0x0099ff]
 
-  for ( let i = 0; i < letters.length; i ++ ) {
+  for (let i = 0; i < letters.length; i ++) {
 
-    const blockText = new ThreeMeshUI.Block( {
+    const blockText = new ThreeMeshUI.Block({
       width: 0.125,
       height: 0.125,
       margin: 0.01,
@@ -123,54 +123,54 @@ function makeTextPanelColumn( index, contentDirection ) {
       justifyContent: 'center',
       alignItems: 'center',
       offset:0.001
-    } )
+    })
 
 
 
-    const text = new ThreeMeshUI.Text( {
-      content: letters[ i ]
-    } )
+    const text = new ThreeMeshUI.Text({
+      content: letters[i]
+    })
 
-    blockText.add( text )
-    container.add( blockText )
+    blockText.add(text)
+    container.add(blockText)
 
   }
 
   // container.rotation.x = -0.25;
-  group.add( container )
+  group.add(container)
 
-  group.position.set( -0.4 * 5  + (index%6 ) * 0.8 , 2.15 + Math.floor( index / 6 ) * -1.25, -2 )
+  group.position.set(-0.4 * 5  + (index%6) * 0.8 , 2.15 + Math.floor(index / 6) * -1.25, -2)
 
-  scene.add( group )
+  scene.add(group)
 
 }
 
-function makeTextPanelRow( index, contentDirection ) {
+function makeTextPanelRow(index, contentDirection) {
 
 
   const group = new Object3D()
 
-  const title = new ThreeMeshUI.Block( {
+  const title = new ThreeMeshUI.Block({
     width: 1.4,
     height: 0.15,
     padding: 0.05,
-    backgroundColor: new THREE.Color( 0xff9900 ),
+    backgroundColor: new THREE.Color(0xff9900),
     justifyContent: 'center',
     textAlign: 'left',
     fontFamily: FontJSON,
     fontTexture: FontImage
-  } )
+  })
 
-  const titleText = new ThreeMeshUI.Text( {
+  const titleText = new ThreeMeshUI.Text({
     content: `.set({justifyContent: "${contentDirection}"})`,
     fontSize: 0.075
-  } )
+  })
 
-  title.add( titleText )
-  title.position.set( -2.3, 0, 0 )
-  group.add( title )
+  title.add(titleText)
+  title.position.set(-2.3, 0, 0)
+  group.add(title)
 
-  const container = new ThreeMeshUI.Block( {
+  const container = new ThreeMeshUI.Block({
     width: 3,
     height: 0.2,
     padding: 0.05,
@@ -179,14 +179,14 @@ function makeTextPanelRow( index, contentDirection ) {
     contentDirection: 'row',
     fontFamily: FontJSON,
     fontTexture: FontImage
-  } )
+  })
 
   const letters = 'ABC'
-  const colors = [ 0xff9900, 0xff0099, 0x00ff99, 0x99ff00, 0x9900ff, 0x0099ff ]
+  const colors = [0xff9900, 0xff0099, 0x00ff99, 0x99ff00, 0x9900ff, 0x0099ff]
 
-  for ( let i = 0; i < letters.length; i ++ ) {
+  for (let i = 0; i < letters.length; i ++) {
 
-    const blockText = new ThreeMeshUI.Block( {
+    const blockText = new ThreeMeshUI.Block({
       width: 0.125,
       height: 0.125,
       margin: 0.01,
@@ -195,26 +195,26 @@ function makeTextPanelRow( index, contentDirection ) {
       justifyContent: 'center',
       alignItems: 'center',
       offset:0.001
-    } )
+    })
 
 
 
-    const text = new ThreeMeshUI.Text( {
-      content: letters[ i ]
-    } )
+    const text = new ThreeMeshUI.Text({
+      content: letters[i]
+    })
 
-    blockText.add( text )
-    container.add( blockText )
+    blockText.add(text)
+    container.add(blockText)
 
   }
 
   // container.rotation.x = -0.25;
-  group.add( container )
+  group.add(container)
 
   // group.position.set( -0.4 * 5  + (index%6 ) * 0.8 , 2.15 + Math.floor( index / 6 ) * -1.25, -2 );
-  group.position.set( 0.7 ,1.35 + (index%6 ) * -0.225, -2 )
+  group.position.set(0.7 ,1.35 + (index%6) * -0.225, -2)
 
-  scene.add( group )
+  scene.add(group)
 
 }
 
@@ -224,7 +224,7 @@ function onWindowResize() {
 
   camera.aspect = window.innerWidth / window.innerHeight
   camera.updateProjectionMatrix()
-  renderer.setSize( window.innerWidth, window.innerHeight )
+  renderer.setSize(window.innerWidth, window.innerHeight)
 
 }
 
@@ -238,6 +238,6 @@ function loop() {
   ThreeMeshUI.update()
 
   controls.update()
-  renderer.render( scene, camera )
+  renderer.render(scene, camera)
 
 }

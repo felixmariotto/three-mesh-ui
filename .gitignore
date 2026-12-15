@@ -3,7 +3,8 @@
 *.swp
 .project
 .idea/
-.vscode/
+.vscode/*
+!.vscode/settings.json
 .vs/
 npm-debug.log
 debug.log
