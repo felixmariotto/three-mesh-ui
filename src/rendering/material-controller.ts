@@ -95,6 +95,10 @@ export class MaterialController implements Disposable {
       this.textMaterial = new ShaderMaterial({
         uniforms: this.textUniforms,
         transparent: true,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -4,
         clipping: true,
         vertexShader: MSDF_TEXT_VERTEX_SHADER,
         fragmentShader: MSDF_TEXT_FRAGMENT_SHADER,
@@ -102,6 +106,29 @@ export class MaterialController implements Disposable {
     }
 
     return this.textMaterial
+  }
+
+  updateDepthLayer(depth: number): void {
+    if (this.backgroundMaterial) {
+      const frameLayer = depth * 2
+      const hasOffset = frameLayer > 0
+
+      this.backgroundMaterial.polygonOffset = hasOffset
+      this.backgroundMaterial.polygonOffsetFactor = hasOffset
+        ? -frameLayer * 2
+        : 0
+      this.backgroundMaterial.polygonOffsetUnits = hasOffset
+        ? -frameLayer * 4
+        : 0
+    }
+
+    if (this.textMaterial) {
+      const textLayer = depth * 2 + 1
+
+      this.textMaterial.polygonOffset = true
+      this.textMaterial.polygonOffsetFactor = -textLayer * 2
+      this.textMaterial.polygonOffsetUnits = -textLayer * 4
+    }
   }
 
   updateBackgroundUniforms(size: Vector2): void {

@@ -34,7 +34,7 @@ const BACKGROUND_MAPPING_INDEX = {
   [BackgroundSize.COVER]: 2
 };
 const DEFAULT_FONT_SIZE = 0.05;
-const DEFAULT_OFFSET = 0.01;
+const DEFAULT_OFFSET = 0;
 const DEFAULT_INTER_LINE = 0.01;
 const DEFAULT_LETTER_SPACING = 0;
 const DEFAULT_PADDING = 0;
@@ -813,6 +813,8 @@ void main() {
     gl_FragColor = mix( frameColor, borderColor, stp );
  }
 
+ if ( gl_FragColor.a < 0.01 ) discard;
+
  #include <clipping_planes_fragment>
 }
 `;
@@ -825,7 +827,6 @@ void main() {
   vUv = uv;
   vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * mvPosition;
-  gl_Position.z -= 0.00001;
 
   #include <clipping_planes_vertex>
 }
@@ -945,12 +946,31 @@ class MaterialController {
       this.textMaterial = new ShaderMaterial({
         uniforms: this.textUniforms,
         transparent: true,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -4,
         clipping: true,
         vertexShader: MSDF_TEXT_VERTEX_SHADER,
         fragmentShader: MSDF_TEXT_FRAGMENT_SHADER
       });
     }
     return this.textMaterial;
+  }
+  updateDepthLayer(depth) {
+    if (this.backgroundMaterial) {
+      const frameLayer = depth * 2;
+      const hasOffset = frameLayer > 0;
+      this.backgroundMaterial.polygonOffset = hasOffset;
+      this.backgroundMaterial.polygonOffsetFactor = hasOffset ? -frameLayer * 2 : 0;
+      this.backgroundMaterial.polygonOffsetUnits = hasOffset ? -frameLayer * 4 : 0;
+    }
+    if (this.textMaterial) {
+      const textLayer = depth * 2 + 1;
+      this.textMaterial.polygonOffset = true;
+      this.textMaterial.polygonOffsetFactor = -textLayer * 2;
+      this.textMaterial.polygonOffsetUnits = -textLayer * 4;
+    }
   }
   updateBackgroundUniforms(size) {
     const rawTexture = this.styles.get("backgroundTexture");
@@ -1022,17 +1042,25 @@ class MaterialController {
 }
 class StateController {
   constructor() {
-    __publicField(this, "states", /* @__PURE__ */ new Map());
+    __publicField(this, "statesMap", /* @__PURE__ */ new Map());
+    __publicField(this, "statesRecord", {});
     __publicField(this, "currentStateName");
   }
   get currentState() {
     return this.currentStateName;
   }
+  get states() {
+    return this.statesRecord;
+  }
+  hasState(stateName) {
+    return this.statesMap.has(stateName);
+  }
   setupState(definition) {
-    this.states.set(definition.state, definition);
+    this.statesMap.set(definition.state, definition);
+    this.statesRecord[definition.state] = definition;
   }
   transitionTo(stateName) {
-    const savedState = this.states.get(stateName);
+    const savedState = this.statesMap.get(stateName);
     if (!savedState) {
       console.warn(`state "${stateName}" does not exist within this component`);
       return { changed: false };
@@ -1048,7 +1076,8 @@ class StateController {
     };
   }
   clear() {
-    this.states.clear();
+    this.statesMap.clear();
+    this.statesRecord = {};
     this.currentStateName = void 0;
   }
 }
@@ -1770,6 +1799,9 @@ class UINode extends Object3D {
   get currentState() {
     return this.stateController.currentState;
   }
+  get states() {
+    return this.stateController.states;
+  }
   get padding() {
     return this.styles.get("padding");
   }
@@ -2090,10 +2122,12 @@ class Block extends UINode {
       );
       return;
     }
+    const depth = this.getParentsNumber();
     this.size.set(width, height);
     this.frame.scale.set(width, height, 1);
     this.materials.updateBackgroundUniforms(this.size);
-    this.frame.renderOrder = this.getParentsNumber();
+    this.materials.updateDepthLayer(depth);
+    this.frame.renderOrder = depth * 2;
     if (this.autoLayout) {
       this.applyPositionFromParent();
     }
@@ -2256,10 +2290,12 @@ class InlineBlock extends Block {
         0
       );
     }
+    const depth = this.getParentsNumber();
     this.size.set(width, height);
     this.frame.scale.set(width, height, 1);
     this.materials.updateBackgroundUniforms(this.size);
-    this.frame.renderOrder = this.getParentsNumber();
+    this.materials.updateDepthLayer(depth);
+    this.frame.renderOrder = depth * 2;
     if (this.childrenInlines.length > 0) {
       this.computeInlinesPosition();
     }
@@ -2298,7 +2334,9 @@ class Text extends UINode {
           font,
           material: this.materials.getTextMaterial()
         });
-        mesh.renderOrder = Infinity;
+        const depth = this.getParentsNumber();
+        mesh.renderOrder = depth * 2 + 1;
+        this.materials.updateDepthLayer(depth);
         mesh.onBeforeRender = () => {
           this.materials.setClippingPlanes(this.getClippingPlanes());
         };
@@ -7063,6 +7101,7 @@ class Keyboard extends UINode {
       width: config.width,
       height: lineHeight,
       margin: config.margin,
+      offset: 0.01,
       contentDirection: ContentDirection.ROW,
       justifyContent: JustifyContent.CENTER
     });
@@ -7189,4 +7228,4 @@ export {
   Frame as y,
   MaterialController as z
 };
-//# sourceMappingURL=keyboard-oVsx_JbH.js.map
+//# sourceMappingURL=keyboard-eVi4RASg.js.map

@@ -37,7 +37,7 @@ export const BACKGROUND_MAPPING_INDEX = {
 } as const
 
 export const DEFAULT_FONT_SIZE = 0.05
-export const DEFAULT_OFFSET = 0.01
+export const DEFAULT_OFFSET = 0
 export const DEFAULT_INTER_LINE = 0.01
 export const DEFAULT_LETTER_SPACING = 0
 export const DEFAULT_PADDING = 0

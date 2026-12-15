@@ -30,7 +30,7 @@ export declare const BACKGROUND_MAPPING_INDEX: {
     readonly cover: 2;
 };
 export declare const DEFAULT_FONT_SIZE = 0.05;
-export declare const DEFAULT_OFFSET = 0.01;
+export declare const DEFAULT_OFFSET = 0;
 export declare const DEFAULT_INTER_LINE = 0.01;
 export declare const DEFAULT_LETTER_SPACING = 0;
 export declare const DEFAULT_PADDING = 0;

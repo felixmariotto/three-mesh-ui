@@ -58,10 +58,13 @@ export class InlineBlock extends Block {
       )
     }
 
+    const depth = this.getParentsNumber()
+
     this.size.set(width, height)
     this.frame.scale.set(width, height, 1)
     this.materials.updateBackgroundUniforms(this.size)
-    this.frame.renderOrder = this.getParentsNumber()
+    this.materials.updateDepthLayer(depth)
+    this.frame.renderOrder = depth * 2
 
     if (this.childrenInlines.length > 0) {
       this.computeInlinesPosition()

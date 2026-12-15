@@ -7,19 +7,29 @@ export interface StateTransitionResult {
 }
 
 export class StateController {
-  private readonly states = new Map<string, ComponentStateDefinition>()
+  private readonly statesMap = new Map<string, ComponentStateDefinition>()
+  private statesRecord: Record<string, ComponentStateDefinition> = {}
   private currentStateName: string | undefined = undefined
 
   get currentState(): string | undefined {
     return this.currentStateName
   }
 
+  get states(): Readonly<Record<string, ComponentStateDefinition>> {
+    return this.statesRecord
+  }
+
+  hasState(stateName: string): boolean {
+    return this.statesMap.has(stateName)
+  }
+
   setupState(definition: ComponentStateDefinition): void {
-    this.states.set(definition.state, definition)
+    this.statesMap.set(definition.state, definition)
+    this.statesRecord[definition.state] = definition
   }
 
   transitionTo(stateName: string): StateTransitionResult {
-    const savedState = this.states.get(stateName)
+    const savedState = this.statesMap.get(stateName)
 
     if (!savedState) {
       console.warn(`state "${stateName}" does not exist within this component`)
@@ -41,7 +51,8 @@ export class StateController {
   }
 
   clear(): void {
-    this.states.clear()
+    this.statesMap.clear()
+    this.statesRecord = {}
     this.currentStateName = undefined
   }
 }
