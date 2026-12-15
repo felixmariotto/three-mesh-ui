@@ -16,14 +16,14 @@
   <img alt="big text example" target="_blank" src="https://felixmariotto.s3.eu-west-3.amazonaws.com/three-mesh-ui-teasers/keyboard_opti.gif" width="45%">
 </a>
 
-## [Examples (live)](https://felixmariotto.github.io/three-mesh-ui/) &nbsp;|	&nbsp;[NPM](https://www.npmjs.com/package/three-mesh-ui)	&nbsp;|	&nbsp;[Documentation](https://github.com/felixmariotto/three-mesh-ui/wiki)	&nbsp;|	&nbsp;[Contributing](https://github.com/felixmariotto/three-mesh-ui/wiki/Roadmap-&-Contributions)
+## [Examples (live)](https://felixmariotto.github.io/three-mesh-ui/) &nbsp;| &nbsp;[NPM](https://www.npmjs.com/package/three-mesh-ui) &nbsp;| &nbsp;[Documentation](https://github.com/felixmariotto/three-mesh-ui/wiki) &nbsp;| &nbsp;[Contributing](https://github.com/felixmariotto/three-mesh-ui/wiki/Roadmap-&-Contributions)
 
-📢 7.x.x is in evaluation, check it out here https://github.com/felixmariotto/three-mesh-ui/pull/223
+📢 7.x.x is in evaluation, check it out here <https://github.com/felixmariotto/three-mesh-ui/pull/223>
 
 # What is it ?
 
-**three-mesh-ui** is a small library for building VR user interfaces. The objects it creates are [three.object3Ds](https://github.com/mrdoob/three.js/blob/dev/src/core/Object3D.js), usable directly in a [three.js](https://threejs.org) scene like any other Object3D.    
-        
+**three-mesh-ui** is a small library for building VR user interfaces. The objects it creates are [three.object3Ds](https://github.com/mrdoob/three.js/blob/dev/src/core/Object3D.js), usable directly in a [three.js](https://threejs.org) scene like any other Object3D.
+
 **It is not a framework**, but a minimalist library to be used with the last version of three.js. It has no dependency but three.js.
 
 # Why ?
@@ -41,8 +41,11 @@ Give it a try in [this jsFiddle](https://jsfiddle.net/felixmariotto/y81rf5t2/44/
 Using react-three-fiber ? Here is a [codesandbox](https://codesandbox.io/s/react-three-mesh-ui-forked-v7n0b?file=/src/index.js) to get started.
 
 ## Import
+
 ### JSM
-#### With NPM 
+
+#### With NPM
+
 `npm install three-mesh-ui`
 *:warning: It requires three as peer dependency*
 
@@ -52,12 +55,14 @@ Using react-three-fiber ? Here is a [codesandbox](https://codesandbox.io/s/react
 import ThreeMeshUI from 'three-mesh-ui'
 ```
 
-##### CommonJS   
+##### CommonJS
+
 ```javascript
 const ThreeMeshUI = require('three-mesh-ui');
 ```
 
 ##### HTML &lt;script&gt; tag ([codesandbox demo](https://codesandbox.io/s/module-build-demo-bkmfi8?file=/index.html:281-913))
+
 ```html
  <!-- Defines the import map -->
 <script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
@@ -78,11 +83,13 @@ const ThreeMeshUI = require('three-mesh-ui');
     // code goes here ...
 </script>
 ```
-:muscle: *You can use the minified version named __three-mesh-ui.module.min.js__ ([codesandbox demo](https://codesandbox.io/s/module-build-demo-minified-pm6jwx))*
 
+:muscle: *You can use the minified version named **three-mesh-ui.module.min.js** ([codesandbox demo](https://codesandbox.io/s/module-build-demo-minified-pm6jwx))*
 
 ### JS
+
 #### HTML &lt;script&gt; tag ([codesandbox demo](https://codesandbox.io/s/js-build-demo-061eku))
+
 ```html
 <!-- As three-mesh-ui has a peer dependency on three.js -->
 <!-- Be sure to load three before three-mesh-ui -->
@@ -97,18 +104,18 @@ const ThreeMeshUI = require('three-mesh-ui');
     // code goes here ...
 </script>
 ```
-:muscle: *You can use the minified version named __three-mesh-ui.min.js__ ([codesandbox demo](https://codesandbox.io/s/js-build-demo-minified-onh8zi))*    
-:warning: *Although this would theorically allows you to build 'something', loading js libraries instead of using jsm, might restrict the global features you would have. This is true for both three and three-mesh-ui libraries.*
 
+:muscle: *You can use the minified version named **three-mesh-ui.min.js** ([codesandbox demo](https://codesandbox.io/s/js-build-demo-minified-onh8zi))*
+:warning: *Although this would theorically allows you to build 'something', loading js libraries instead of using jsm, might restrict the global features you would have. This is true for both three and three-mesh-ui libraries.*
 
 ## Font files
 
-In order to display some text with three-mesh-ui, you will need to provide font files.   
+In order to display some text with three-mesh-ui, you will need to provide font files.
 You can use the two files named `Roboto-msdf` in [this directory](https://github.com/felixmariotto/three-mesh-ui/tree/master/examples/assets), or [create your own font files](https://github.com/felixmariotto/three-mesh-ui/wiki/Creating-your-own-fonts)
 
 ## API
 
-Here is an example of basic three-mesh-ui usage : 
+Here is an example of basic three-mesh-ui usage :
 
 ```javascript
 const container = new ThreeMeshUI.Block({
@@ -133,4 +140,3 @@ scene.add( container );
 // This is typically done in the render loop :
 ThreeMeshUI.update();
 ```
-
