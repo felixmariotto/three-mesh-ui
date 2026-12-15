@@ -1,136 +1,161 @@
 # three-mesh-ui
 
 <a href="https://three-mesh-ui.herokuapp.com/#interactive_button">
-  <img alt="buttons example" target="_blank" src="https://felixmariotto.s3.eu-west-3.amazonaws.com/three-mesh-ui-teasers/buttons_opti.gif" width="45%">
+  <img alt="buttons example" src="https://felixmariotto.s3.eu-west-3.amazonaws.com/three-mesh-ui-teasers/buttons_opti.gif" width="45%">
 </a>
 
 <a href="https://three-mesh-ui.herokuapp.com/#hidden_overflow">
-  <img alt="tuto example" target="_blank" src="https://felixmariotto.s3.eu-west-3.amazonaws.com/three-mesh-ui-teasers/hidden_overflow_opti.gif" width="45%">
+  <img alt="hidden overflow example" src="https://felixmariotto.s3.eu-west-3.amazonaws.com/three-mesh-ui-teasers/hidden_overflow_opti.gif" width="45%">
 </a>
 
 <a href="https://three-mesh-ui.herokuapp.com/#nested_blocks">
-  <img alt="big text example" target="_blank" src="https://felixmariotto.s3.eu-west-3.amazonaws.com/three-mesh-ui-teasers/nested_layout_opti.gif" width="45%">
+  <img alt="nested layout example" src="https://felixmariotto.s3.eu-west-3.amazonaws.com/three-mesh-ui-teasers/nested_layout_opti.gif" width="45%">
 </a>
 
 <a href="https://three-mesh-ui.herokuapp.com/#keyboard">
-  <img alt="big text example" target="_blank" src="https://felixmariotto.s3.eu-west-3.amazonaws.com/three-mesh-ui-teasers/keyboard_opti.gif" width="45%">
+  <img alt="keyboard example" src="https://felixmariotto.s3.eu-west-3.amazonaws.com/three-mesh-ui-teasers/keyboard_opti.gif" width="45%">
 </a>
 
-## [Examples (live)](https://felixmariotto.github.io/three-mesh-ui/) &nbsp;|	&nbsp;[NPM](https://www.npmjs.com/package/three-mesh-ui)	&nbsp;|	&nbsp;[Documentation](https://github.com/felixmariotto/three-mesh-ui/wiki)	&nbsp;|	&nbsp;[Contributing](https://github.com/felixmariotto/three-mesh-ui/wiki/Roadmap-&-Contributions)
+## What is it?
 
-📢 7.x.x is in evaluation, check it out here https://github.com/felixmariotto/three-mesh-ui/pull/223
+**three-mesh-ui** is a minimalist TypeScript library for building 3D and WebXR user interfaces on top of [three.js](https://threejs.org). Every UI component extends `THREE.Object3D`, so it integrates directly into any Three.js scene.
 
-# What is it ?
+It has **no runtime dependencies** other than `three` (`>= 0.160.0`) as a peer dependency, ships as pure **ES Modules** with generated TypeScript declarations (`.d.ts`), and is powered by **Vite** and **Vitest**.
 
-**three-mesh-ui** is a small library for building VR user interfaces. The objects it creates are [three.object3Ds](https://github.com/mrdoob/three.js/blob/dev/src/core/Object3D.js), usable directly in a [three.js](https://threejs.org) scene like any other Object3D.    
-        
-**It is not a framework**, but a minimalist library to be used with the last version of three.js. It has no dependency but three.js.
+## Why?
 
-# Why ?
+In standard Three.js web apps, user interfaces are typically built with HTML/CSS. In immersive VR/AR (WebXR), DOM overlays are not rendered inside the 3D headset view — **three-mesh-ui** provides flexbox-inspired 3D layout, MSDF text rendering, rounded borders, overflow clipping, interactive states, and a virtual keyboard directly in WebGL.
 
-In a normal three.js workflow, the common practice is to build user interfaces with HTML/CSS.
+---
 
-In immersive VR, it is impossible, therefore this library was created.
+## Quick Start
 
-# Quick Start
+### Installation
 
-## Try it now
-
-Give it a try in [this jsFiddle](https://jsfiddle.net/felixmariotto/y81rf5t2/44/)
-
-Using react-three-fiber ? Here is a [codesandbox](https://codesandbox.io/s/react-three-mesh-ui-forked-v7n0b?file=/src/index.js) to get started.
-
-## Import
-### JSM
-#### With NPM 
-`npm install three-mesh-ui`
-*:warning: It requires three as peer dependency*
-
-##### ES6 ([codesandbox demo](https://codesandbox.io/s/npm-package-demo-2onzpo))
-
-```javascript
-import ThreeMeshUI from 'three-mesh-ui'
+```bash
+pnpm add three-mesh-ui three
+# or
+npm install three-mesh-ui three
 ```
 
-##### CommonJS   
-```javascript
-const ThreeMeshUI = require('three-mesh-ui');
+> Requires Node.js `>= 20.0.0` and `three >= 0.160.0` as a peer dependency.
+
+### Import (ESM / TypeScript)
+
+```typescript
+import ThreeMeshUI, { Block, Text, update } from 'three-mesh-ui'
 ```
 
-##### HTML &lt;script&gt; tag ([codesandbox demo](https://codesandbox.io/s/module-build-demo-bkmfi8?file=/index.html:281-913))
+The virtual keyboard and its language keymaps are also available as a tree-shakeable subpath export:
+
+```typescript
+import { Keyboard, KeymapRegistry } from 'three-mesh-ui/keyboard'
+```
+
+### Browser Import Map
+
 ```html
- <!-- Defines the import map -->
-<script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
 <script type="importmap">
-{
+  {
     "imports": {
-        "three": "https://unpkg.com/three@0.132.2/build/three.module.js",
-        "three-mesh-ui": "https://unpkg.com/three-mesh-ui@6.4.0/build/three-mesh-ui.module.js"
+      "three": "https://unpkg.com/three@0.187.0/build/three.module.js",
+      "three/examples/jsm/": "https://unpkg.com/three@0.187.0/examples/jsm/",
+      "three-mesh-ui": "./build/three-mesh-ui.js"
     }
-}
+  }
 </script>
 
-<!-- Then we can code our app -->
 <script type="module">
-    import * as THREE from "three";
-    import * as ThreeMeshUI from "three-mesh-ui";
+  import * as THREE from 'three'
+  import ThreeMeshUI from 'three-mesh-ui'
 
-    // code goes here ...
+  // Your scene code here
 </script>
 ```
-:muscle: *You can use the minified version named __three-mesh-ui.module.min.js__ ([codesandbox demo](https://codesandbox.io/s/module-build-demo-minified-pm6jwx))*
 
+---
 
-### JS
-#### HTML &lt;script&gt; tag ([codesandbox demo](https://codesandbox.io/s/js-build-demo-061eku))
-```html
-<!-- As three-mesh-ui has a peer dependency on three.js -->
-<!-- Be sure to load three before three-mesh-ui -->
-<script src="https://unpkg.com/three@0.132.2/build/three.js"></script>
+## Font Files
 
-<script src="https://unpkg.com/three-mesh-ui@6.4.1/build/three-mesh-ui.js"></script>
+To render MSDF text, provide a font JSON metrics file and its corresponding MSDF atlas texture. You can start with `Roboto-msdf.json` and `Roboto-msdf.png` from `examples/assets/`, or generate your own MSDF fonts.
 
-<!-- Then we can code our app -->
-<script>
-    /* global THREE, ThreeMeshUI */
+---
 
-    // code goes here ...
-</script>
-```
-:muscle: *You can use the minified version named __three-mesh-ui.min.js__ ([codesandbox demo](https://codesandbox.io/s/js-build-demo-minified-onh8zi))*    
-:warning: *Although this would theorically allows you to build 'something', loading js libraries instead of using jsm, might restrict the global features you would have. This is true for both three and three-mesh-ui libraries.*
+## Basic Usage
 
+```typescript
+import ThreeMeshUI, { Block, Text } from 'three-mesh-ui'
 
-## Font files
+const container = new Block({
+  width: 1.2,
+  height: 0.7,
+  padding: 0.2,
+  fontFamily: './assets/Roboto-msdf.json',
+  fontTexture: './assets/Roboto-msdf.png',
+})
 
-In order to display some text with three-mesh-ui, you will need to provide font files.   
-You can use the two files named `Roboto-msdf` in [this directory](https://github.com/felixmariotto/three-mesh-ui/tree/master/examples/assets), or [create your own font files](https://github.com/felixmariotto/three-mesh-ui/wiki/Creating-your-own-fonts)
+const text = new Text({
+  content: 'Some text to be displayed',
+})
 
-## API
+container.add(text)
 
-Here is an example of basic three-mesh-ui usage : 
+// scene is a THREE.Scene
+scene.add(container)
 
-```javascript
-const container = new ThreeMeshUI.Block({
- width: 1.2,
- height: 0.7,
- padding: 0.2,
- fontFamily: './assets/Roboto-msdf.json',
- fontTexture: './assets/Roboto-msdf.png',
-});
-
-//
-
-const text = new ThreeMeshUI.Text({
- content: "Some text to be displayed"
-});
-
-container.add( text );
-
-// scene is a THREE.Scene (see three.js)
-scene.add( container );
-
-// This is typically done in the render loop :
-ThreeMeshUI.update();
+// Call inside your render loop
+ThreeMeshUI.update()
 ```
 
+### Isolated Contexts & Custom Renderers
+
+For multi-scene applications or isolated tests, create an explicit `UIContext` instead of relying on the default shared context:
+
+```typescript
+import { Block, createUIContext, Text } from 'three-mesh-ui'
+
+const ui = createUIContext()
+
+const panel = new Block({
+  context: ui,
+  width: 1.2,
+  height: 0.5,
+})
+
+panel.add(new Text({ context: ui, content: 'Isolated UI' }))
+ui.update()
+
+// Release geometries, materials, scheduler entries, and font records
+panel.dispose()
+```
+
+---
+
+## Architecture
+
+The codebase is written in strict TypeScript (`strict: true`) and organized into decoupled layers:
+
+- `src/core/`: `UIContext`, `UpdateScheduler` (`DirtyFlag` bitmasks), `PropertyRegistry`, `StyleStore` (inheritance cascade), `StateController`, `FontRegistry` (`FontAsset` cache with `O(1)` glyph lookup), and global constants/types.
+- `src/layout/`: Pure TypeScript layout strategies (`block-layout`, `inline-layout`, `text-align`, `whitespace`, `bestFit`) with zero `Object3D` or DOM coupling.
+- `src/rendering/`: Three.js `MaterialController`, GLSL shaders, pooled `ClippingController`, `Frame`, and extensible `TextRendererRegistry` (`MSDFTextRenderer`).
+- `src/components/`: `UINode` base class (`Object3D` + `Disposable`), `Block`, `InlineBlock`, and `Text`.
+- `src/keyboard/`: Modular `Keyboard` component, `KeymapRegistry`, and per-language keymap modules (`src/keyboard/keymaps/`).
+
+---
+
+## Development
+
+```bash
+pnpm install        # Install dependencies
+pnpm dev            # Start Vite dev server with all 23 interactive examples
+pnpm test           # Run Vitest unit & integration test suite
+pnpm test:watch     # Run Vitest in watch mode
+pnpm typecheck      # Run strict TypeScript check (tsc --noEmit)
+pnpm lint           # Verify ESLint 9 + @stylistic code style
+pnpm lint:fix       # Auto-fix code style issues
+pnpm build          # Build ESM library (build/) + .d.ts declarations (build/types/)
+pnpm build-site     # Build static examples site (dist/)
+pnpm preview        # Preview the built examples site
+```
+
+See [GEMINI.md](./GEMINI.md) for the project's Code Style rules.

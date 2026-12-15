@@ -3,12 +3,14 @@
 *.swp
 .project
 .idea/
-.vscode/
-npm-debug.log
+.vscode/*
+!.vscode/settings.json
 .vs/
-
+npm-debug.log
+debug.log
 
 node_modules/
 Procfile
 dist/
-debug.log
+coverage/
+*.tsbuildinfo
