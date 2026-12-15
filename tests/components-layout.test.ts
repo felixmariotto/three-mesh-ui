@@ -195,4 +195,73 @@ describe('Block, InlineBlock, Text and layout lifecycle', () => {
 
     root.dispose()
   })
+
+  it('initializes InlineBlock inline boxes properly without stacking at origin', () => {
+    const context = createUIContext()
+    const texture = new Texture()
+
+    context.fonts.addFont({
+      name: 'InlineLayoutFont',
+      json: robotoJson as unknown as FontJson,
+      texture,
+    })
+
+    const container = new Block({
+      context,
+      width: 1.7,
+      height: 0.95,
+      padding: 0.05,
+      justifyContent: 'center',
+      textAlign: 'left',
+      fontFamily: 'InlineLayoutFont',
+      fontTexture: texture,
+      fontSize: 0.07,
+      interLine: 0.05,
+    })
+    const iconA = new InlineBlock({ context, width: 0.4, height: 0.2 })
+    const iconB = new InlineBlock({ context, width: 0.4, height: 0.2 })
+
+    expect(iconA.isBlock).toBe(false)
+    expect(iconA.isInlineBlock).toBe(true)
+    expect(iconA.isBoxComponent).toBe(false)
+
+    container.add(
+      new Text({ context, content: 'Line one : ' }),
+      iconA,
+      new Text({ context, content: '\nLine two : ' }),
+      iconB,
+    )
+    context.scheduler.update()
+
+    expect(container.childrenBoxes).toHaveLength(0)
+    expect(iconA.inlines).not.toBeNull()
+    expect(iconB.inlines).not.toBeNull()
+    expect(iconA.position.y).toBeGreaterThan(iconB.position.y)
+    expect(Math.abs(iconA.position.y - iconB.position.y)).toBeGreaterThan(0.2)
+
+    container.dispose()
+  })
+
+  it('auto-sizes Block with gap and per-side padding/margin', () => {
+    const context = createUIContext()
+    const container = new Block({
+      context,
+      contentDirection: 'row',
+      padding: [0.1, 0.2, 0.3, 0.4],
+      gap: 0.15,
+    })
+    const childA = new Block({ context, width: 0.5, height: 0.2 })
+    const childB = new Block({ context, width: 0.5, height: 0.2 })
+
+    container.add(childA, childB)
+    context.scheduler.update()
+
+    // Width = 0.5 + 0.5 + gap(0.15) + padLeft(0.4) + padRight(0.2) = 1.75
+    expect(container.getWidth()).toBeCloseTo(1.75)
+    // Height = 0.2 + padTop(0.1) + padBottom(0.3) = 0.6
+    expect(container.getHeight()).toBeCloseTo(0.6)
+    expect(childB.position.x - childA.position.x).toBeCloseTo(0.65)
+
+    container.dispose()
+  })
 })

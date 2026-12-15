@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   Block,
   createUIContext,
+  InlineBlock,
   Text,
   type FontJson,
   type TextRenderer,
@@ -77,5 +78,35 @@ describe('TextRendererRegistry extensibility and ClippingController pooling', ()
     expect(firstPlanes.length).toBe(4)
     expect(secondPlanes[0]).toBe(firstPlanes[0])
     expect(secondPlanes[3]).toBe(firstPlanes[3])
+  })
+
+  it('clips direct Text and InlineBlock children with asymmetric padding', () => {
+    const context = createUIContext()
+    const parent = new Block({
+      context,
+      width: 2,
+      height: 1,
+      padding: [0.1, 0.2, 0.3, 0.4],
+      hiddenOverflow: true,
+    })
+    const directText = new Text({ context, content: 'Clipped' })
+    const directInline = new InlineBlock({ context, width: 0.4, height: 0.2 })
+
+    parent.add(directText, directInline)
+    context.update()
+
+    const textPlanes = directText.getClippingPlanes()
+    const inlinePlanes = directInline.getClippingPlanes()
+
+    expect(textPlanes).toHaveLength(4)
+    expect(inlinePlanes).toHaveLength(4)
+    // bottom = 0.5 - 0.3 = 0.2, top = 0.5 - 0.1 = 0.4
+    // left = 1.0 - 0.4 = 0.6, right = 1.0 - 0.2 = 0.8
+    expect(textPlanes[0].constant).toBeCloseTo(0.2)
+    expect(textPlanes[1].constant).toBeCloseTo(0.4)
+    expect(textPlanes[2].constant).toBeCloseTo(0.6)
+    expect(textPlanes[3].constant).toBeCloseTo(0.8)
+
+    parent.dispose()
   })
 })

@@ -1,11 +1,11 @@
 import { type Matrix4, Plane } from 'three';
+import type { ResolvedSpacing } from '../core/types';
 export interface ClippingHostNode {
-    readonly isBlock: boolean;
     readonly parentUI: ClippingHostNode | null;
     readonly matrixWorld: Matrix4;
     getWidth(): number;
     getHeight(): number;
-    getPadding(): number;
+    getResolvedPadding(): ResolvedSpacing;
     getHiddenOverflow(): boolean;
     getLocalClippingPlanes(): readonly Plane[];
 }

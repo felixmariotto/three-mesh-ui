@@ -27,6 +27,7 @@ uniform float u_borderOpacity;
 uniform vec2 u_size;
 uniform vec2 u_tSize;
 uniform int u_backgroundMapping;
+uniform bool u_decodeTextureSRGB;
 
 varying vec2 vUv;
 
@@ -92,13 +93,22 @@ vec4 sampleTexture() {
  return texture2D( u_texture, uv ).rgba;
 }
 
+vec3 decodeSRGB( vec3 c ) {
+ vec3 low = c / 12.92;
+ vec3 high = pow( ( c + 0.055 ) / 1.055, vec3( 2.4 ) );
+ return mix( low, high, step( vec3( 0.04045 ), c ) );
+}
+
 void main() {
 
  float edgeDist = getEdgeDist();
  float change = fwidth( edgeDist );
 
  vec4 textureSample = sampleTexture();
- vec3 blendedColor = textureSample.rgb * u_color;
+ vec3 texRgb = u_decodeTextureSRGB
+  ? decodeSRGB( textureSample.rgb )
+  : textureSample.rgb;
+ vec3 blendedColor = texRgb * u_color;
 
  float alpha = smoothstep( change, 0.0, edgeDist );
  float blendedOpacity = u_opacity * textureSample.a * alpha;
@@ -116,5 +126,6 @@ void main() {
  if ( gl_FragColor.a < 0.01 ) discard;
 
  #include <clipping_planes_fragment>
+ #include <colorspace_fragment>
 }
 `

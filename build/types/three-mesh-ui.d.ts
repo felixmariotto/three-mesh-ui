@@ -8,13 +8,14 @@ import { createFontAsset, FontRegistry, type AddFontParams, type FontRecord } fr
 import { PROPERTY_REGISTRY } from './core/property-registry';
 import { StateController } from './core/state-controller';
 import { StyleStore } from './core/style-store';
-import type { BackgroundSizeValue, BestFitValue, BorderRadiusTuple, BorderRadiusValue, ComponentStateDefinition, Disposable, FontAsset, FontCharMetrics, FontCommon, FontDistanceField, FontInfo, FontJson, FontKerningEntry, FontKerningValue, FontSubscriber, StyleInput, StyleProperties } from './core/types';
+import type { BackgroundSizeValue, BestFitValue, BorderRadiusTuple, BorderRadiusValue, ComponentStateDefinition, Disposable, FontAsset, FontCharMetrics, FontCommon, FontDistanceField, FontInfo, FontJson, FontKerningEntry, FontKerningValue, FontSubscriber, ResolvedSpacing, SpacingTuple2, SpacingTuple4, SpacingValue, StyleInput, StyleProperties } from './core/types';
 import { createUIContext, getDefaultUIContext, UIContext } from './core/ui-context';
 import { UpdateScheduler } from './core/update-scheduler';
 import { Keyboard } from './keyboard/keyboard';
 import { getDefaultKeymapRegistry, KeymapRegistry } from './keyboard/keymap-registry';
 import type { KeyboardKeyBlock, KeyboardOptions, KeyboardPanelBlock, KeyCharVariant, KeyItemDefinition, KeymapDefinition } from './keyboard/types';
 import { AlignItems, ContentDirection, JustifyContent, TextAlign, Whitespace, type AlignItemsValue, type ContentDirectionValue, type JustifyContentValue, type TextAlignValue, type WhitespaceValue } from './layout/constants';
+import { resolveSpacing } from './layout/spacing';
 import { ClippingController } from './rendering/clipping-controller';
 import { disposeSharedFrameGeometry, Frame, getSharedFrameGeometry, isSharedGeometry } from './rendering/frame';
 import { MaterialController } from './rendering/material-controller';
@@ -87,6 +88,6 @@ declare const ThreeMeshUI: {
     TextRendererRegistry: typeof TextRendererRegistry;
     MSDFTextRenderer: typeof MSDFTextRenderer;
 };
-export { AlignItems, BackgroundSize, BestFit, Block, ClippingController, ContentDirection, createFontAsset, createUIContext, DirtyFlag, disposeSharedFrameGeometry, FontKerning, FontLibrary, FontRegistry, Frame, getDefaultKeymapRegistry, getDefaultUIContext, getSharedFrameGeometry, InlineBlock, isSharedGeometry, JustifyContent, Keyboard, KeymapRegistry, MaterialController, MSDFTextRenderer, PROPERTY_REGISTRY, StateController, StyleStore, Text, TextAlign, TextRendererRegistry, TextType, UIContext, UINode, update, UpdateScheduler, Whitespace, };
-export type { AddFontParams, AlignItemsValue, BackgroundSizeValue, BestFitValue, BlockOptions, BorderRadiusTuple, BorderRadiusValue, BuildTextMeshParams, ComponentStateDefinition, ContentDirectionValue, Disposable, FontAsset, FontCharMetrics, FontCommon, FontDistanceField, FontInfo, FontJson, FontKerningEntry, FontKerningValue, FontRecord, FontSubscriber, GlyphDimensions, InlineBlockOptions, JustifyContentValue, KerningLookupParams, KeyboardKeyBlock, KeyboardOptions, KeyboardPanelBlock, KeyCharVariant, KeyItemDefinition, KeymapDefinition, MeasureGlyphParams, StyleInput, StyleProperties, TextAlignValue, TextOptions, TextRenderer, UINodeOptions, UpdateTextMeshParams, WhitespaceValue, };
+export { AlignItems, BackgroundSize, BestFit, Block, ClippingController, ContentDirection, createFontAsset, createUIContext, DirtyFlag, disposeSharedFrameGeometry, FontKerning, FontLibrary, FontRegistry, Frame, getDefaultKeymapRegistry, getDefaultUIContext, getSharedFrameGeometry, InlineBlock, isSharedGeometry, JustifyContent, Keyboard, KeymapRegistry, MaterialController, MSDFTextRenderer, PROPERTY_REGISTRY, resolveSpacing, StateController, StyleStore, Text, TextAlign, TextRendererRegistry, TextType, UIContext, UINode, update, UpdateScheduler, Whitespace, };
+export type { AddFontParams, AlignItemsValue, BackgroundSizeValue, BestFitValue, BlockOptions, BorderRadiusTuple, BorderRadiusValue, BuildTextMeshParams, ComponentStateDefinition, ContentDirectionValue, Disposable, FontAsset, FontCharMetrics, FontCommon, FontDistanceField, FontInfo, FontJson, FontKerningEntry, FontKerningValue, FontRecord, FontSubscriber, GlyphDimensions, InlineBlockOptions, JustifyContentValue, KerningLookupParams, KeyboardKeyBlock, KeyboardOptions, KeyboardPanelBlock, KeyCharVariant, KeyItemDefinition, KeymapDefinition, MeasureGlyphParams, ResolvedSpacing, SpacingTuple2, SpacingTuple4, SpacingValue, StyleInput, StyleProperties, TextAlignValue, TextOptions, TextRenderer, UINodeOptions, UpdateTextMeshParams, WhitespaceValue, };
 export default ThreeMeshUI;

@@ -11,6 +11,15 @@ export type BorderRadiusTuple = [
     bottomLeft: number
 ];
 export type BorderRadiusValue = number | BorderRadiusTuple;
+export type SpacingTuple2 = readonly [number, number];
+export type SpacingTuple4 = readonly [number, number, number, number];
+export type SpacingValue = number | SpacingTuple2 | SpacingTuple4;
+export interface ResolvedSpacing {
+    readonly top: number;
+    readonly right: number;
+    readonly bottom: number;
+    readonly left: number;
+}
 export interface Disposable {
     dispose(): void;
 }
@@ -61,8 +70,9 @@ export interface FontAsset {
 export interface StyleProperties {
     width: number | undefined;
     height: number | undefined;
-    padding: number;
-    margin: number;
+    padding: SpacingValue;
+    margin: SpacingValue;
+    gap: number;
     content: string | undefined;
     fontFamily: string | FontJson | FontAsset | null;
     fontTexture: string | Texture | null;

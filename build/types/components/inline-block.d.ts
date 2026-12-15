@@ -5,6 +5,7 @@ export declare class InlineBlock extends Block {
     readonly isBlock = false;
     readonly isInlineBlock = true;
     readonly isInline = true;
+    readonly isBoxComponent = false;
     inlines: InlineGlyph[] | null;
     constructor(options?: InlineBlockOptions);
     parseParams(): void;

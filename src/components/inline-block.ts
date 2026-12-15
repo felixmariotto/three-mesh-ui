@@ -9,11 +9,13 @@ export class InlineBlock extends Block {
   override readonly isBlock = false
   override readonly isInlineBlock = true
   override readonly isInline = true
+  override readonly isBoxComponent = false
 
   inlines: InlineGlyph[] | null = null
 
   constructor(options?: InlineBlockOptions) {
-    super(options)
+    super(options?.context ? { context: options.context } : undefined)
+    this.set(options)
   }
 
   override parseParams(): void {

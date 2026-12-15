@@ -1,7 +1,7 @@
 import { Object3D, type Plane, type Texture } from 'three';
 import { StateController } from '../core/state-controller';
 import { StyleStore } from '../core/style-store';
-import type { ComponentStateDefinition, Disposable, FontAsset, FontSubscriber, StyleInput, StyleProperties, UpdatableNode } from '../core/types';
+import type { ComponentStateDefinition, Disposable, FontAsset, FontSubscriber, ResolvedSpacing, SpacingValue, StyleInput, StyleProperties, UpdatableNode } from '../core/types';
 import { type UIContext } from '../core/ui-context';
 import { ClippingController, type ClippingHostNode } from '../rendering/clipping-controller';
 export interface UINodeOptions extends StyleInput {
@@ -30,15 +30,19 @@ export declare abstract class UINode extends Object3D implements UpdatableNode, 
     constructor(options?: UINodeOptions);
     get currentState(): string | undefined;
     get states(): Readonly<Record<string, ComponentStateDefinition>>;
-    get padding(): number;
-    get margin(): number;
+    get padding(): SpacingValue;
+    get margin(): SpacingValue;
+    get gap(): number;
     get width(): number | undefined;
     get height(): number | undefined;
     get content(): string | undefined;
     set content(value: string | undefined);
     getWidth(): number;
     getHeight(): number;
-    getPadding(): number;
+    getPadding(): SpacingValue;
+    getResolvedPadding(): ResolvedSpacing;
+    getResolvedMargin(): ResolvedSpacing;
+    getGap(): number;
     getHiddenOverflow(): boolean;
     getFontSize(): number;
     getFontKerning(): StyleProperties['fontKerning'];

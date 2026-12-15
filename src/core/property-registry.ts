@@ -19,6 +19,7 @@ import {
   DEFAULT_FONT_COLOR_HEX,
   DEFAULT_FONT_OPACITY,
   DEFAULT_FONT_SIZE,
+  DEFAULT_GAP,
   DEFAULT_INTER_LINE,
   DEFAULT_LETTER_SPACING,
   DEFAULT_MARGIN,
@@ -75,6 +76,12 @@ export const PROPERTY_REGISTRY: PropertyRegistryMap = {
   },
   margin: {
     defaultValue: () => DEFAULT_MARGIN,
+    inheritable: false,
+    dirtyFlags: DirtyFlag.Layout,
+    propagateLayoutToRoot: true,
+  },
+  gap: {
+    defaultValue: () => DEFAULT_GAP,
     inheritable: false,
     dirtyFlags: DirtyFlag.Layout,
     propagateLayoutToRoot: true,

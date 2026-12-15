@@ -8,11 +8,14 @@ import type {
   FontAsset,
   FontSubscriber,
   NodeKindFlags,
+  ResolvedSpacing,
+  SpacingValue,
   StyleInput,
   StyleProperties,
   UpdatableNode,
 } from '../core/types'
 import { getDefaultUIContext, type UIContext } from '../core/ui-context'
+import { resolveSpacing } from '../layout/spacing'
 import {
   ClippingController,
   type ClippingHostNode,
@@ -72,12 +75,16 @@ export abstract class UINode
     return this.stateController.states
   }
 
-  get padding(): number {
+  get padding(): SpacingValue {
     return this.styles.get('padding')
   }
 
-  get margin(): number {
+  get margin(): SpacingValue {
     return this.styles.get('margin')
+  }
+
+  get gap(): number {
+    return this.styles.get('gap')
   }
 
   get width(): number | undefined {
@@ -104,8 +111,20 @@ export abstract class UINode
     return this.styles.getLocal('height') ?? 0
   }
 
-  getPadding(): number {
+  getPadding(): SpacingValue {
     return this.styles.get('padding')
+  }
+
+  getResolvedPadding(): ResolvedSpacing {
+    return resolveSpacing(this.styles.get('padding'))
+  }
+
+  getResolvedMargin(): ResolvedSpacing {
+    return resolveSpacing(this.styles.get('margin'))
+  }
+
+  getGap(): number {
+    return this.styles.get('gap')
   }
 
   getHiddenOverflow(): boolean {

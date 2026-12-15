@@ -1,3 +1,4 @@
+import type { SpacingValue } from '../core/types'
 import type {
   AlignItemsValue,
   ContentDirectionValue,
@@ -11,7 +12,7 @@ export interface LayoutBoxInput {
   readonly id: number
   readonly width: number
   readonly height: number
-  readonly margin: number
+  readonly margin: SpacingValue
 }
 
 export interface BoxPosition {
@@ -22,7 +23,8 @@ export interface BoxPosition {
 export interface BlockLayoutParams {
   readonly containerWidth: number
   readonly containerHeight: number
-  readonly padding: number
+  readonly padding: SpacingValue
+  readonly gap?: number
   readonly contentDirection: ContentDirectionValue
   readonly justifyContent: JustifyContentValue
   readonly alignItems: AlignItemsValue

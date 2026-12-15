@@ -71,5 +71,6 @@ void main() {
  gl_FragColor = vec4( u_color, alpha );
 
  #include <clipping_planes_fragment>
+ #include <colorspace_fragment>
 }
 `

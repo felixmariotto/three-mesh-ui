@@ -7,6 +7,7 @@ import {
   TextAlign,
   Whitespace,
 } from '../src/layout/constants'
+import { resolveSpacing } from '../src/layout/spacing'
 import { applyTextAlign } from '../src/layout/text-align'
 import type { InlineLine } from '../src/layout/types'
 import {
@@ -99,5 +100,52 @@ describe('Pure layout engine strategies (without Three.js)', () => {
       innerWidth: 2,
     })
     expect(rightLine.x).toBeCloseTo(0.8)
+  })
+
+  it('resolves scalar, 2-tuple, and 4-tuple spacing values', () => {
+    expect(resolveSpacing(0.1)).toEqual({
+      top: 0.1,
+      right: 0.1,
+      bottom: 0.1,
+      left: 0.1,
+    })
+    expect(resolveSpacing([0.05, 0.2])).toEqual({
+      top: 0.05,
+      right: 0.2,
+      bottom: 0.05,
+      left: 0.2,
+    })
+    expect(resolveSpacing([0.1, 0.2, 0.3, 0.4])).toEqual({
+      top: 0.1,
+      right: 0.2,
+      bottom: 0.3,
+      left: 0.4,
+    })
+  })
+
+  it('applies gap and asymmetric padding/margin in block layout', () => {
+    const children = [
+      { id: 1, width: 0.4, height: 0.2, margin: [0, 0, 0, 0.1] as const },
+      { id: 2, width: 0.4, height: 0.2, margin: 0 },
+    ]
+    const rowPos = computeBlockChildrenLayout({
+      containerWidth: 2,
+      containerHeight: 1,
+      padding: [0.1, 0.05, 0.2, 0.15],
+      gap: 0.1,
+      contentDirection: ContentDirection.ROW,
+      justifyContent: JustifyContent.START,
+      alignItems: AlignItems.START,
+      children,
+    })
+
+    // Left edge = -1 + 0.15 = -0.85; child 1 has left margin 0.1, width 0.4
+    // => center at -0.85 + 0.1 + 0.2 = -0.55
+    expect(rowPos.get(1)!.x).toBeCloseTo(-0.55)
+    // Child 2 starts after child 1 (-0.35) + gap (0.1) = -0.25 => center -0.05
+    expect(rowPos.get(2)!.x).toBeCloseTo(-0.05)
+    // Top edge = 0.5 - 0.1 = 0.4; child height 0.2 => center at 0.3
+    expect(rowPos.get(1)!.y).toBeCloseTo(0.3)
+    expect(rowPos.get(2)!.y).toBeCloseTo(0.3)
   })
 })

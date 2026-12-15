@@ -2,6 +2,7 @@ import { Vector2 } from 'three'
 import { BestFit } from '../core/constants'
 import {
   computeBlockChildrenLayout,
+  computeGapTotal,
   getHighestChildSide,
   sumChildrenSide,
 } from '../layout/block-layout'
@@ -63,7 +64,9 @@ export class Block extends UINode {
       return localWidth
     }
 
-    return this.getInnerWidth() + this.getPadding() * 2
+    const pad = this.getResolvedPadding()
+
+    return this.getInnerWidth() + pad.left + pad.right
   }
 
   override getHeight(): number {
@@ -73,7 +76,9 @@ export class Block extends UINode {
       return localHeight
     }
 
-    return this.getInnerHeight() + this.getPadding() * 2
+    const pad = this.getResolvedPadding()
+
+    return this.getInnerHeight() + pad.top + pad.bottom
   }
 
   getInnerWidth(): number {
@@ -86,10 +91,15 @@ export class Block extends UINode {
 
     if (isRow) {
       if (localWidth !== undefined) {
-        return localWidth - this.getPadding() * 2
+        const pad = this.getResolvedPadding()
+
+        return localWidth - pad.left - pad.right
       }
 
-      return sumChildrenSide(boxChildren, 'width')
+      return (
+        sumChildrenSide(boxChildren, 'width')
+        + computeGapTotal(boxChildren.length, this.getGap())
+      )
     }
 
     return getHighestChildSide(boxChildren, 'width')
@@ -108,10 +118,15 @@ export class Block extends UINode {
     }
 
     if (localHeight !== undefined) {
-      return localHeight - this.getPadding() * 2
+      const pad = this.getResolvedPadding()
+
+      return localHeight - pad.top - pad.bottom
     }
 
-    return sumChildrenSide(boxChildren, 'height')
+    return (
+      sumChildrenSide(boxChildren, 'height')
+      + computeGapTotal(boxChildren.length, this.getGap())
+    )
   }
 
   parseParams(): void {
@@ -197,6 +212,7 @@ export class Block extends UINode {
       containerWidth: this.getWidth(),
       containerHeight: this.getHeight(),
       padding: this.getPadding(),
+      gap: this.getGap(),
       contentDirection: this.getContentDirection(),
       justifyContent: this.getJustifyContent(),
       alignItems: this.getAlignItems(),
@@ -205,11 +221,10 @@ export class Block extends UINode {
   }
 
   protected computeInlinesPosition(): void {
-    const padding = this.getPadding()
-    const innerWidth = this.getWidth() - padding * 2
-    const innerHeight = this.getHeight() - padding * 2
-
-    this.lines = computeInlinesLayout({
+    const pad = this.getResolvedPadding()
+    const innerWidth = this.getWidth() - pad.left - pad.right
+    const innerHeight = this.getHeight() - pad.top - pad.bottom
+    const lines = computeInlinesLayout({
       innerWidth,
       innerHeight,
       interLine: this.getInterLine(),
@@ -218,6 +233,22 @@ export class Block extends UINode {
       whiteSpace: this.getWhiteSpace(),
       children: this.toInlineChildSources(),
     })
+    const shiftX = (pad.left - pad.right) / 2
+    const shiftY = (pad.bottom - pad.top) / 2
+
+    if (shiftX !== 0 || shiftY !== 0) {
+      for (const line of lines) {
+        line.x += shiftX
+        line.y += shiftY
+
+        for (const inline of line) {
+          inline.offsetX += shiftX
+          inline.offsetY += shiftY
+        }
+      }
+    }
+
+    this.lines = lines
   }
 
   private toLayoutBoxInputs(): LayoutBoxInput[] {
@@ -253,9 +284,9 @@ export class Block extends UINode {
       return
     }
 
-    const padding = this.getPadding()
-    const innerWidth = this.getWidth() - padding * 2
-    const innerHeight = this.getHeight() - padding * 2
+    const pad = this.getResolvedPadding()
+    const innerWidth = this.getWidth() - pad.left - pad.right
+    const innerHeight = this.getHeight() - pad.top - pad.bottom
     const initialMultiplier = firstText.fitFontSize
       ? firstText.fitFontSize / firstText.getFontSize()
       : 1

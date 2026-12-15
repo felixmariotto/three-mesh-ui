@@ -54,8 +54,14 @@ export class Keyboard extends UINode {
     const config: ResolvedKeyboardConfig = {
       width: options.width ?? DEFAULT_KEYBOARD_WIDTH,
       height: options.height ?? DEFAULT_KEYBOARD_HEIGHT,
-      margin: options.margin ?? DEFAULT_KEYBOARD_MARGIN,
-      padding: options.padding ?? DEFAULT_KEYBOARD_PADDING,
+      margin:
+        typeof options.margin === 'number'
+          ? options.margin
+          : DEFAULT_KEYBOARD_MARGIN,
+      padding:
+        typeof options.padding === 'number'
+          ? options.padding
+          : DEFAULT_KEYBOARD_PADDING,
       options,
     }
 

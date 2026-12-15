@@ -1,7 +1,7 @@
 var __defProp = Object.defineProperty;
 var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
-import { Mesh, PlaneGeometry, CanvasTexture, DataTexture, RGBAFormat, Color, Vector2, ShaderMaterial, FileLoader, TextureLoader, LinearFilter, BufferGeometry, Box3, Sphere, BufferAttribute, Vector3, Plane, Object3D } from "three";
+import { Mesh, PlaneGeometry, CanvasTexture, DataTexture, RGBAFormat, Color, Vector2, ShaderMaterial, NoColorSpace, FileLoader, TextureLoader, LinearFilter, BufferGeometry, Box3, Sphere, BufferAttribute, Vector3, Plane, Object3D } from "three";
 const DirtyFlag = {
   None: 0,
   Parse: 1,
@@ -38,6 +38,7 @@ const DEFAULT_INTER_LINE = 0.01;
 const DEFAULT_LETTER_SPACING = 0;
 const DEFAULT_PADDING = 0;
 const DEFAULT_MARGIN = 0;
+const DEFAULT_GAP = 0;
 const DEFAULT_FONT_OPACITY = 1;
 const DEFAULT_BACKGROUND_OPACITY = 0.8;
 const DEFAULT_BACKGROUND_OPAQUE_OPACITY = 1;
@@ -105,6 +106,30 @@ const BEST_FIT_EPSILON = 5e-10;
 const BEST_FIT_INITIAL_MULTIPLIER = 1;
 const BEST_FIT_MAX_INITIAL_MULTIPLIER = 2;
 const BEST_FIT_MIN_SHRINK_MULTIPLIER = 0;
+function resolveSpacing(value) {
+  if (typeof value === "number") {
+    return {
+      top: value,
+      right: value,
+      bottom: value,
+      left: value
+    };
+  }
+  if (value.length === 2) {
+    return {
+      top: value[0],
+      right: value[1],
+      bottom: value[0],
+      left: value[1]
+    };
+  }
+  return {
+    top: value[0],
+    right: value[1],
+    bottom: value[2],
+    left: value[3]
+  };
+}
 const DIRECTION_CONFIGS = {
   [ContentDirection.ROW]: {
     isRow: true,
@@ -131,10 +156,10 @@ const DIRECTION_CONFIGS = {
     secondaryAxis: "x"
   }
 };
-const JUSTIFY_OFFSET_STRATEGIES = {
+const JUSTIFY_SHIFT_STRATEGIES = {
   [JustifyContent.START]: () => 0,
-  [JustifyContent.CENTER]: (axisOffset) => axisOffset / 2,
-  [JustifyContent.END]: (axisOffset) => axisOffset,
+  [JustifyContent.CENTER]: (remainingSpace) => remainingSpace / 2,
+  [JustifyContent.END]: (remainingSpace) => remainingSpace,
   [JustifyContent.SPACE_AROUND]: () => 0,
   [JustifyContent.SPACE_BETWEEN]: () => 0,
   [JustifyContent.SPACE_EVENLY]: () => 0
@@ -180,30 +205,91 @@ const JUSTIFY_MARGIN_STRATEGIES = {
   }
 };
 const ALIGN_STRATEGIES = {
-  [AlignItems.CENTER]: () => 0,
-  [AlignItems.STRETCH]: () => 0,
-  [AlignItems.START]: ({ axisTarget, childCrossSize, childMargin, isRow }) => {
-    const delta = axisTarget - childCrossSize / 2 - childMargin;
-    return isRow ? delta : -delta;
+  [AlignItems.CENTER]: ({
+    pad,
+    childMargin,
+    isRow
+  }) => {
+    if (isRow) {
+      return (pad.bottom - pad.top + childMargin.bottom - childMargin.top) / 2;
+    }
+    return (pad.left - pad.right + childMargin.left - childMargin.right) / 2;
   },
-  [AlignItems.END]: ({ axisTarget, childCrossSize, childMargin, isRow }) => {
-    const delta = axisTarget - childCrossSize / 2 - childMargin;
-    return isRow ? -delta : delta;
+  [AlignItems.STRETCH]: ({
+    pad,
+    childMargin,
+    isRow
+  }) => {
+    if (isRow) {
+      return (pad.bottom - pad.top + childMargin.bottom - childMargin.top) / 2;
+    }
+    return (pad.left - pad.right + childMargin.left - childMargin.right) / 2;
+  },
+  [AlignItems.START]: ({
+    containerWidth,
+    containerHeight,
+    pad,
+    childCrossSize,
+    childMargin,
+    isRow
+  }) => {
+    if (isRow) {
+      const topEdge = containerHeight / 2 - pad.top;
+      return topEdge - childCrossSize / 2 - childMargin.top;
+    }
+    const leftEdge = -containerWidth / 2 + pad.left;
+    return leftEdge + childCrossSize / 2 + childMargin.left;
+  },
+  [AlignItems.END]: ({
+    containerWidth,
+    containerHeight,
+    pad,
+    childCrossSize,
+    childMargin,
+    isRow
+  }) => {
+    if (isRow) {
+      const bottomEdge = -containerHeight / 2 + pad.bottom;
+      return bottomEdge + childCrossSize / 2 + childMargin.bottom;
+    }
+    const rightEdge = containerWidth / 2 - pad.right;
+    return rightEdge - childCrossSize / 2 - childMargin.right;
   }
 };
+function getPrimaryStartPos(params) {
+  const { containerWidth, containerHeight, pad, config } = params;
+  if (config.isRow) {
+    return config.reverse === 1 ? -containerWidth / 2 + pad.left : containerWidth / 2 - pad.right;
+  }
+  return config.reverse === -1 ? containerHeight / 2 - pad.top : -containerHeight / 2 + pad.bottom;
+}
+function getPrimaryMargins(params) {
+  const { margin, config } = params;
+  if (config.isRow) {
+    return config.reverse === 1 ? { start: margin.left, end: margin.right } : { start: margin.right, end: margin.left };
+  }
+  return config.reverse === -1 ? { start: margin.top, end: margin.bottom } : { start: margin.bottom, end: margin.top };
+}
+function computeGapTotal(count, gap) {
+  return count > 1 ? gap * (count - 1) : 0;
+}
 function sumChildrenSide(children, side) {
   let total = 0;
   for (const child of children) {
-    const size = side === "width" ? child.width : child.height;
-    total += size + child.margin * 2;
+    const margin = resolveSpacing(child.margin);
+    if (side === "width") {
+      total += child.width + margin.left + margin.right;
+    } else {
+      total += child.height + margin.top + margin.bottom;
+    }
   }
   return total;
 }
 function getHighestChildSide(children, side) {
   let max = 0;
   for (const child of children) {
-    const size = side === "width" ? child.width : child.height;
-    const candidate = size + child.margin * 2;
+    const margin = resolveSpacing(child.margin);
+    const candidate = side === "width" ? child.width + margin.left + margin.right : child.height + margin.top + margin.bottom;
     if (candidate > max) {
       max = candidate;
     }
@@ -215,6 +301,7 @@ function computeBlockChildrenLayout(params) {
     containerWidth,
     containerHeight,
     padding,
+    gap = 0,
     contentDirection,
     justifyContent,
     alignItems,
@@ -225,42 +312,56 @@ function computeBlockChildrenLayout(params) {
     return positions;
   }
   const config = DIRECTION_CONFIGS[contentDirection] ?? DIRECTION_CONFIGS[ContentDirection.COLUMN];
-  const innerWidth = containerWidth - padding * 2;
-  const innerHeight = containerHeight - padding * 2;
+  const pad = resolveSpacing(padding);
+  const innerWidth = containerWidth - pad.left - pad.right;
+  const innerHeight = containerHeight - pad.top - pad.bottom;
   const innerPrimary = config.isRow ? innerWidth : innerHeight;
-  const startPos = innerPrimary / 2 * -config.reverse;
-  let cursor = startPos;
-  for (const child of children) {
+  const resolvedMargins = children.map((child) => resolveSpacing(child.margin));
+  let cursor = getPrimaryStartPos({
+    containerWidth,
+    containerHeight,
+    pad,
+    config
+  });
+  for (let i = 0; i < children.length; i++) {
+    const child = children[i];
     const childPrimary = config.isRow ? child.width : child.height;
-    cursor += child.margin * config.reverse;
+    const primaryMargin = getPrimaryMargins({
+      margin: resolvedMargins[i],
+      config
+    });
+    if (i > 0 && gap !== 0) {
+      cursor += gap * config.reverse;
+    }
+    cursor += primaryMargin.start * config.reverse;
     const pos = { x: 0, y: 0 };
     pos[config.primaryAxis] = cursor + childPrimary / 2 * config.reverse;
     positions.set(child.id, pos);
-    cursor += config.reverse * (childPrimary + child.margin);
+    cursor += config.reverse * (childPrimary + primaryMargin.end);
   }
   const primarySide = config.isRow ? "width" : "height";
-  const usedSpace = sumChildrenSide(children, primarySide);
+  const usedSpace = sumChildrenSide(children, primarySide) + computeGapTotal(children.length, gap);
   const remainingSpace = innerPrimary - usedSpace;
-  const axisOffset = startPos * 2 - usedSpace * Math.sign(startPos);
-  const offsetStrategy = JUSTIFY_OFFSET_STRATEGIES[justifyContent] ?? JUSTIFY_OFFSET_STRATEGIES[JustifyContent.START];
+  const shiftStrategy = JUSTIFY_SHIFT_STRATEGIES[justifyContent] ?? JUSTIFY_SHIFT_STRATEGIES[JustifyContent.START];
   const marginStrategy = JUSTIFY_MARGIN_STRATEGIES[justifyContent] ?? JUSTIFY_MARGIN_STRATEGIES[JustifyContent.START];
-  const justificationOffset = offsetStrategy(axisOffset);
+  const justificationShift = shiftStrategy(remainingSpace) * config.reverse;
   const justificationMargins = marginStrategy({
     count: children.length,
     remainingSpace,
     reverse: config.reverse
   });
   const alignStrategy = ALIGN_STRATEGIES[alignItems] ?? ALIGN_STRATEGIES[AlignItems.CENTER];
-  const axisTarget = (config.isRow ? containerHeight : containerWidth) / 2 - padding;
   for (let i = 0; i < children.length; i++) {
     const child = children[i];
     const pos = positions.get(child.id);
     const childCrossSize = config.isRow ? child.height : child.width;
-    pos[config.primaryAxis] -= justificationOffset - justificationMargins[i];
+    pos[config.primaryAxis] += justificationShift + justificationMargins[i];
     pos[config.secondaryAxis] = alignStrategy({
-      axisTarget,
+      containerWidth,
+      containerHeight,
+      pad,
       childCrossSize,
-      childMargin: child.margin,
+      childMargin: resolvedMargins[i],
       isRow: config.isRow
     });
   }
@@ -744,6 +845,7 @@ uniform float u_borderOpacity;
 uniform vec2 u_size;
 uniform vec2 u_tSize;
 uniform int u_backgroundMapping;
+uniform bool u_decodeTextureSRGB;
 
 varying vec2 vUv;
 
@@ -809,13 +911,22 @@ vec4 sampleTexture() {
  return texture2D( u_texture, uv ).rgba;
 }
 
+vec3 decodeSRGB( vec3 c ) {
+ vec3 low = c / 12.92;
+ vec3 high = pow( ( c + 0.055 ) / 1.055, vec3( 2.4 ) );
+ return mix( low, high, step( vec3( 0.04045 ), c ) );
+}
+
 void main() {
 
  float edgeDist = getEdgeDist();
  float change = fwidth( edgeDist );
 
  vec4 textureSample = sampleTexture();
- vec3 blendedColor = textureSample.rgb * u_color;
+ vec3 texRgb = u_decodeTextureSRGB
+  ? decodeSRGB( textureSample.rgb )
+  : textureSample.rgb;
+ vec3 blendedColor = texRgb * u_color;
 
  float alpha = smoothstep( change, 0.0, edgeDist );
  float blendedOpacity = u_opacity * textureSample.a * alpha;
@@ -833,6 +944,7 @@ void main() {
  if ( gl_FragColor.a < 0.01 ) discard;
 
  #include <clipping_planes_fragment>
+ #include <colorspace_fragment>
 }
 `;
 const MSDF_TEXT_VERTEX_SHADER = `
@@ -907,6 +1019,7 @@ void main() {
  gl_FragColor = vec4( u_color, alpha );
 
  #include <clipping_planes_fragment>
+ #include <colorspace_fragment>
 }
 `;
 const DEFAULT_WHITE_COLOR = new Color(DEFAULT_BACKGROUND_WHITE_HEX);
@@ -943,7 +1056,8 @@ class MaterialController {
       u_borderRadiusBottomLeft: { value: initialRadius },
       u_borderOpacity: { value: styles.get("borderOpacity") },
       u_size: { value: new Vector2(1, 1) },
-      u_tSize: { value: new Vector2(1, 1) }
+      u_tSize: { value: new Vector2(1, 1) },
+      u_decodeTextureSRGB: { value: false }
     };
   }
   getBackgroundMaterial() {
@@ -996,6 +1110,7 @@ class MaterialController {
     const imageWidth = (image == null ? void 0 : image.width) ?? 1;
     const imageHeight = (image == null ? void 0 : image.height) ?? 1;
     this.backgroundUniforms.u_texture.value = texture;
+    this.backgroundUniforms.u_decodeTextureSRGB.value = !texture.isDefault && texture.colorSpace === NoColorSpace;
     this.backgroundUniforms.u_tSize.value.set(
       imageWidth,
       imageHeight
@@ -1128,6 +1243,12 @@ const PROPERTY_REGISTRY = {
   },
   margin: {
     defaultValue: () => DEFAULT_MARGIN,
+    inheritable: false,
+    dirtyFlags: DirtyFlag.Layout,
+    propagateLayoutToRoot: true
+  },
+  gap: {
+    defaultValue: () => DEFAULT_GAP,
     inheritable: false,
     dirtyFlags: DirtyFlag.Layout,
     propagateLayoutToRoot: true
@@ -1886,17 +2007,21 @@ class ClippingController {
   }
   updateLocalPlanes(host) {
     const parent = host.parentUI;
-    if (!parent || !host.isBlock || !parent.getHiddenOverflow()) {
+    if (!parent || !parent.getHiddenOverflow()) {
       return [];
     }
-    const padding = parent.getPadding();
-    const yLimit = parent.getHeight() / 2 - padding;
-    const xLimit = parent.getWidth() / 2 - padding;
+    const pad = parent.getResolvedPadding();
+    const halfWidth = parent.getWidth() / 2;
+    const halfHeight = parent.getHeight() / 2;
     const [bottom, top, left, right] = this.planePool;
-    bottom.set(NORMAL_BOTTOM, yLimit).applyMatrix4(parent.matrixWorld);
-    top.set(NORMAL_TOP, yLimit).applyMatrix4(parent.matrixWorld);
-    left.set(NORMAL_LEFT, xLimit).applyMatrix4(parent.matrixWorld);
-    right.set(NORMAL_RIGHT, xLimit).applyMatrix4(parent.matrixWorld);
+    bottom.set(NORMAL_BOTTOM, halfHeight - pad.bottom).applyMatrix4(
+      parent.matrixWorld
+    );
+    top.set(NORMAL_TOP, halfHeight - pad.top).applyMatrix4(parent.matrixWorld);
+    left.set(NORMAL_LEFT, halfWidth - pad.left).applyMatrix4(parent.matrixWorld);
+    right.set(NORMAL_RIGHT, halfWidth - pad.right).applyMatrix4(
+      parent.matrixWorld
+    );
     return this.planePool;
   }
   collectPlanes(host) {
@@ -1956,6 +2081,9 @@ class UINode extends Object3D {
   get margin() {
     return this.styles.get("margin");
   }
+  get gap() {
+    return this.styles.get("gap");
+  }
   get width() {
     return this.styles.getLocal("width");
   }
@@ -1976,6 +2104,15 @@ class UINode extends Object3D {
   }
   getPadding() {
     return this.styles.get("padding");
+  }
+  getResolvedPadding() {
+    return resolveSpacing(this.styles.get("padding"));
+  }
+  getResolvedMargin() {
+    return resolveSpacing(this.styles.get("margin"));
+  }
+  getGap() {
+    return this.styles.get("gap");
   }
   getHiddenOverflow() {
     return this.styles.get("hiddenOverflow");
@@ -2215,14 +2352,16 @@ class Block extends UINode {
     if (localWidth !== void 0) {
       return localWidth;
     }
-    return this.getInnerWidth() + this.getPadding() * 2;
+    const pad = this.getResolvedPadding();
+    return this.getInnerWidth() + pad.left + pad.right;
   }
   getHeight() {
     const localHeight = this.styles.getLocal("height");
     if (localHeight !== void 0) {
       return localHeight;
     }
-    return this.getInnerHeight() + this.getPadding() * 2;
+    const pad = this.getResolvedPadding();
+    return this.getInnerHeight() + pad.top + pad.bottom;
   }
   getInnerWidth() {
     const direction = this.getContentDirection();
@@ -2231,9 +2370,10 @@ class Block extends UINode {
     const boxChildren = this.toLayoutBoxInputs();
     if (isRow) {
       if (localWidth !== void 0) {
-        return localWidth - this.getPadding() * 2;
+        const pad = this.getResolvedPadding();
+        return localWidth - pad.left - pad.right;
       }
-      return sumChildrenSide(boxChildren, "width");
+      return sumChildrenSide(boxChildren, "width") + computeGapTotal(boxChildren.length, this.getGap());
     }
     return getHighestChildSide(boxChildren, "width");
   }
@@ -2246,9 +2386,10 @@ class Block extends UINode {
       return getHighestChildSide(boxChildren, "height");
     }
     if (localHeight !== void 0) {
-      return localHeight - this.getPadding() * 2;
+      const pad = this.getResolvedPadding();
+      return localHeight - pad.top - pad.bottom;
     }
-    return sumChildrenSide(boxChildren, "height");
+    return sumChildrenSide(boxChildren, "height") + computeGapTotal(boxChildren.length, this.getGap());
   }
   parseParams() {
     const bestFit = this.getBestFit();
@@ -2315,6 +2456,7 @@ class Block extends UINode {
       containerWidth: this.getWidth(),
       containerHeight: this.getHeight(),
       padding: this.getPadding(),
+      gap: this.getGap(),
       contentDirection: this.getContentDirection(),
       justifyContent: this.getJustifyContent(),
       alignItems: this.getAlignItems(),
@@ -2322,10 +2464,10 @@ class Block extends UINode {
     });
   }
   computeInlinesPosition() {
-    const padding = this.getPadding();
-    const innerWidth = this.getWidth() - padding * 2;
-    const innerHeight = this.getHeight() - padding * 2;
-    this.lines = computeInlinesLayout({
+    const pad = this.getResolvedPadding();
+    const innerWidth = this.getWidth() - pad.left - pad.right;
+    const innerHeight = this.getHeight() - pad.top - pad.bottom;
+    const lines = computeInlinesLayout({
       innerWidth,
       innerHeight,
       interLine: this.getInterLine(),
@@ -2334,6 +2476,19 @@ class Block extends UINode {
       whiteSpace: this.getWhiteSpace(),
       children: this.toInlineChildSources()
     });
+    const shiftX = (pad.left - pad.right) / 2;
+    const shiftY = (pad.bottom - pad.top) / 2;
+    if (shiftX !== 0 || shiftY !== 0) {
+      for (const line of lines) {
+        line.x += shiftX;
+        line.y += shiftY;
+        for (const inline of line) {
+          inline.offsetX += shiftX;
+          inline.offsetY += shiftY;
+        }
+      }
+    }
+    this.lines = lines;
   }
   toLayoutBoxInputs() {
     return this.childrenBoxes.map((child) => ({
@@ -2360,9 +2515,9 @@ class Block extends UINode {
     if (!firstText) {
       return;
     }
-    const padding = this.getPadding();
-    const innerWidth = this.getWidth() - padding * 2;
-    const innerHeight = this.getHeight() - padding * 2;
+    const pad = this.getResolvedPadding();
+    const innerWidth = this.getWidth() - pad.left - pad.right;
+    const innerHeight = this.getHeight() - pad.top - pad.bottom;
     const initialMultiplier = firstText.fitFontSize ? firstText.fitFontSize / firstText.getFontSize() : 1;
     computeBestFit({
       mode,
@@ -2397,11 +2552,13 @@ class Block extends UINode {
 }
 class InlineBlock extends Block {
   constructor(options) {
-    super(options);
+    super((options == null ? void 0 : options.context) ? { context: options.context } : void 0);
     __publicField(this, "isBlock", false);
     __publicField(this, "isInlineBlock", true);
     __publicField(this, "isInline", true);
+    __publicField(this, "isBoxComponent", false);
     __publicField(this, "inlines", null);
+    this.set(options);
   }
   parseParams() {
     const localWidth = this.styles.getLocal("width");
@@ -7185,8 +7342,8 @@ class Keyboard extends UINode {
     const config = {
       width: options.width ?? DEFAULT_KEYBOARD_WIDTH,
       height: options.height ?? DEFAULT_KEYBOARD_HEIGHT,
-      margin: options.margin ?? DEFAULT_KEYBOARD_MARGIN,
-      padding: options.padding ?? DEFAULT_KEYBOARD_PADDING,
+      margin: typeof options.margin === "number" ? options.margin : DEFAULT_KEYBOARD_MARGIN,
+      padding: typeof options.padding === "number" ? options.padding : DEFAULT_KEYBOARD_PADDING,
       options
     };
     super(options);
@@ -7374,6 +7531,7 @@ export {
   disposeSharedFrameGeometry as X,
   getSharedFrameGeometry as Y,
   isSharedGeometry as Z,
+  resolveSpacing as _,
   DEFAULT_KEYBOARD_ICON_SCALE as a,
   DEFAULT_KEYBOARD_LANGUAGE as b,
   DEFAULT_KEYBOARD_MARGIN as c,
@@ -7401,4 +7559,4 @@ export {
   Frame as y,
   MaterialController as z
 };
-//# sourceMappingURL=keyboard-DZPE79tA.js.map
+//# sourceMappingURL=keyboard-BPidYqhX.js.map

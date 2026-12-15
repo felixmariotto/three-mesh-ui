@@ -1,6 +1,7 @@
 import {
   Color,
   type IUniform,
+  NoColorSpace,
   type Plane,
   ShaderMaterial,
   type Texture,
@@ -73,6 +74,7 @@ export class MaterialController implements Disposable {
       u_borderOpacity: { value: styles.get('borderOpacity') },
       u_size: { value: new Vector2(1, 1) },
       u_tSize: { value: new Vector2(1, 1) },
+      u_decodeTextureSRGB: { value: false },
     }
   }
 
@@ -139,6 +141,8 @@ export class MaterialController implements Disposable {
     const imageHeight = image?.height ?? 1
 
     this.backgroundUniforms.u_texture.value = texture
+    this.backgroundUniforms.u_decodeTextureSRGB.value =
+      !texture.isDefault && texture.colorSpace === NoColorSpace
     ;(this.backgroundUniforms.u_tSize.value as Vector2).set(
       imageWidth,
       imageHeight,

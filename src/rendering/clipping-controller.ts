@@ -1,12 +1,12 @@
 import { type Matrix4, Plane, Vector3 } from 'three'
+import type { ResolvedSpacing } from '../core/types'
 
 export interface ClippingHostNode {
-  readonly isBlock: boolean
   readonly parentUI: ClippingHostNode | null
   readonly matrixWorld: Matrix4
   getWidth(): number
   getHeight(): number
-  getPadding(): number
+  getResolvedPadding(): ResolvedSpacing
   getHiddenOverflow(): boolean
   getLocalClippingPlanes(): readonly Plane[]
 }
@@ -28,19 +28,23 @@ export class ClippingController {
   updateLocalPlanes(host: ClippingHostNode): readonly Plane[] {
     const parent = host.parentUI
 
-    if (!parent || !host.isBlock || !parent.getHiddenOverflow()) {
+    if (!parent || !parent.getHiddenOverflow()) {
       return []
     }
 
-    const padding = parent.getPadding()
-    const yLimit = parent.getHeight() / 2 - padding
-    const xLimit = parent.getWidth() / 2 - padding
+    const pad = parent.getResolvedPadding()
+    const halfWidth = parent.getWidth() / 2
+    const halfHeight = parent.getHeight() / 2
     const [bottom, top, left, right] = this.planePool
 
-    bottom.set(NORMAL_BOTTOM, yLimit).applyMatrix4(parent.matrixWorld)
-    top.set(NORMAL_TOP, yLimit).applyMatrix4(parent.matrixWorld)
-    left.set(NORMAL_LEFT, xLimit).applyMatrix4(parent.matrixWorld)
-    right.set(NORMAL_RIGHT, xLimit).applyMatrix4(parent.matrixWorld)
+    bottom.set(NORMAL_BOTTOM, halfHeight - pad.bottom).applyMatrix4(
+      parent.matrixWorld,
+    )
+    top.set(NORMAL_TOP, halfHeight - pad.top).applyMatrix4(parent.matrixWorld)
+    left.set(NORMAL_LEFT, halfWidth - pad.left).applyMatrix4(parent.matrixWorld)
+    right.set(NORMAL_RIGHT, halfWidth - pad.right).applyMatrix4(
+      parent.matrixWorld,
+    )
 
     return this.planePool
   }

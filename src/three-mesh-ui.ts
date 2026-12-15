@@ -35,6 +35,10 @@ import type {
   FontKerningEntry,
   FontKerningValue,
   FontSubscriber,
+  ResolvedSpacing,
+  SpacingTuple2,
+  SpacingTuple4,
+  SpacingValue,
   StyleInput,
   StyleProperties,
 } from './core/types'
@@ -69,6 +73,7 @@ import {
   type TextAlignValue,
   type WhitespaceValue,
 } from './layout/constants'
+import { resolveSpacing } from './layout/spacing'
 import { ClippingController } from './rendering/clipping-controller'
 import {
   disposeSharedFrameGeometry,
@@ -174,6 +179,7 @@ export {
   MaterialController,
   MSDFTextRenderer,
   PROPERTY_REGISTRY,
+  resolveSpacing,
   StateController,
   StyleStore,
   Text,
@@ -220,6 +226,10 @@ export type {
   KeyItemDefinition,
   KeymapDefinition,
   MeasureGlyphParams,
+  ResolvedSpacing,
+  SpacingTuple2,
+  SpacingTuple4,
+  SpacingValue,
   StyleInput,
   StyleProperties,
   TextAlignValue,

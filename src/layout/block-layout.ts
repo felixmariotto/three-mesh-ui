@@ -1,3 +1,4 @@
+import type { ResolvedSpacing } from '../core/types'
 import {
   AlignItems,
   ContentDirection,
@@ -6,6 +7,7 @@ import {
   type ContentDirectionValue,
   type JustifyContentValue,
 } from './constants'
+import { resolveSpacing } from './spacing'
 import type {
   BlockLayoutParams,
   BoxPosition,
@@ -46,15 +48,15 @@ const DIRECTION_CONFIGS: Record<ContentDirectionValue, DirectionConfig> = {
   },
 }
 
-type JustifyOffsetStrategy = (axisOffset: number) => number
+type JustifyShiftStrategy = (remainingSpace: number) => number
 
-const JUSTIFY_OFFSET_STRATEGIES: Record<
+const JUSTIFY_SHIFT_STRATEGIES: Record<
   JustifyContentValue,
-  JustifyOffsetStrategy
+  JustifyShiftStrategy
 > = {
   [JustifyContent.START]: () => 0,
-  [JustifyContent.CENTER]: (axisOffset) => axisOffset / 2,
-  [JustifyContent.END]: (axisOffset) => axisOffset,
+  [JustifyContent.CENTER]: (remainingSpace) => remainingSpace / 2,
+  [JustifyContent.END]: (remainingSpace) => remainingSpace,
   [JustifyContent.SPACE_AROUND]: () => 0,
   [JustifyContent.SPACE_BETWEEN]: () => 0,
   [JustifyContent.SPACE_EVENLY]: () => 0,
@@ -124,27 +126,115 @@ const JUSTIFY_MARGIN_STRATEGIES: Record<
 }
 
 interface AlignOffsetParams {
-  readonly axisTarget: number
+  readonly containerWidth: number
+  readonly containerHeight: number
+  readonly pad: ResolvedSpacing
   readonly childCrossSize: number
-  readonly childMargin: number
+  readonly childMargin: ResolvedSpacing
   readonly isRow: boolean
 }
 
 type AlignStrategy = (params: AlignOffsetParams) => number
 
 const ALIGN_STRATEGIES: Record<AlignItemsValue, AlignStrategy> = {
-  [AlignItems.CENTER]: () => 0,
-  [AlignItems.STRETCH]: () => 0,
-  [AlignItems.START]: ({ axisTarget, childCrossSize, childMargin, isRow }) => {
-    const delta = axisTarget - childCrossSize / 2 - childMargin
+  [AlignItems.CENTER]: ({
+    pad,
+    childMargin,
+    isRow,
+  }) => {
+    if (isRow) {
+      return (pad.bottom - pad.top + childMargin.bottom - childMargin.top) / 2
+    }
 
-    return isRow ? delta : -delta
+    return (pad.left - pad.right + childMargin.left - childMargin.right) / 2
   },
-  [AlignItems.END]: ({ axisTarget, childCrossSize, childMargin, isRow }) => {
-    const delta = axisTarget - childCrossSize / 2 - childMargin
+  [AlignItems.STRETCH]: ({
+    pad,
+    childMargin,
+    isRow,
+  }) => {
+    if (isRow) {
+      return (pad.bottom - pad.top + childMargin.bottom - childMargin.top) / 2
+    }
 
-    return isRow ? -delta : delta
+    return (pad.left - pad.right + childMargin.left - childMargin.right) / 2
   },
+  [AlignItems.START]: ({
+    containerWidth,
+    containerHeight,
+    pad,
+    childCrossSize,
+    childMargin,
+    isRow,
+  }) => {
+    if (isRow) {
+      const topEdge = containerHeight / 2 - pad.top
+
+      return topEdge - childCrossSize / 2 - childMargin.top
+    }
+
+    const leftEdge = -containerWidth / 2 + pad.left
+
+    return leftEdge + childCrossSize / 2 + childMargin.left
+  },
+  [AlignItems.END]: ({
+    containerWidth,
+    containerHeight,
+    pad,
+    childCrossSize,
+    childMargin,
+    isRow,
+  }) => {
+    if (isRow) {
+      const bottomEdge = -containerHeight / 2 + pad.bottom
+
+      return bottomEdge + childCrossSize / 2 + childMargin.bottom
+    }
+
+    const rightEdge = containerWidth / 2 - pad.right
+
+    return rightEdge - childCrossSize / 2 - childMargin.right
+  },
+}
+
+function getPrimaryStartPos(params: {
+  readonly containerWidth: number
+  readonly containerHeight: number
+  readonly pad: ResolvedSpacing
+  readonly config: DirectionConfig
+}): number {
+  const { containerWidth, containerHeight, pad, config } = params
+
+  if (config.isRow) {
+    return config.reverse === 1
+      ? -containerWidth / 2 + pad.left
+      : containerWidth / 2 - pad.right
+  }
+
+  return config.reverse === -1
+    ? containerHeight / 2 - pad.top
+    : -containerHeight / 2 + pad.bottom
+}
+
+function getPrimaryMargins(params: {
+  readonly margin: ResolvedSpacing
+  readonly config: DirectionConfig
+}): { readonly start: number; readonly end: number } {
+  const { margin, config } = params
+
+  if (config.isRow) {
+    return config.reverse === 1
+      ? { start: margin.left, end: margin.right }
+      : { start: margin.right, end: margin.left }
+  }
+
+  return config.reverse === -1
+    ? { start: margin.top, end: margin.bottom }
+    : { start: margin.bottom, end: margin.top }
+}
+
+export function computeGapTotal(count: number, gap: number): number {
+  return count > 1 ? gap * (count - 1) : 0
 }
 
 export function sumChildrenSide(
@@ -154,9 +244,13 @@ export function sumChildrenSide(
   let total = 0
 
   for (const child of children) {
-    const size = side === 'width' ? child.width : child.height
+    const margin = resolveSpacing(child.margin)
 
-    total += size + child.margin * 2
+    if (side === 'width') {
+      total += child.width + margin.left + margin.right
+    } else {
+      total += child.height + margin.top + margin.bottom
+    }
   }
 
   return total
@@ -169,8 +263,11 @@ export function getHighestChildSide(
   let max = 0
 
   for (const child of children) {
-    const size = side === 'width' ? child.width : child.height
-    const candidate = size + child.margin * 2
+    const margin = resolveSpacing(child.margin)
+    const candidate =
+      side === 'width'
+        ? child.width + margin.left + margin.right
+        : child.height + margin.top + margin.bottom
 
     if (candidate > max) {
       max = candidate
@@ -187,6 +284,7 @@ export function computeBlockChildrenLayout(
     containerWidth,
     containerHeight,
     padding,
+    gap = 0,
     contentDirection,
     justifyContent,
     alignItems,
@@ -201,36 +299,52 @@ export function computeBlockChildrenLayout(
   const config =
     DIRECTION_CONFIGS[contentDirection]
     ?? DIRECTION_CONFIGS[ContentDirection.COLUMN]
-  const innerWidth = containerWidth - padding * 2
-  const innerHeight = containerHeight - padding * 2
+  const pad = resolveSpacing(padding)
+  const innerWidth = containerWidth - pad.left - pad.right
+  const innerHeight = containerHeight - pad.top - pad.bottom
   const innerPrimary = config.isRow ? innerWidth : innerHeight
-  const startPos = (innerPrimary / 2) * -config.reverse
+  const resolvedMargins = children.map((child) => resolveSpacing(child.margin))
 
-  let cursor = startPos
+  let cursor = getPrimaryStartPos({
+    containerWidth,
+    containerHeight,
+    pad,
+    config,
+  })
 
-  for (const child of children) {
+  for (let i = 0; i < children.length; i++) {
+    const child = children[i]
     const childPrimary = config.isRow ? child.width : child.height
+    const primaryMargin = getPrimaryMargins({
+      margin: resolvedMargins[i],
+      config,
+    })
 
-    cursor += child.margin * config.reverse
+    if (i > 0 && gap !== 0) {
+      cursor += gap * config.reverse
+    }
+
+    cursor += primaryMargin.start * config.reverse
 
     const pos: BoxPosition = { x: 0, y: 0 }
 
     pos[config.primaryAxis] = cursor + (childPrimary / 2) * config.reverse
     positions.set(child.id, pos)
-    cursor += config.reverse * (childPrimary + child.margin)
+    cursor += config.reverse * (childPrimary + primaryMargin.end)
   }
 
   const primarySide = config.isRow ? 'width' : 'height'
-  const usedSpace = sumChildrenSide(children, primarySide)
+  const usedSpace =
+    sumChildrenSide(children, primarySide)
+    + computeGapTotal(children.length, gap)
   const remainingSpace = innerPrimary - usedSpace
-  const axisOffset = startPos * 2 - usedSpace * Math.sign(startPos)
-  const offsetStrategy =
-    JUSTIFY_OFFSET_STRATEGIES[justifyContent]
-    ?? JUSTIFY_OFFSET_STRATEGIES[JustifyContent.START]
+  const shiftStrategy =
+    JUSTIFY_SHIFT_STRATEGIES[justifyContent]
+    ?? JUSTIFY_SHIFT_STRATEGIES[JustifyContent.START]
   const marginStrategy =
     JUSTIFY_MARGIN_STRATEGIES[justifyContent]
     ?? JUSTIFY_MARGIN_STRATEGIES[JustifyContent.START]
-  const justificationOffset = offsetStrategy(axisOffset)
+  const justificationShift = shiftStrategy(remainingSpace) * config.reverse
   const justificationMargins = marginStrategy({
     count: children.length,
     remainingSpace,
@@ -238,19 +352,19 @@ export function computeBlockChildrenLayout(
   })
   const alignStrategy =
     ALIGN_STRATEGIES[alignItems] ?? ALIGN_STRATEGIES[AlignItems.CENTER]
-  const axisTarget =
-    (config.isRow ? containerHeight : containerWidth) / 2 - padding
 
   for (let i = 0; i < children.length; i++) {
     const child = children[i]
     const pos = positions.get(child.id)!
     const childCrossSize = config.isRow ? child.height : child.width
 
-    pos[config.primaryAxis] -= justificationOffset - justificationMargins[i]
+    pos[config.primaryAxis] += justificationShift + justificationMargins[i]
     pos[config.secondaryAxis] = alignStrategy({
-      axisTarget,
+      containerWidth,
+      containerHeight,
+      pad,
       childCrossSize,
-      childMargin: child.margin,
+      childMargin: resolvedMargins[i],
       isRow: config.isRow,
     })
   }

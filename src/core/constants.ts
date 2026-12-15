@@ -42,6 +42,7 @@ export const DEFAULT_INTER_LINE = 0.01
 export const DEFAULT_LETTER_SPACING = 0
 export const DEFAULT_PADDING = 0
 export const DEFAULT_MARGIN = 0
+export const DEFAULT_GAP = 0
 export const DEFAULT_FONT_OPACITY = 1
 export const DEFAULT_BACKGROUND_OPACITY = 0.8
 export const DEFAULT_BACKGROUND_OPAQUE_OPACITY = 1
