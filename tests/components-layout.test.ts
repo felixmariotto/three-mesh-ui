@@ -1,6 +1,13 @@
-import { Color, Object3D } from 'three'
+import { Color, Object3D, Texture } from 'three'
 import { describe, expect, it, vi } from 'vitest'
-import ThreeMeshUI, { Block, InlineBlock, Text } from 'three-mesh-ui'
+import ThreeMeshUI, {
+  Block,
+  createUIContext,
+  InlineBlock,
+  Text,
+  type FontJson,
+} from 'three-mesh-ui'
+import robotoJson from '../examples/assets/Roboto-msdf.json'
 
 describe('Block, InlineBlock, Text and layout lifecycle', () => {
   it('creates Object3D instances and runs onAfterUpdate during update()', () => {
@@ -89,5 +96,71 @@ describe('Block, InlineBlock, Text and layout lifecycle', () => {
 
     expect(button.clear()).toBe(button)
     expect(disposeSpy).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps coplanar layers at z=0 by default and separates depth with polygonOffset and hierarchical renderOrder', () => {
+    const context = createUIContext()
+    const texture = new Texture()
+
+    context.fonts.addFont({
+      name: 'LayerTestFont',
+      json: robotoJson as unknown as FontJson,
+      texture,
+    })
+
+    const root = new Block({
+      context,
+      width: 1,
+      height: 0.5,
+      fontFamily: 'LayerTestFont',
+      fontTexture: texture,
+    })
+    const button = new Block({
+      context,
+      width: 0.4,
+      height: 0.15,
+      offset: 0.035,
+    })
+    const flatChild = new Block({
+      context,
+      width: 0.4,
+      height: 0.15,
+    })
+    const label = new Text({
+      context,
+      content: 'next',
+    })
+
+    button.add(label)
+    root.add(button, flatChild)
+    context.scheduler.update()
+
+    // Explicit offset is preserved, default offset is 0 (coplanar)
+    expect(button.position.z).toBeCloseTo(0.035)
+    expect(flatChild.position.z).toBe(0)
+    expect(label.position.z).toBe(0)
+
+    // Hierarchical renderOrder (never Infinity)
+    expect(root.frame.renderOrder).toBe(0)
+    expect(button.frame.renderOrder).toBe(2)
+    expect(flatChild.frame.renderOrder).toBe(2)
+    expect(label.textContent?.renderOrder).toBe(5)
+
+    // Depth-layered polygonOffset and text depthWrite=false
+    const rootMaterial = root.materials.getBackgroundMaterial()
+    const buttonMaterial = button.materials.getBackgroundMaterial()
+    const textMaterial = label.materials.getTextMaterial()
+
+    expect(rootMaterial.polygonOffset).toBe(false)
+    expect(buttonMaterial.polygonOffset).toBe(true)
+    expect(buttonMaterial.polygonOffsetFactor).toBe(-4)
+    expect(buttonMaterial.polygonOffsetUnits).toBe(-8)
+
+    expect(textMaterial.depthWrite).toBe(false)
+    expect(textMaterial.polygonOffset).toBe(true)
+    expect(textMaterial.polygonOffsetFactor).toBe(-10)
+    expect(textMaterial.polygonOffsetUnits).toBe(-20)
+
+    root.dispose()
   })
 })

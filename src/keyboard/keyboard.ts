@@ -163,6 +163,7 @@ export class Keyboard extends UINode {
       width: config.width,
       height: lineHeight,
       margin: config.margin,
+      offset: 0.01,
       contentDirection: ContentDirection.ROW,
       justifyContent: JustifyContent.CENTER,
     })

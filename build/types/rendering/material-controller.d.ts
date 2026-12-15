@@ -10,6 +10,7 @@ export declare class MaterialController implements Disposable {
     constructor(styles: StyleStore);
     getBackgroundMaterial(): ShaderMaterial;
     getTextMaterial(): ShaderMaterial;
+    updateDepthLayer(depth: number): void;
     updateBackgroundUniforms(size: Vector2): void;
     updateTextUniforms(params: {
         readonly fontTexture: Texture | null;

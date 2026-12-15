@@ -65,6 +65,9 @@ describe('Core StyleStore, StateController and isolated UIContext', () => {
     expect(first.attributes?.backgroundOpacity).toBe(1)
     expect(second.changed).toBe(false)
     expect(controller.currentState).toBe('active')
+    expect(controller.states.active?.state).toBe('active')
+    expect(controller.hasState('active')).toBe(true)
+    expect(controller.hasState('idle')).toBe(false)
   })
 
   it('isolates contexts and cleans scheduler and font records on dispose()', () => {

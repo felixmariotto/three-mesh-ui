@@ -113,6 +113,8 @@ void main() {
     gl_FragColor = mix( frameColor, borderColor, stp );
  }
 
+ if ( gl_FragColor.a < 0.01 ) discard;
+
  #include <clipping_planes_fragment>
 }
 `

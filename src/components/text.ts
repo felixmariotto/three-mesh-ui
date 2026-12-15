@@ -47,7 +47,10 @@ export class Text extends UINode {
           material: this.materials.getTextMaterial(),
         })
 
-        mesh.renderOrder = Infinity
+        const depth = this.getParentsNumber()
+
+        mesh.renderOrder = depth * 2 + 1
+        this.materials.updateDepthLayer(depth)
         mesh.onBeforeRender = () => {
           this.materials.setClippingPlanes(this.getClippingPlanes())
         }

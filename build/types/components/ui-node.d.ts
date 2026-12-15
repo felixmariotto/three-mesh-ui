@@ -29,6 +29,7 @@ export declare abstract class UINode extends Object3D implements UpdatableNode, 
     private readonly onHierarchyChanged;
     constructor(options?: UINodeOptions);
     get currentState(): string | undefined;
+    get states(): Readonly<Record<string, ComponentStateDefinition>>;
     get padding(): number;
     get margin(): number;
     get width(): number | undefined;

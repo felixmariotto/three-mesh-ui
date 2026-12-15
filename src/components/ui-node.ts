@@ -67,6 +67,10 @@ export abstract class UINode
     return this.stateController.currentState
   }
 
+  get states(): Readonly<Record<string, ComponentStateDefinition>> {
+    return this.stateController.states
+  }
+
   get padding(): number {
     return this.styles.get('padding')
   }
