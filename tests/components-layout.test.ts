@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest'
 import ThreeMeshUI, {
   Block,
   createUIContext,
+  disposeSharedFrameGeometry,
+  getSharedFrameGeometry,
   InlineBlock,
   Text,
   type FontJson,
@@ -91,11 +93,41 @@ describe('Block, InlineBlock, Text and layout lifecycle', () => {
 
     const frameMesh = button.frame as Object3D & {
       geometry: { dispose: () => void }
+      material: { dispose: () => void }
     }
-    const disposeSpy = vi.spyOn(frameMesh.geometry, 'dispose')
+    const geometryDisposeSpy = vi.spyOn(frameMesh.geometry, 'dispose')
+    const materialDisposeSpy = vi.spyOn(frameMesh.material, 'dispose')
 
     expect(button.clear()).toBe(button)
-    expect(disposeSpy).toHaveBeenCalledTimes(1)
+    expect(geometryDisposeSpy).not.toHaveBeenCalled()
+    expect(materialDisposeSpy).toHaveBeenCalled()
+  })
+
+  it('shares a single Frame geometry across blocks and protects it on dispose', () => {
+    const blockA = new Block({ width: 1, height: 0.5 })
+    const blockB = new Block({ width: 0.4, height: 0.2 })
+    const inlineBlock = new InlineBlock({ width: 0.2, height: 0.2 })
+    const sharedGeom = getSharedFrameGeometry()
+
+    expect(blockA.frame.geometry).toBe(sharedGeom)
+    expect(blockB.frame.geometry).toBe(sharedGeom)
+    expect(inlineBlock.frame.geometry).toBe(sharedGeom)
+
+    const geomDisposeSpy = vi.spyOn(sharedGeom, 'dispose')
+
+    blockA.dispose()
+    expect(geomDisposeSpy).not.toHaveBeenCalled()
+    expect(blockB.frame.geometry).toBe(sharedGeom)
+
+    blockB.dispose()
+    inlineBlock.dispose()
+    disposeSharedFrameGeometry()
+    expect(geomDisposeSpy).toHaveBeenCalledTimes(1)
+
+    const blockC = new Block({ width: 1, height: 1 })
+
+    expect(blockC.frame.geometry).not.toBe(sharedGeom)
+    blockC.dispose()
   })
 
   it('keeps coplanar layers at z=0 by default and separates depth with polygonOffset and hierarchical renderOrder', () => {

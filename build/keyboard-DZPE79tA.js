@@ -1,8 +1,7 @@
 var __defProp = Object.defineProperty;
 var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
-import { Mesh, PlaneGeometry, CanvasTexture, DataTexture, RGBAFormat, Color, Vector2, ShaderMaterial, FileLoader, TextureLoader, LinearFilter, BufferGeometry, Vector3, Plane, Object3D } from "three";
-import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { Mesh, PlaneGeometry, CanvasTexture, DataTexture, RGBAFormat, Color, Vector2, ShaderMaterial, FileLoader, TextureLoader, LinearFilter, BufferGeometry, Box3, Sphere, BufferAttribute, Vector3, Plane, Object3D } from "three";
 const DirtyFlag = {
   None: 0,
   Parse: 1,
@@ -657,10 +656,28 @@ function computeBestFit(params) {
     }
   } while (++iterations <= BEST_FIT_MAX_ITERATIONS);
 }
+let sharedFrameGeometry = null;
+function getSharedFrameGeometry() {
+  if (!sharedFrameGeometry) {
+    sharedFrameGeometry = new PlaneGeometry(1, 1);
+    sharedFrameGeometry.userData.isSharedGeometry = true;
+  }
+  return sharedFrameGeometry;
+}
+function isSharedGeometry(geometry) {
+  var _a;
+  const candidate = geometry;
+  return Boolean((_a = candidate == null ? void 0 : candidate.userData) == null ? void 0 : _a.isSharedGeometry);
+}
+function disposeSharedFrameGeometry() {
+  if (sharedFrameGeometry) {
+    sharedFrameGeometry.dispose();
+    sharedFrameGeometry = null;
+  }
+}
 class Frame extends Mesh {
   constructor(material) {
-    const geometry = new PlaneGeometry();
-    super(geometry, material);
+    super(getSharedFrameGeometry(), material);
     this.castShadow = true;
     this.receiveShadow = true;
     this.name = FRAME_MESH_NAME;
@@ -1582,58 +1599,138 @@ class UpdateScheduler {
     }
   }
 }
-const UV_CORNERS = 4;
-class MSDFGlyph extends PlaneGeometry {
-  constructor(inline, font) {
+const VERTICES_PER_GLYPH = 4;
+const INDICES_PER_GLYPH = 6;
+const POSITION_COMPONENTS = 3;
+const UV_COMPONENTS = 2;
+const MAX_UINT16_VERTEX = 65535;
+const WHITESPACE_REGEX = /\s/;
+function countVisibleGlyphs(params) {
+  const { inlines, font } = params;
+  let count = 0;
+  for (const inline of inlines) {
     const char = inline.glyph ?? "";
-    const fontSize = inline.fontSize ?? 0;
-    super(inline.width, inline.height);
-    if (char.match(/\s/g) === null) {
-      if (!font.charsByChar.has(char)) {
-        console.error(
-          `The character '${char}' is not included in the font characters set.`
-        );
-      }
-      this.mapUVs(font, char);
-      this.transformGeometry(inline);
-    } else {
-      this.nullifyUVs();
-      this.scale(0, 0, 1);
-      this.translate(0, fontSize / 2, 0);
+    if (char.length === 0 || WHITESPACE_REGEX.test(char)) {
+      continue;
     }
+    if (!font.charsByChar.has(char)) {
+      console.error(
+        `The character '${char}' is not included in the font characters set.`
+      );
+      continue;
+    }
+    count += 1;
   }
-  mapUVs(font, char) {
+  return count;
+}
+function buildIndexArray(capacityGlyphs) {
+  const vertexCount = capacityGlyphs * VERTICES_PER_GLYPH;
+  const indexCount = capacityGlyphs * INDICES_PER_GLYPH;
+  const indices = vertexCount <= MAX_UINT16_VERTEX ? new Uint16Array(indexCount) : new Uint32Array(indexCount);
+  for (let i = 0; i < capacityGlyphs; i++) {
+    const v = i * VERTICES_PER_GLYPH;
+    const idx = i * INDICES_PER_GLYPH;
+    indices[idx] = v;
+    indices[idx + 1] = v + 2;
+    indices[idx + 2] = v + 1;
+    indices[idx + 3] = v + 1;
+    indices[idx + 4] = v + 2;
+    indices[idx + 5] = v + 3;
+  }
+  return indices;
+}
+function allocateGlyphBuffers(params) {
+  const { geometry, capacityGlyphs } = params;
+  const vertexCount = capacityGlyphs * VERTICES_PER_GLYPH;
+  const positions = new Float32Array(vertexCount * POSITION_COMPONENTS);
+  const uvs = new Float32Array(vertexCount * UV_COMPONENTS);
+  const indices = buildIndexArray(capacityGlyphs);
+  geometry.setAttribute(
+    "position",
+    new BufferAttribute(positions, POSITION_COMPONENTS)
+  );
+  geometry.setAttribute("uv", new BufferAttribute(uvs, UV_COMPONENTS));
+  geometry.setIndex(new BufferAttribute(indices, 1));
+  geometry.userData.glyphCapacity = capacityGlyphs;
+  return { positions, uvs };
+}
+function populateGlyphBuffers(params) {
+  const { geometry, inlines, font, positions, uvs } = params;
+  const common = font.json.common;
+  let glyphIndex = 0;
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const inline of inlines) {
+    const char = inline.glyph ?? "";
+    if (char.length === 0 || WHITESPACE_REGEX.test(char)) {
+      continue;
+    }
     const charObj = font.charsByChar.get(char);
     if (!charObj) {
-      this.nullifyUVs();
-      return;
+      continue;
     }
-    const common = font.json.common;
+    const x0 = inline.offsetX;
+    const y0 = inline.offsetY;
+    const x1 = x0 + inline.width;
+    const y1 = y0 + inline.height;
+    if (x0 < minX) {
+      minX = x0;
+    }
+    if (y0 < minY) {
+      minY = y0;
+    }
+    if (x1 > maxX) {
+      maxX = x1;
+    }
+    if (y1 > maxY) {
+      maxY = y1;
+    }
+    const p = glyphIndex * VERTICES_PER_GLYPH * POSITION_COMPONENTS;
+    positions[p] = x0;
+    positions[p + 1] = y1;
+    positions[p + 2] = 0;
+    positions[p + 3] = x1;
+    positions[p + 4] = y1;
+    positions[p + 5] = 0;
+    positions[p + 6] = x0;
+    positions[p + 7] = y0;
+    positions[p + 8] = 0;
+    positions[p + 9] = x1;
+    positions[p + 10] = y0;
+    positions[p + 11] = 0;
     const xMin = charObj.x / common.scaleW;
     const xMax = (charObj.x + charObj.width) / common.scaleW;
     const yMin = 1 - (charObj.y + charObj.height) / common.scaleH;
     const yMax = 1 - charObj.y / common.scaleH;
-    const uvAttribute = this.attributes.uv;
-    const coords = [
-      [xMin, yMax],
-      [xMax, yMax],
-      [xMin, yMin],
-      [xMax, yMin]
-    ];
-    for (let i = 0; i < Math.min(uvAttribute.count, UV_CORNERS); i++) {
-      const [u, v] = coords[i];
-      uvAttribute.setXY(i, u, v);
-    }
+    const u = glyphIndex * VERTICES_PER_GLYPH * UV_COMPONENTS;
+    uvs[u] = xMin;
+    uvs[u + 1] = yMax;
+    uvs[u + 2] = xMax;
+    uvs[u + 3] = yMax;
+    uvs[u + 4] = xMin;
+    uvs[u + 5] = yMin;
+    uvs[u + 6] = xMax;
+    uvs[u + 7] = yMin;
+    glyphIndex += 1;
   }
-  nullifyUVs() {
-    const uvAttribute = this.attributes.uv;
-    for (let i = 0; i < uvAttribute.count; i++) {
-      uvAttribute.setXY(i, 0, 0);
-    }
+  if (!geometry.boundingBox) {
+    geometry.boundingBox = new Box3();
   }
-  transformGeometry(inline) {
-    this.translate(inline.width / 2, inline.height / 2, 0);
+  if (!geometry.boundingSphere) {
+    geometry.boundingSphere = new Sphere();
   }
+  if (glyphIndex === 0) {
+    geometry.boundingBox.makeEmpty();
+    geometry.boundingSphere.makeEmpty();
+  } else {
+    geometry.boundingBox.min.set(minX, minY, 0);
+    geometry.boundingBox.max.set(maxX, maxY, 0);
+    geometry.boundingBox.getBoundingSphere(geometry.boundingSphere);
+  }
+  geometry.setDrawRange(0, glyphIndex * INDICES_PER_GLYPH);
+  return glyphIndex;
 }
 class MSDFTextRenderer {
   constructor() {
@@ -1671,17 +1768,68 @@ class MSDFTextRenderer {
   }
   buildMesh(params) {
     const { inlines, font, material } = params;
-    const geometries = [];
-    for (const inline of inlines) {
-      const glyphGeometry = new MSDFGlyph(inline, font);
-      glyphGeometry.translate(inline.offsetX, inline.offsetY, 0);
-      geometries.push(glyphGeometry);
+    const geometry = new BufferGeometry();
+    const visibleCount = countVisibleGlyphs({ inlines, font });
+    const { positions, uvs } = allocateGlyphBuffers({
+      geometry,
+      capacityGlyphs: visibleCount
+    });
+    populateGlyphBuffers({
+      geometry,
+      inlines,
+      font,
+      positions,
+      uvs
+    });
+    return new Mesh(geometry, material);
+  }
+  updateMesh(params) {
+    const { mesh, inlines, font } = params;
+    const geometry = mesh.geometry;
+    if (typeof geometry.userData.glyphCapacity !== "number") {
+      return false;
     }
-    const merged = geometries.length > 0 ? mergeGeometries(geometries) : new BufferGeometry();
-    for (const geom of geometries) {
-      geom.dispose();
+    const currentCapacity = geometry.userData.glyphCapacity;
+    const visibleCount = countVisibleGlyphs({ inlines, font });
+    if (visibleCount === 0) {
+      geometry.setDrawRange(0, 0);
+      if (!geometry.boundingBox) {
+        geometry.boundingBox = new Box3();
+      }
+      if (!geometry.boundingSphere) {
+        geometry.boundingSphere = new Sphere();
+      }
+      geometry.boundingBox.makeEmpty();
+      geometry.boundingSphere.makeEmpty();
+      return true;
     }
-    return new Mesh(merged, material);
+    if (visibleCount <= currentCapacity) {
+      const posAttr = geometry.getAttribute("position");
+      const uvAttr = geometry.getAttribute("uv");
+      populateGlyphBuffers({
+        geometry,
+        inlines,
+        font,
+        positions: posAttr.array,
+        uvs: uvAttr.array
+      });
+      posAttr.needsUpdate = true;
+      uvAttr.needsUpdate = true;
+      return true;
+    }
+    const nextCapacity = Math.max(visibleCount, currentCapacity * 2);
+    const { positions, uvs } = allocateGlyphBuffers({
+      geometry,
+      capacityGlyphs: nextCapacity
+    });
+    populateGlyphBuffers({
+      geometry,
+      inlines,
+      font,
+      positions,
+      uvs
+    });
+    return true;
   }
 }
 class TextRendererRegistry {
@@ -2004,7 +2152,7 @@ class UINode extends Object3D {
       if ((_a = disposableObj.material) == null ? void 0 : _a.dispose) {
         disposableObj.material.dispose();
       }
-      if ((_b = disposableObj.geometry) == null ? void 0 : _b.dispose) {
+      if (((_b = disposableObj.geometry) == null ? void 0 : _b.dispose) && !isSharedGeometry(disposableObj.geometry)) {
         disposableObj.geometry.dispose();
       }
     });
@@ -2316,6 +2464,7 @@ class Text extends UINode {
     __publicField(this, "inlines", null);
     __publicField(this, "fitFontSize");
     __publicField(this, "textContent", null);
+    __publicField(this, "activeTextType", null);
     this.materials = new MaterialController(this.styles);
     this.set(options);
   }
@@ -2323,30 +2472,50 @@ class Text extends UINode {
     this.calculateInlines(this.fitFontSize ?? this.getFontSize());
   }
   updateLayout() {
-    this.disposeTextMesh();
-    if (this.inlines) {
-      const font = this.getFontAsset();
-      const textType = this.getTextType();
-      const renderer = this.context.textRenderers.get(textType);
-      if (font && renderer) {
+    const font = this.getFontAsset();
+    const textType = this.getTextType();
+    const renderer = this.context.textRenderers.get(textType);
+    if (this.inlines && font && renderer) {
+      const canReuse = this.textContent !== null && this.activeTextType === textType && typeof renderer.updateMesh === "function";
+      let reused = false;
+      if (canReuse && this.textContent && renderer.updateMesh) {
+        reused = renderer.updateMesh({
+          mesh: this.textContent,
+          inlines: this.inlines,
+          font
+        });
+      }
+      if (!reused) {
+        this.disposeTextMesh();
         const mesh = renderer.buildMesh({
           inlines: this.inlines,
           font,
           material: this.materials.getTextMaterial()
         });
-        const depth = this.getParentsNumber();
-        mesh.renderOrder = depth * 2 + 1;
-        this.materials.updateDepthLayer(depth);
         mesh.onBeforeRender = () => {
           this.materials.setClippingPlanes(this.getClippingPlanes());
         };
         this.textContent = mesh;
+        this.activeTextType = textType;
+        this.add(mesh);
+      }
+      if (this.textContent) {
+        const depth = this.getParentsNumber();
+        this.textContent.renderOrder = depth * 2 + 1;
+        this.materials.updateDepthLayer(depth);
         this.materials.updateTextUniforms({
           fontTexture: this.getFontTexture(),
           fontAsset: font
         });
-        this.add(mesh);
       }
+    } else if (this.textContent !== null && this.activeTextType === textType && font && (renderer == null ? void 0 : renderer.updateMesh)) {
+      renderer.updateMesh({
+        mesh: this.textContent,
+        inlines: [],
+        font
+      });
+    } else {
+      this.disposeTextMesh();
     }
     this.position.z = this.getOffset();
   }
@@ -2437,6 +2606,7 @@ class Text extends UINode {
     this.remove(this.textContent);
     this.textContent.geometry.dispose();
     this.textContent = null;
+    this.activeTextType = null;
   }
 }
 const DEFAULT_KEYBOARD_WIDTH = 1;
@@ -7201,6 +7371,9 @@ export {
   UIContext as U,
   createFontAsset as V,
   Whitespace as W,
+  disposeSharedFrameGeometry as X,
+  getSharedFrameGeometry as Y,
+  isSharedGeometry as Z,
   DEFAULT_KEYBOARD_ICON_SCALE as a,
   DEFAULT_KEYBOARD_LANGUAGE as b,
   DEFAULT_KEYBOARD_MARGIN as c,
@@ -7228,4 +7401,4 @@ export {
   Frame as y,
   MaterialController as z
 };
-//# sourceMappingURL=keyboard-eVi4RASg.js.map
+//# sourceMappingURL=keyboard-DZPE79tA.js.map

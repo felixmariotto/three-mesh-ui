@@ -70,7 +70,12 @@ import {
   type WhitespaceValue,
 } from './layout/constants'
 import { ClippingController } from './rendering/clipping-controller'
-import { Frame } from './rendering/frame'
+import {
+  disposeSharedFrameGeometry,
+  Frame,
+  getSharedFrameGeometry,
+  isSharedGeometry,
+} from './rendering/frame'
 import { MaterialController } from './rendering/material-controller'
 import { MSDFTextRenderer } from './rendering/text/msdf-text-renderer'
 import { TextRendererRegistry } from './rendering/text/text-renderer-registry'
@@ -80,6 +85,7 @@ import type {
   KerningLookupParams,
   MeasureGlyphParams,
   TextRenderer,
+  UpdateTextMeshParams,
 } from './rendering/text/text-renderer.interface'
 
 const update = (): void => {
@@ -152,13 +158,16 @@ export {
   createFontAsset,
   createUIContext,
   DirtyFlag,
+  disposeSharedFrameGeometry,
   FontKerning,
   FontLibrary,
   FontRegistry,
   Frame,
   getDefaultKeymapRegistry,
   getDefaultUIContext,
+  getSharedFrameGeometry,
   InlineBlock,
+  isSharedGeometry,
   JustifyContent,
   Keyboard,
   KeymapRegistry,
@@ -217,6 +226,7 @@ export type {
   TextOptions,
   TextRenderer,
   UINodeOptions,
+  UpdateTextMeshParams,
   WhitespaceValue,
 }
 

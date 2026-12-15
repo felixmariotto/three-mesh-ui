@@ -17,6 +17,7 @@ import {
   ClippingController,
   type ClippingHostNode,
 } from '../rendering/clipping-controller'
+import { isSharedGeometry } from '../rendering/frame'
 
 export interface UINodeOptions extends StyleInput {
   readonly context?: UIContext
@@ -348,7 +349,10 @@ export abstract class UINode
         disposableObj.material.dispose()
       }
 
-      if (disposableObj.geometry?.dispose) {
+      if (
+        disposableObj.geometry?.dispose
+        && !isSharedGeometry(disposableObj.geometry)
+      ) {
         disposableObj.geometry.dispose()
       }
     })
