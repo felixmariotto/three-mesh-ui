@@ -1,70 +1,73 @@
-import { ROW } from './ContentDirection';
+import { ROW } from './ContentDirection.js'
 
 
-export const START = "start";
-export const CENTER = "center";
-export const END = "end";
-export const STRETCH = "stretch"; // Still bit experimental
+export const START = 'start'
+export const CENTER = 'center'
+export const END = 'end'
+export const STRETCH = 'stretch' // Still bit experimental
 
 export function alignItems( boxComponent, DIRECTION){
 
-	const ALIGNMENT = boxComponent.getAlignItems();
-	if( AVAILABLE_ALIGN_ITEMS.indexOf(ALIGNMENT) === -1 ){
+  const ALIGNMENT = boxComponent.getAlignItems()
 
-		console.warn( `alignItems === '${ALIGNMENT}' is not supported` );
+  if( AVAILABLE_ALIGN_ITEMS.indexOf(ALIGNMENT) === -1 ){
 
-	}
+    console.warn( `alignItems === '${ALIGNMENT}' is not supported` )
 
-	let getSizeMethod = "getWidth";
-	let axis = "x";
-	if( DIRECTION.indexOf( ROW ) === 0 ){
+  }
 
-		getSizeMethod = "getHeight";
-		axis = "y";
+  let getSizeMethod = 'getWidth'
+  let axis = 'x'
 
-	}
-	const AXIS_TARGET = ( boxComponent[getSizeMethod]() / 2 ) - ( boxComponent.padding || 0 );
+  if( DIRECTION.indexOf( ROW ) === 0 ){
 
-	boxComponent.childrenBoxes.forEach( ( child ) => {
+    getSizeMethod = 'getHeight'
+    axis = 'y'
 
-		let offset;
+  }
 
-		switch ( ALIGNMENT ){
+  const AXIS_TARGET = ( boxComponent[getSizeMethod]() / 2 ) - ( boxComponent.padding || 0 )
 
-			case END:
-			case 'right': // @TODO : Deprecated and will be remove upon 7.x.x
-			case 'bottom': // @TODO : Deprecated and will be remove upon 7.x.x
-				if( DIRECTION.indexOf( ROW ) === 0 ){
+  boxComponent.childrenBoxes.forEach( ( child ) => {
 
-					offset = - AXIS_TARGET + ( child[getSizeMethod]() / 2 ) + ( child.margin || 0 );
+    let offset
 
-				}else{
+    switch ( ALIGNMENT ){
 
-					offset = AXIS_TARGET - ( child[getSizeMethod]() / 2 ) - ( child.margin || 0 );
+      case END:
+      case 'right': // @TODO : Deprecated and will be remove upon 7.x.x
+      case 'bottom': // @TODO : Deprecated and will be remove upon 7.x.x
+        if( DIRECTION.indexOf( ROW ) === 0 ){
 
-				}
+          offset = - AXIS_TARGET + ( child[getSizeMethod]() / 2 ) + ( child.margin || 0 )
 
-				break;
+        }else{
 
-			case START:
-			case 'left': // @TODO : Deprecated and will be remove upon 7.x.x
-			case 'top': // @TODO : Deprecated and will be remove upon 7.x.x
-				if( DIRECTION.indexOf( ROW ) === 0 ){
+          offset = AXIS_TARGET - ( child[getSizeMethod]() / 2 ) - ( child.margin || 0 )
 
-					offset = AXIS_TARGET - ( child[getSizeMethod]() / 2 ) - ( child.margin || 0 );
+        }
 
-				}else{
+        break
 
-					offset = - AXIS_TARGET + ( child[getSizeMethod]() / 2 ) + ( child.margin || 0 );
+      case START:
+      case 'left': // @TODO : Deprecated and will be remove upon 7.x.x
+      case 'top': // @TODO : Deprecated and will be remove upon 7.x.x
+        if( DIRECTION.indexOf( ROW ) === 0 ){
 
-				}
+          offset = AXIS_TARGET - ( child[getSizeMethod]() / 2 ) - ( child.margin || 0 )
 
-				break;
-		}
+        }else{
 
-		boxComponent.childrenPos[ child.id ][axis] = offset || 0;
+          offset = - AXIS_TARGET + ( child[getSizeMethod]() / 2 ) + ( child.margin || 0 )
 
-	} );
+        }
+
+        break
+    }
+
+    boxComponent.childrenPos[ child.id ][axis] = offset || 0
+
+  } )
 
 }
 
@@ -75,30 +78,30 @@ export function alignItems( boxComponent, DIRECTION){
  */
 export function warnAboutDeprecatedAlignItems( alignment ){
 
-	if( DEPRECATED_ALIGN_ITEMS.indexOf(alignment) !== - 1){
+  if( DEPRECATED_ALIGN_ITEMS.indexOf(alignment) !== - 1){
 
-		console.warn(`alignItems === '${alignment}' is deprecated and will be remove in 7.x.x. Fallback are 'start'|'end'`)
+    console.warn(`alignItems === '${alignment}' is deprecated and will be remove in 7.x.x. Fallback are 'start'|'end'`)
 
-	}
+  }
 
 }
 
 const AVAILABLE_ALIGN_ITEMS = [
-	START,
-	CENTER,
-	END,
-	STRETCH,
-	'top', // @TODO: Be remove upon 7.x.x
-	'right', // @TODO: Be remove upon 7.x.x
-	'bottom', // @TODO: Be remove upon 7.x.x
-	'left' // @TODO: Be remove upon 7.x.x
-];
+  START,
+  CENTER,
+  END,
+  STRETCH,
+  'top', // @TODO: Be remove upon 7.x.x
+  'right', // @TODO: Be remove upon 7.x.x
+  'bottom', // @TODO: Be remove upon 7.x.x
+  'left' // @TODO: Be remove upon 7.x.x
+]
 
 // @TODO: Be remove upon 7.x.x
 const DEPRECATED_ALIGN_ITEMS = [
-	'top',
-	'right',
-	'bottom',
-	'left'
-];
+  'top',
+  'right',
+  'bottom',
+  'left'
+]
 

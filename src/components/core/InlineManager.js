@@ -13,427 +13,433 @@ in order to create a line break when necessary. It's Text that merge the various
 in its own updateLayout function.
 
  */
-import * as Whitespace from '../../utils/inline-layout/Whitespace';
-import * as TextAlign from '../../utils/inline-layout/TextAlign';
+import * as Whitespace from '../../utils/inline-layout/Whitespace.js'
+import * as TextAlign from '../../utils/inline-layout/TextAlign.js'
 
 export default function InlineManager( Base ) {
 
-	return class InlineManager extends Base {
+  return class InlineManager extends Base {
 
-		/** Compute children .inlines objects position, according to their pre-computed dimensions */
-		computeInlinesPosition() {
+    /** Compute children .inlines objects position, according to their pre-computed dimensions */
+    computeInlinesPosition() {
 
-			// computed by BoxComponent
-			const INNER_WIDTH = this.getWidth() - ( this.padding * 2 || 0 );
-			const INNER_HEIGHT = this.getHeight() - ( this.padding * 2 || 0 );
+      // computed by BoxComponent
+      const INNER_WIDTH = this.getWidth() - ( this.padding * 2 || 0 )
+      const INNER_HEIGHT = this.getHeight() - ( this.padding * 2 || 0 )
 
-			// got by MeshUIComponent
-			const JUSTIFICATION = this.getJustifyContent();
-			const ALIGNMENT = this.getTextAlign();
+      // got by MeshUIComponent
+      const JUSTIFICATION = this.getJustifyContent()
+      const ALIGNMENT = this.getTextAlign()
 
-			const INTERLINE = this.getInterLine();
+      const INTERLINE = this.getInterLine()
 
-			// Compute lines
-			const lines = this.computeLines();
-			lines.interLine = INTERLINE;
+      // Compute lines
+      const lines = this.computeLines()
 
-			/////////////////////////////////////////////////////////////////
-			// Position lines according to justifyContent and contentAlign
-			/////////////////////////////////////////////////////////////////
+      lines.interLine = INTERLINE
 
-			const textHeight = Math.abs( lines.height );
+      /////////////////////////////////////////////////////////////////
+      // Position lines according to justifyContent and contentAlign
+      /////////////////////////////////////////////////////////////////
 
-			// Line vertical positioning
+      const textHeight = Math.abs( lines.height )
 
-			const justificationOffset = ( () => {
-				switch ( JUSTIFICATION ) {
+      // Line vertical positioning
 
-					case 'start':
-						return (INNER_HEIGHT/2);
+      const justificationOffset = ( () => {
+        switch ( JUSTIFICATION ) {
 
-					case 'end':
-						return textHeight - ( INNER_HEIGHT / 2 );
+          case 'start':
+            return (INNER_HEIGHT/2)
 
-					case 'center':
-						return ( textHeight / 2 );
+          case 'end':
+            return textHeight - ( INNER_HEIGHT / 2 )
 
-					default:
-						console.warn( `justifyContent: '${JUSTIFICATION}' is not valid` );
+          case 'center':
+            return ( textHeight / 2 )
 
-				}
-			} )();
+          default:
+            console.warn( `justifyContent: '${JUSTIFICATION}' is not valid` )
 
+        }
+      } )()
 
-			//
 
-			lines.forEach( ( line ) => {
+      //
 
-				line.y += justificationOffset;
+      lines.forEach( ( line ) => {
 
-				line.forEach( ( inline ) => {
+        line.y += justificationOffset
 
-					inline.offsetY += justificationOffset;
+        line.forEach( ( inline ) => {
 
-				} );
+          inline.offsetY += justificationOffset
 
-			} );
+        } )
 
-			// Horizontal positioning
-			TextAlign.textAlign( lines, ALIGNMENT, INNER_WIDTH );
+      } )
 
+      // Horizontal positioning
+      TextAlign.textAlign( lines, ALIGNMENT, INNER_WIDTH )
 
-			// Make lines accessible to provide helpful informations
-			this.lines = lines;
 
-		}
+      // Make lines accessible to provide helpful informations
+      this.lines = lines
 
+    }
 
-		calculateBestFit( bestFit ) {
 
-			if ( this.childrenInlines.length === 0 ) return;
+    calculateBestFit( bestFit ) {
 
-			switch ( bestFit ) {
-				case 'grow':
-					this.calculateGrowFit();
-					break;
-				case 'shrink':
-					this.calculateShrinkFit();
-					break;
-				case 'auto':
-					this.calculateAutoFit();
-					break;
-			}
+      if ( this.childrenInlines.length === 0 ) {return}
 
-		}
+      switch ( bestFit ) {
+        case 'grow':
+          this.calculateGrowFit()
+          break
+        case 'shrink':
+          this.calculateShrinkFit()
+          break
+        case 'auto':
+          this.calculateAutoFit()
+          break
+      }
 
-		calculateGrowFit() {
+    }
 
-			const INNER_HEIGHT = this.getHeight() - ( this.padding * 2 || 0 );
+    calculateGrowFit() {
 
-			//Iterative method to find a fontSize of text children that text will fit into container
-			let iterations = 1;
-			const heightTolerance = 0.075;
-			const firstText = this.childrenInlines.find( inlineComponent => inlineComponent.isText );
+      const INNER_HEIGHT = this.getHeight() - ( this.padding * 2 || 0 )
 
-			let minFontMultiplier = 1;
-			let maxFontMultiplier = 2;
-			let fontMultiplier = firstText._fitFontSize ? firstText._fitFontSize / firstText.getFontSize() : 1;
-			let textHeight;
+      //Iterative method to find a fontSize of text children that text will fit into container
+      let iterations = 1
+      const heightTolerance = 0.075
+      const firstText = this.childrenInlines.find( inlineComponent => inlineComponent.isText )
 
-			do {
+      let minFontMultiplier = 1
+      let maxFontMultiplier = 2
+      let fontMultiplier = firstText._fitFontSize ? firstText._fitFontSize / firstText.getFontSize() : 1
+      let textHeight
 
-				textHeight = this.calculateHeight( fontMultiplier );
+      do {
 
-				if ( textHeight > INNER_HEIGHT ) {
+        textHeight = this.calculateHeight( fontMultiplier )
 
-					if ( fontMultiplier <= minFontMultiplier ) { // can't shrink text
+        if ( textHeight > INNER_HEIGHT ) {
 
-						this.childrenInlines.forEach( inlineComponent => {
+          if ( fontMultiplier <= minFontMultiplier ) { // can't shrink text
 
-							if ( inlineComponent.isInlineBlock ) return;
+            this.childrenInlines.forEach( inlineComponent => {
 
-							// ensure fontSize does not shrink
-							inlineComponent._fitFontSize = inlineComponent.getFontSize();
+              if ( inlineComponent.isInlineBlock ) {return}
 
-						} );
+              // ensure fontSize does not shrink
+              inlineComponent._fitFontSize = inlineComponent.getFontSize()
 
-						break;
+            } )
 
-					}
+            break
 
-					maxFontMultiplier = fontMultiplier;
-					fontMultiplier -= ( maxFontMultiplier - minFontMultiplier ) / 2;
+          }
 
-				} else {
+          maxFontMultiplier = fontMultiplier
+          fontMultiplier -= ( maxFontMultiplier - minFontMultiplier ) / 2
 
-					if ( Math.abs( INNER_HEIGHT - textHeight ) < heightTolerance ) break;
+        } else {
 
-					if ( Math.abs( fontMultiplier - maxFontMultiplier ) < 5e-10 ) maxFontMultiplier *= 2;
+          if ( Math.abs( INNER_HEIGHT - textHeight ) < heightTolerance ) {break}
 
-					minFontMultiplier = fontMultiplier;
-					fontMultiplier += ( maxFontMultiplier - minFontMultiplier ) / 2;
+          if ( Math.abs( fontMultiplier - maxFontMultiplier ) < 5e-10 ) {maxFontMultiplier *= 2}
 
-				}
+          minFontMultiplier = fontMultiplier
+          fontMultiplier += ( maxFontMultiplier - minFontMultiplier ) / 2
 
-			} while ( ++iterations <= 10 );
+        }
 
-		}
+      } while ( ++iterations <= 10 )
 
-		calculateShrinkFit() {
+    }
 
-			const INNER_HEIGHT = this.getHeight() - ( this.padding * 2 || 0 );
+    calculateShrinkFit() {
 
-			// Iterative method to find a fontSize of text children that text will fit into container
-			let iterations = 1;
-			const heightTolerance = 0.075;
-			const firstText = this.childrenInlines.find( inlineComponent => inlineComponent.isText );
+      const INNER_HEIGHT = this.getHeight() - ( this.padding * 2 || 0 )
 
-			let minFontMultiplier = 0;
-			let maxFontMultiplier = 1;
-			let fontMultiplier = firstText._fitFontSize ? firstText._fitFontSize / firstText.getFontSize() : 1;
-			let textHeight;
+      // Iterative method to find a fontSize of text children that text will fit into container
+      let iterations = 1
+      const heightTolerance = 0.075
+      const firstText = this.childrenInlines.find( inlineComponent => inlineComponent.isText )
 
-			do {
+      let minFontMultiplier = 0
+      let maxFontMultiplier = 1
+      let fontMultiplier = firstText._fitFontSize ? firstText._fitFontSize / firstText.getFontSize() : 1
+      let textHeight
 
-				textHeight = this.calculateHeight( fontMultiplier );
+      do {
 
-				if ( textHeight > INNER_HEIGHT ) {
+        textHeight = this.calculateHeight( fontMultiplier )
 
-					maxFontMultiplier = fontMultiplier;
-					fontMultiplier -= ( maxFontMultiplier - minFontMultiplier ) / 2;
+        if ( textHeight > INNER_HEIGHT ) {
 
-				} else {
+          maxFontMultiplier = fontMultiplier
+          fontMultiplier -= ( maxFontMultiplier - minFontMultiplier ) / 2
 
-					if ( fontMultiplier >= maxFontMultiplier ) { // can't grow text
+        } else {
 
-						this.childrenInlines.forEach( inlineComponent => {
+          if ( fontMultiplier >= maxFontMultiplier ) { // can't grow text
 
-							if ( inlineComponent.isInlineBlock ) return;
+            this.childrenInlines.forEach( inlineComponent => {
 
-							// ensure fontSize does not grow
-							inlineComponent._fitFontSize = inlineComponent.getFontSize();
+              if ( inlineComponent.isInlineBlock ) {return}
 
-						} );
+              // ensure fontSize does not grow
+              inlineComponent._fitFontSize = inlineComponent.getFontSize()
 
-						break;
+            } )
 
-					}
+            break
 
-					if ( Math.abs( INNER_HEIGHT - textHeight ) < heightTolerance ) break;
+          }
 
-					minFontMultiplier = fontMultiplier;
-					fontMultiplier += ( maxFontMultiplier - minFontMultiplier ) / 2;
+          if ( Math.abs( INNER_HEIGHT - textHeight ) < heightTolerance ) {break}
 
-				}
+          minFontMultiplier = fontMultiplier
+          fontMultiplier += ( maxFontMultiplier - minFontMultiplier ) / 2
 
-			} while ( ++iterations <= 10 );
-		}
+        }
 
-		calculateAutoFit()  {
+      } while ( ++iterations <= 10 )
+    }
 
-			const INNER_HEIGHT = this.getHeight() - ( this.padding * 2 || 0 );
+    calculateAutoFit()  {
 
-			//Iterative method to find a fontSize of text children that text will fit into container
-			let iterations = 1;
-			const heightTolerance = 0.075;
-			const firstText = this.childrenInlines.find( inlineComponent => inlineComponent.isText );
+      const INNER_HEIGHT = this.getHeight() - ( this.padding * 2 || 0 )
 
-			let minFontMultiplier = 0;
-			let maxFontMultiplier = 2;
-			let fontMultiplier = firstText._fitFontSize ? firstText._fitFontSize / firstText.getFontSize() : 1;
-			let textHeight;
+      //Iterative method to find a fontSize of text children that text will fit into container
+      let iterations = 1
+      const heightTolerance = 0.075
+      const firstText = this.childrenInlines.find( inlineComponent => inlineComponent.isText )
 
-			do {
+      let minFontMultiplier = 0
+      let maxFontMultiplier = 2
+      let fontMultiplier = firstText._fitFontSize ? firstText._fitFontSize / firstText.getFontSize() : 1
+      let textHeight
 
-				textHeight = this.calculateHeight( fontMultiplier );
+      do {
 
-				if ( textHeight > INNER_HEIGHT ) {
+        textHeight = this.calculateHeight( fontMultiplier )
 
-					maxFontMultiplier = fontMultiplier;
-					fontMultiplier -= ( maxFontMultiplier - minFontMultiplier ) / 2;
+        if ( textHeight > INNER_HEIGHT ) {
 
-				} else {
+          maxFontMultiplier = fontMultiplier
+          fontMultiplier -= ( maxFontMultiplier - minFontMultiplier ) / 2
 
-					if ( Math.abs( INNER_HEIGHT - textHeight ) < heightTolerance ) break;
+        } else {
 
-					if ( Math.abs( fontMultiplier - maxFontMultiplier ) < 5e-10 ) maxFontMultiplier *= 2;
+          if ( Math.abs( INNER_HEIGHT - textHeight ) < heightTolerance ) {break}
 
-					minFontMultiplier = fontMultiplier;
-					fontMultiplier += ( maxFontMultiplier - minFontMultiplier ) / 2;
+          if ( Math.abs( fontMultiplier - maxFontMultiplier ) < 5e-10 ) {maxFontMultiplier *= 2}
 
-				}
+          minFontMultiplier = fontMultiplier
+          fontMultiplier += ( maxFontMultiplier - minFontMultiplier ) / 2
 
-			} while ( ++iterations <= 10 );
-		}
+        }
 
-		/**
+      } while ( ++iterations <= 10 )
+    }
+
+    /**
 		 * computes lines based on children's inlines array.
 		 * @private
 		 */
-		computeLines() {
+    computeLines() {
 
-			// computed by BoxComponent
-			const INNER_WIDTH = this.getWidth() - ( this.padding * 2 || 0 );
+      // computed by BoxComponent
+      const INNER_WIDTH = this.getWidth() - ( this.padding * 2 || 0 )
 
-			// Will stock the characters of each line, so that we can
-			// correct lines position before to merge
-			const lines = [ [] ];
-			lines.height = 0;
+      // Will stock the characters of each line, so that we can
+      // correct lines position before to merge
+      const lines = [ [] ]
 
-			const INTERLINE = this.getInterLine();
+      lines.height = 0
 
-			this.childrenInlines.reduce( ( lastInlineOffset, inlineComponent ) => {
+      const INTERLINE = this.getInterLine()
 
-					// Abort condition
+      this.childrenInlines.reduce( ( lastInlineOffset, inlineComponent ) => {
 
-					if ( !inlineComponent.inlines ) return;
+        // Abort condition
 
-					//////////////////////////////////////////////////////////////
-					// Compute offset of each children according to its dimensions
-					//////////////////////////////////////////////////////////////
+        if ( !inlineComponent.inlines ) {return}
 
-					const FONTSIZE = inlineComponent._fitFontSize || inlineComponent.getFontSize();
-					const LETTERSPACING = inlineComponent.isText ? inlineComponent.getLetterSpacing() * FONTSIZE : 0;
-					const WHITESPACE = inlineComponent.getWhiteSpace();
-					const BREAKON = inlineComponent.getBreakOn();
+        //////////////////////////////////////////////////////////////
+        // Compute offset of each children according to its dimensions
+        //////////////////////////////////////////////////////////////
 
-					const whiteSpaceOptions = {
-						WHITESPACE,
-						LETTERSPACING,
-						BREAKON,
-						INNER_WIDTH
-					}
+        const FONTSIZE = inlineComponent._fitFontSize || inlineComponent.getFontSize()
+        const LETTERSPACING = inlineComponent.isText ? inlineComponent.getLetterSpacing() * FONTSIZE : 0
+        const WHITESPACE = inlineComponent.getWhiteSpace()
+        const BREAKON = inlineComponent.getBreakOn()
 
-					const currentInlineInfo = inlineComponent.inlines.reduce( ( lastInlineOffset, inline, i, inlines ) => {
+        const whiteSpaceOptions = {
+          WHITESPACE,
+          LETTERSPACING,
+          BREAKON,
+          INNER_WIDTH
+        }
 
-						const kerning = inline.kerning ? inline.kerning : 0;
-						const xoffset = inline.xoffset ? inline.xoffset : 0;
-						const xadvance = inline.xadvance ? inline.xadvance : inline.width;
+        const currentInlineInfo = inlineComponent.inlines.reduce( ( lastInlineOffset, inline, i, inlines ) => {
 
-						// Line break
-						const shouldBreak = Whitespace.shouldBreak(inlines,i,lastInlineOffset, whiteSpaceOptions );
+          const kerning = inline.kerning ? inline.kerning : 0
+          const xoffset = inline.xoffset ? inline.xoffset : 0
+          const xadvance = inline.xadvance ? inline.xadvance : inline.width
 
-						if ( shouldBreak ) {
+          // Line break
+          const shouldBreak = Whitespace.shouldBreak(inlines,i,lastInlineOffset, whiteSpaceOptions )
 
-							lines.push( [ inline ] );
+          if ( shouldBreak ) {
 
-							inline.offsetX = xoffset;
+            lines.push( [ inline ] )
 
-							// restart the lastInlineOffset as zero.
-							if ( inline.width === 0 ) return 0;
+            inline.offsetX = xoffset
 
-							// compute lastInlineOffset normally
-							// except for kerning which won't apply
-							// as there is visually no lefthanded glyph to kern with
-							return xadvance + LETTERSPACING;
+            // restart the lastInlineOffset as zero.
+            if ( inline.width === 0 ) {return 0}
 
-						}
+            // compute lastInlineOffset normally
+            // except for kerning which won't apply
+            // as there is visually no lefthanded glyph to kern with
+            return xadvance + LETTERSPACING
 
-						lines[ lines.length - 1 ].push( inline );
+          }
 
-						inline.offsetX = lastInlineOffset + xoffset + kerning;
+          lines[ lines.length - 1 ].push( inline )
 
-						return lastInlineOffset + xadvance + kerning + LETTERSPACING;
+          inline.offsetX = lastInlineOffset + xoffset + kerning
 
-					}, lastInlineOffset );
+          return lastInlineOffset + xadvance + kerning + LETTERSPACING
 
-					//
+        }, lastInlineOffset )
 
-					return currentInlineInfo;
+        //
 
-				}, 0 );
+        return currentInlineInfo
 
-			// Compute lines dimensions
+      }, 0 )
 
-			let width = 0, height =0, lineOffsetY = -INTERLINE/2;
-			lines.forEach( ( line ) => {
+      // Compute lines dimensions
 
-				//
+      let width = 0, height =0, lineOffsetY = -INTERLINE/2
 
-				line.lineHeight = line.reduce( ( height, inline ) => {
+      lines.forEach( ( line ) => {
 
-					const charHeight = inline.lineHeight !== undefined ? inline.lineHeight : inline.height;
+        //
 
-					return Math.max( height, charHeight );
+        line.lineHeight = line.reduce( ( height, inline ) => {
 
-				}, 0 );
+          const charHeight = inline.lineHeight !== undefined ? inline.lineHeight : inline.height
 
-				//
+          return Math.max( height, charHeight )
 
-				line.lineBase = line.reduce( ( lineBase, inline ) => {
+        }, 0 )
 
-					const newLineBase = inline.lineBase !== undefined ? inline.lineBase : inline.height;
+        //
 
-					return Math.max( lineBase, newLineBase );
+        line.lineBase = line.reduce( ( lineBase, inline ) => {
 
-				}, 0 );
+          const newLineBase = inline.lineBase !== undefined ? inline.lineBase : inline.height
 
-				//
+          return Math.max( lineBase, newLineBase )
 
-				line.width = 0;
-				line.height = line.lineHeight;
-				const lineHasInlines = line[ 0 ];
+        }, 0 )
 
-				if ( lineHasInlines ) {
+        //
 
-					// starts by processing whitespace, it will return a collapsed left offset
-					const WHITESPACE = this.getWhiteSpace();
-					const whiteSpaceOffset = Whitespace.collapseWhitespaceOnInlines( line, WHITESPACE );
+        line.width = 0
+        line.height = line.lineHeight
 
-					// apply the collapsed left offset to ensure the starting offset is 0
-					line.forEach( ( inline ) => {
+        const lineHasInlines = line[ 0 ]
 
-						inline.offsetX -= whiteSpaceOffset;
+        if ( lineHasInlines ) {
 
-					} );
+          // starts by processing whitespace, it will return a collapsed left offset
+          const WHITESPACE = this.getWhiteSpace()
+          const whiteSpaceOffset = Whitespace.collapseWhitespaceOnInlines( line, WHITESPACE )
 
-					// compute its width: length from firstInline:LEFT to lastInline:RIGHT
-					line.width = this.computeLineWidth( line );
-					if( line.width > width ){
-						width = line.width;
-					}
+          // apply the collapsed left offset to ensure the starting offset is 0
+          line.forEach( ( inline ) => {
 
-					line.forEach( ( inline ) => {
+            inline.offsetX -= whiteSpaceOffset
 
-						inline.offsetY = (lineOffsetY - inline.height) - inline.anchor;
+          } )
 
-						if( inline.lineHeight < line.lineHeight ){
-							inline.offsetY -= line.lineBase- inline.lineBase;
-						}
+          // compute its width: length from firstInline:LEFT to lastInline:RIGHT
+          line.width = this.computeLineWidth( line )
 
-					} );
+          if( line.width > width ){
+            width = line.width
+          }
 
-					line.y = lineOffsetY;
-					// line.x will be set by textAlign
+          line.forEach( ( inline ) => {
 
-					height += ( line.lineHeight + INTERLINE );
+            inline.offsetY = (lineOffsetY - inline.height) - inline.anchor
 
-					lineOffsetY = lineOffsetY - (line.lineHeight + INTERLINE );
+            if( inline.lineHeight < line.lineHeight ){
+              inline.offsetY -= line.lineBase- inline.lineBase
+            }
 
-				}
+          } )
 
-			} );
+          line.y = lineOffsetY
+          // line.x will be set by textAlign
 
-			lines.height = height;
-			lines.width = width;
+          height += ( line.lineHeight + INTERLINE )
 
+          lineOffsetY = lineOffsetY - (line.lineHeight + INTERLINE )
 
-			return lines;
-		}
+        }
 
-		calculateHeight( fontMultiplier ) {
+      } )
 
-			this.childrenInlines.forEach( inlineComponent => {
+      lines.height = height
+      lines.width = width
 
-				if ( inlineComponent.isInlineBlock ) return;
 
-				// Set font size and recalculate dimensions
-				inlineComponent._fitFontSize = inlineComponent.getFontSize() * fontMultiplier;
-				inlineComponent.calculateInlines( inlineComponent._fitFontSize );
+      return lines
+    }
 
-			} );
+    calculateHeight( fontMultiplier ) {
 
-			const lines = this.computeLines();
-			return Math.abs( lines.height );
-		}
+      this.childrenInlines.forEach( inlineComponent => {
 
-		/**
+        if ( inlineComponent.isInlineBlock ) {return}
+
+        // Set font size and recalculate dimensions
+        inlineComponent._fitFontSize = inlineComponent.getFontSize() * fontMultiplier
+        inlineComponent.calculateInlines( inlineComponent._fitFontSize )
+
+      } )
+
+      const lines = this.computeLines()
+
+      return Math.abs( lines.height )
+    }
+
+    /**
 		 * Compute the width of a line
 		 * @param line
 		 * @returns {number}
 		 */
-		computeLineWidth( line ) {
+    computeLineWidth( line ) {
 
-			// only by the length of its extremities
-			const firstInline = line[ 0 ];
+      // only by the length of its extremities
+      const firstInline = line[ 0 ]
 
-			const lastInline = line[ line.length - 1 ];
+      const lastInline = line[ line.length - 1 ]
 
-			// Right + Left ( left is negative )
-			return (lastInline.offsetX + lastInline.width) + firstInline.offsetX;
+      // Right + Left ( left is negative )
+      return (lastInline.offsetX + lastInline.width) + firstInline.offsetX
 
-		}
+    }
 
-	};
+  }
 
 }

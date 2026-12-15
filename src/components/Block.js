@@ -1,12 +1,12 @@
-import { Object3D, Vector2 } from 'three';
+import { Object3D, Vector2 } from 'three'
 
-import BoxComponent from './core/BoxComponent.js';
-import InlineManager from './core/InlineManager.js';
-import MeshUIComponent from './core/MeshUIComponent.js';
-import MaterialManager from './core/MaterialManager.js';
+import BoxComponent from './core/BoxComponent.js'
+import InlineManager from './core/InlineManager.js'
+import MeshUIComponent from './core/MeshUIComponent.js'
+import MaterialManager from './core/MaterialManager.js'
 
-import Frame from '../content/Frame.js';
-import { mix } from '../utils/mix.js';
+import Frame from '../content/Frame.js'
+import { mix } from '../utils/mix.js'
 
 /**
 
@@ -18,133 +18,133 @@ Job:
 
  */
 export default class Block extends mix.withBase( Object3D )(
-	BoxComponent,
-	InlineManager,
-	MaterialManager,
-	MeshUIComponent
+  BoxComponent,
+  InlineManager,
+  MaterialManager,
+  MeshUIComponent
 ) {
 
-	constructor( options ) {
+  constructor( options ) {
 
-		super( options );
+    super( options )
 
-		this.isBlock = true;
+    this.isBlock = true
 
-		//
+    //
 
-		this.size = new Vector2( 1, 1 );
+    this.size = new Vector2( 1, 1 )
 
-		this.frame = new Frame( this.getBackgroundMaterial() );
+    this.frame = new Frame( this.getBackgroundMaterial() )
 
-		// This is for hiddenOverflow to work
-		this.frame.onBeforeRender = () => {
+    // This is for hiddenOverflow to work
+    this.frame.onBeforeRender = () => {
 
-			if ( this.updateClippingPlanes ) {
+      if ( this.updateClippingPlanes ) {
 
-				this.updateClippingPlanes();
+        this.updateClippingPlanes()
 
-			}
+      }
 
-		};
+    }
 
-		this.add( this.frame );
+    this.add( this.frame )
 
-		// Lastly set the options parameters to this object, which will trigger an update
+    // Lastly set the options parameters to this object, which will trigger an update
 
-		this.set( options );
+    this.set( options )
 
-	}
+  }
 
-	////////////
-	//  UPDATE
-	////////////
+  ////////////
+  //  UPDATE
+  ////////////
 
-	parseParams() {
+  parseParams() {
 
-		const bestFit = this.getBestFit();
+    const bestFit = this.getBestFit()
 
-		if ( bestFit != 'none' && this.childrenTexts.length ) {
+    if ( bestFit != 'none' && this.childrenTexts.length ) {
 
-			this.calculateBestFit( bestFit );
+      this.calculateBestFit( bestFit )
 
-		} else {
+    } else {
 
-			this.childrenTexts.forEach( child => {
+      this.childrenTexts.forEach( child => {
 
-				child._fitFontSize = undefined;
+        child._fitFontSize = undefined
 
-			} );
-		}
-	}
+      } )
+    }
+  }
 
-	updateLayout() {
+  updateLayout() {
 
-		// Get temporary dimension
+    // Get temporary dimension
 
-		const WIDTH = this.getWidth();
+    const WIDTH = this.getWidth()
 
-		const HEIGHT = this.getHeight();
+    const HEIGHT = this.getHeight()
 
-		if ( !WIDTH || !HEIGHT ) {
+    if ( !WIDTH || !HEIGHT ) {
 
-			console.warn( 'Block got no dimension from its parameters or from children parameters' );
-			return;
+      console.warn( 'Block got no dimension from its parameters or from children parameters' )
+      return
 
-		}
+    }
 
-		this.size.set( WIDTH, HEIGHT );
-		this.frame.scale.set( WIDTH, HEIGHT, 1 );
+    this.size.set( WIDTH, HEIGHT )
+    this.frame.scale.set( WIDTH, HEIGHT, 1 )
 
-		if ( this.frame ) this.updateBackgroundMaterial();
+    if ( this.frame ) {this.updateBackgroundMaterial()}
 
-		this.frame.renderOrder = this.getParentsNumber();
+    this.frame.renderOrder = this.getParentsNumber()
 
-		// Position this element according to earlier parent computation.
-		// Delegate to BoxComponent.
+    // Position this element according to earlier parent computation.
+    // Delegate to BoxComponent.
 
-		if ( this.autoLayout ) {
+    if ( this.autoLayout ) {
 
-			this.setPosFromParentRecords();
+      this.setPosFromParentRecords()
 
-		}
+    }
 
-		// Position inner elements according to dimensions and layout parameters.
-		// Delegate to BoxComponent.
+    // Position inner elements according to dimensions and layout parameters.
+    // Delegate to BoxComponent.
 
-		if ( this.childrenInlines.length ) {
+    if ( this.childrenInlines.length ) {
 
-			this.computeInlinesPosition();
+      this.computeInlinesPosition()
 
-		}
+    }
 
-		this.computeChildrenPosition();
+    this.computeChildrenPosition()
 
-		// We check if this block is the root component,
-		// because most of the time the user wants to set the
-		// root component's z position themselves
-		if ( this.parentUI ) {
+    // We check if this block is the root component,
+    // because most of the time the user wants to set the
+    // root component's z position themselves
+    if ( this.parentUI ) {
 
-			this.position.z = this.getOffset();
+      this.position.z = this.getOffset()
 
-		}
+    }
 
-	}
+  }
 
-	//
+  //
 
-	updateInner() {
+  updateInner() {
 
-		// We check if this block is the root component,
-		// because most of the time the user wants to set the
-		// root component's z position themselves
-		if ( this.parentUI ) {
+    // We check if this block is the root component,
+    // because most of the time the user wants to set the
+    // root component's z position themselves
+    if ( this.parentUI ) {
 
-			this.position.z = this.getOffset();
+      this.position.z = this.getOffset()
 
-		}
+    }
 
-		if ( this.frame ) this.updateBackgroundMaterial();
+    if ( this.frame ) {this.updateBackgroundMaterial()}
 
-	}
+  }
 
 }

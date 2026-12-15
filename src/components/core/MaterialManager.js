@@ -1,8 +1,7 @@
-/* eslint-disable camelcase */
 //@TODO: Get rid of non camelcase uniforms
 
-import { ShaderMaterial, Vector2 } from 'three';
-import Defaults from '../../utils/Defaults.js';
+import { ShaderMaterial, Vector2 } from 'three'
+import Defaults from '../../utils/Defaults.js'
 
 /**
 
@@ -18,202 +17,203 @@ Knows:
  */
 export default function MaterialManager( Base ) {
 
-	return class MaterialManager extends Base {
+  return class MaterialManager extends Base {
 
-		constructor( options ) {
+    constructor( options ) {
 
-			super( options );
+      super( options )
 
-			this.textUniforms = {
-				u_texture: { value: this.getFontTexture() },
-				u_color: { value: this.getFontColor() },
-				u_opacity: { value: this.getFontOpacity() },
-				u_pxRange: { value: this.getFontPXRange() },
-				u_useRGSS: { value: this.getFontSupersampling() },
-			};
+      this.textUniforms = {
+        u_texture: { value: this.getFontTexture() },
+        u_color: { value: this.getFontColor() },
+        u_opacity: { value: this.getFontOpacity() },
+        u_pxRange: { value: this.getFontPXRange() },
+        u_useRGSS: { value: this.getFontSupersampling() },
+      }
 
-			this.backgroundUniforms = {
-				u_texture: { value: this.getBackgroundTexture() },
-				u_color: { value: this.getBackgroundColor() },
-				u_opacity: { value: this.getBackgroundOpacity() },
-				u_backgroundMapping: { value: this.getBackgroundSize() },
-				u_borderWidth: { value: this.getBorderWidth() },
-				u_borderColor: { value: this.getBorderColor() },
-				u_borderRadiusTopLeft: { value: this.getBorderRadius() },
-				u_borderRadiusTopRight: { value: this.getBorderRadius() },
-				u_borderRadiusBottomRight: { value: this.getBorderRadius() },
-				u_borderRadiusBottomLeft: { value: this.getBorderRadius() },
-				u_borderOpacity: { value: this.getBorderOpacity() },
-				u_size: { value: new Vector2( 1, 1 ) },
-				u_tSize: { value: new Vector2( 1, 1 ) }
-			};
+      this.backgroundUniforms = {
+        u_texture: { value: this.getBackgroundTexture() },
+        u_color: { value: this.getBackgroundColor() },
+        u_opacity: { value: this.getBackgroundOpacity() },
+        u_backgroundMapping: { value: this.getBackgroundSize() },
+        u_borderWidth: { value: this.getBorderWidth() },
+        u_borderColor: { value: this.getBorderColor() },
+        u_borderRadiusTopLeft: { value: this.getBorderRadius() },
+        u_borderRadiusTopRight: { value: this.getBorderRadius() },
+        u_borderRadiusBottomRight: { value: this.getBorderRadius() },
+        u_borderRadiusBottomLeft: { value: this.getBorderRadius() },
+        u_borderOpacity: { value: this.getBorderOpacity() },
+        u_size: { value: new Vector2( 1, 1 ) },
+        u_tSize: { value: new Vector2( 1, 1 ) }
+      }
 
-		}
+    }
 
-		/**
+    /**
 		 * Update backgroundMaterial uniforms.
 		 * Used within MaterialManager and in Block and InlineBlock innerUpdates.
 		 */
-		updateBackgroundMaterial() {
+    updateBackgroundMaterial() {
 
-			this.backgroundUniforms.u_texture.value = this.getBackgroundTexture();
+      this.backgroundUniforms.u_texture.value = this.getBackgroundTexture()
 
-			this.backgroundUniforms.u_tSize.value.set(
-				this.backgroundUniforms.u_texture.value.image.width,
-				this.backgroundUniforms.u_texture.value.image.height
-			);
+      this.backgroundUniforms.u_tSize.value.set(
+        this.backgroundUniforms.u_texture.value.image.width,
+        this.backgroundUniforms.u_texture.value.image.height
+      )
 
-			if ( this.size ) this.backgroundUniforms.u_size.value.copy( this.size );
+      if ( this.size ) {this.backgroundUniforms.u_size.value.copy( this.size )}
 
-			if ( this.backgroundUniforms.u_texture.value.isDefault ) {
+      if ( this.backgroundUniforms.u_texture.value.isDefault ) {
 
-				this.backgroundUniforms.u_color.value = this.getBackgroundColor();
+        this.backgroundUniforms.u_color.value = this.getBackgroundColor()
 
-				this.backgroundUniforms.u_opacity.value = this.getBackgroundOpacity();
+        this.backgroundUniforms.u_opacity.value = this.getBackgroundOpacity()
 
-			} else {
+      } else {
 
-				this.backgroundUniforms.u_color.value = this.backgroundColor || Defaults.backgroundWhiteColor;
+        this.backgroundUniforms.u_color.value = this.backgroundColor || Defaults.backgroundWhiteColor
 
-				this.backgroundUniforms.u_opacity.value = ( !this.backgroundOpacity && this.backgroundOpacity !== 0 ) ?
-					Defaults.backgroundOpaqueOpacity :
-					this.backgroundOpacity;
+        this.backgroundUniforms.u_opacity.value = ( !this.backgroundOpacity && this.backgroundOpacity !== 0 ) ?
+          Defaults.backgroundOpaqueOpacity :
+          this.backgroundOpacity
 
-			}
+      }
 
-			this.backgroundUniforms.u_backgroundMapping.value = ( () => {
+      this.backgroundUniforms.u_backgroundMapping.value = ( () => {
 
-				switch ( this.getBackgroundSize() ) {
+        switch ( this.getBackgroundSize() ) {
 
-					case 'stretch':
-						return 0;
-					case 'contain':
-						return 1;
-					case 'cover':
-						return 2;
+          case 'stretch':
+            return 0
+          case 'contain':
+            return 1
+          case 'cover':
+            return 2
 
-				}
+        }
 
-			} )();
+      } )()
 
-			const borderRadius = this.getBorderRadius();
-			this.backgroundUniforms.u_borderWidth.value = this.getBorderWidth();
-			this.backgroundUniforms.u_borderColor.value = this.getBorderColor();
-			this.backgroundUniforms.u_borderOpacity.value = this.getBorderOpacity();
+      const borderRadius = this.getBorderRadius()
 
-			//
+      this.backgroundUniforms.u_borderWidth.value = this.getBorderWidth()
+      this.backgroundUniforms.u_borderColor.value = this.getBorderColor()
+      this.backgroundUniforms.u_borderOpacity.value = this.getBorderOpacity()
 
-			if ( Array.isArray( borderRadius ) ) {
+      //
 
-				this.backgroundUniforms.u_borderRadiusTopLeft.value = borderRadius[ 0 ];
-				this.backgroundUniforms.u_borderRadiusTopRight.value = borderRadius[ 1 ];
-				this.backgroundUniforms.u_borderRadiusBottomRight.value = borderRadius[ 2 ];
-				this.backgroundUniforms.u_borderRadiusBottomLeft.value = borderRadius[ 3 ];
+      if ( Array.isArray( borderRadius ) ) {
 
-			} else {
+        this.backgroundUniforms.u_borderRadiusTopLeft.value = borderRadius[ 0 ]
+        this.backgroundUniforms.u_borderRadiusTopRight.value = borderRadius[ 1 ]
+        this.backgroundUniforms.u_borderRadiusBottomRight.value = borderRadius[ 2 ]
+        this.backgroundUniforms.u_borderRadiusBottomLeft.value = borderRadius[ 3 ]
 
-				this.backgroundUniforms.u_borderRadiusTopLeft.value = borderRadius;
-				this.backgroundUniforms.u_borderRadiusTopRight.value = borderRadius;
-				this.backgroundUniforms.u_borderRadiusBottomRight.value = borderRadius;
-				this.backgroundUniforms.u_borderRadiusBottomLeft.value = borderRadius;
+      } else {
 
-			}
+        this.backgroundUniforms.u_borderRadiusTopLeft.value = borderRadius
+        this.backgroundUniforms.u_borderRadiusTopRight.value = borderRadius
+        this.backgroundUniforms.u_borderRadiusBottomRight.value = borderRadius
+        this.backgroundUniforms.u_borderRadiusBottomLeft.value = borderRadius
 
-		}
+      }
 
-		/**
+    }
+
+    /**
 		 * Update backgroundMaterial uniforms.
 		 * Used within MaterialManager and in Text innerUpdates.
 		 */
-		updateTextMaterial() {
+    updateTextMaterial() {
 
-			this.textUniforms.u_texture.value = this.getFontTexture();
-			this.textUniforms.u_color.value = this.getFontColor();
-			this.textUniforms.u_opacity.value = this.getFontOpacity();
-			this.textUniforms.u_pxRange.value = this.getFontPXRange();
-			this.textUniforms.u_useRGSS.value = this.getFontSupersampling();
+      this.textUniforms.u_texture.value = this.getFontTexture()
+      this.textUniforms.u_color.value = this.getFontColor()
+      this.textUniforms.u_opacity.value = this.getFontOpacity()
+      this.textUniforms.u_pxRange.value = this.getFontPXRange()
+      this.textUniforms.u_useRGSS.value = this.getFontSupersampling()
 
-		}
+    }
 
-		/** Called by Block, which needs the background material to create a mesh */
-		getBackgroundMaterial() {
+    /** Called by Block, which needs the background material to create a mesh */
+    getBackgroundMaterial() {
 
-			if ( !this.backgroundMaterial || !this.backgroundUniforms ) {
+      if ( !this.backgroundMaterial || !this.backgroundUniforms ) {
 
-				this.backgroundMaterial = this._makeBackgroundMaterial();
+        this.backgroundMaterial = this._makeBackgroundMaterial()
 
-			}
+      }
 
-			return this.backgroundMaterial;
+      return this.backgroundMaterial
 
-		}
+    }
 
-		/** Called by Text to get the font material */
-		getFontMaterial() {
+    /** Called by Text to get the font material */
+    getFontMaterial() {
 
-			if ( !this.fontMaterial || !this.textUniforms ) {
+      if ( !this.fontMaterial || !this.textUniforms ) {
 
-				this.fontMaterial = this._makeTextMaterial();
+        this.fontMaterial = this._makeTextMaterial()
 
-			}
+      }
 
-			return this.fontMaterial;
+      return this.fontMaterial
 
-		}
+    }
 
-		/** @private */
-		_makeTextMaterial() {
+    /** @private */
+    _makeTextMaterial() {
 
-			return new ShaderMaterial( {
-				uniforms: this.textUniforms,
-				transparent: true,
-				clipping: true,
-				vertexShader: textVertex,
-				fragmentShader: textFragment,
-				extensions: {
-					derivatives: true
-				}
-			} );
+      return new ShaderMaterial( {
+        uniforms: this.textUniforms,
+        transparent: true,
+        clipping: true,
+        vertexShader: textVertex,
+        fragmentShader: textFragment,
+        extensions: {
+          derivatives: true
+        }
+      } )
 
-		}
+    }
 
-		/** @private */
-		_makeBackgroundMaterial() {
+    /** @private */
+    _makeBackgroundMaterial() {
 
-			return new ShaderMaterial( {
-				uniforms: this.backgroundUniforms,
-				transparent: true,
-				clipping: true,
-				vertexShader: backgroundVertex,
-				fragmentShader: backgroundFragment,
-				extensions: {
-					derivatives: true
-				}
-			} );
+      return new ShaderMaterial( {
+        uniforms: this.backgroundUniforms,
+        transparent: true,
+        clipping: true,
+        vertexShader: backgroundVertex,
+        fragmentShader: backgroundFragment,
+        extensions: {
+          derivatives: true
+        }
+      } )
 
-		}
+    }
 
-		/**
+    /**
 		 * Update a component's materials clipping planes.
 		 * Called every frame.
 		 */
-		updateClippingPlanes( value ) {
+    updateClippingPlanes( value ) {
 
-			const newClippingPlanes = value !== undefined ? value : this.getClippingPlanes();
+      const newClippingPlanes = value !== undefined ? value : this.getClippingPlanes()
 
-			if ( JSON.stringify( newClippingPlanes ) !== JSON.stringify( this.clippingPlanes ) ) {
+      if ( JSON.stringify( newClippingPlanes ) !== JSON.stringify( this.clippingPlanes ) ) {
 
-				this.clippingPlanes = newClippingPlanes;
+        this.clippingPlanes = newClippingPlanes
 
-				if ( this.fontMaterial ) this.fontMaterial.clippingPlanes = this.clippingPlanes;
+        if ( this.fontMaterial ) {this.fontMaterial.clippingPlanes = this.clippingPlanes}
 
-				if ( this.backgroundMaterial ) this.backgroundMaterial.clippingPlanes = this.clippingPlanes;
+        if ( this.backgroundMaterial ) {this.backgroundMaterial.clippingPlanes = this.clippingPlanes}
 
-			}
+      }
 
-		}
+    }
 
-	};
+  }
 
 }
 
@@ -236,7 +236,7 @@ void main() {
 	#include <clipping_planes_vertex>
 
 }
-`;
+`
 
 //
 
@@ -319,7 +319,7 @@ void main() {
 	#include <clipping_planes_fragment>
 
 }
-`;
+`
 
 //////////////////////
 // Background shaders
@@ -339,7 +339,7 @@ void main() {
 	#include <clipping_planes_vertex>
 
 }
-`;
+`
 
 //
 
@@ -443,4 +443,4 @@ void main() {
 
 	#include <clipping_planes_fragment>
 }
-`;
+`

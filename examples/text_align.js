@@ -1,74 +1,75 @@
-import * as THREE from 'three';
-import { VRButton } from 'three/examples/jsm/webxr/VRButton.js';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { BoxLineGeometry } from 'three/examples/jsm/geometries/BoxLineGeometry.js';
+import * as THREE from 'three'
+import { VRButton } from 'three/examples/jsm/webxr/VRButton.js'
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { BoxLineGeometry } from 'three/examples/jsm/geometries/BoxLineGeometry.js'
 
-import ThreeMeshUI from '../src/three-mesh-ui.js';
+import ThreeMeshUI from '../src/three-mesh-ui.js'
 
-import FontJSON from './assets/Roboto-msdf.json';
-import FontImage from './assets/Roboto-msdf.png';
-import { Object3D } from 'three';
+import FontJSON from './assets/Roboto-msdf.json'
+import FontImage from './assets/Roboto-msdf.png'
+import { Object3D } from 'three'
 
-const WIDTH = window.innerWidth;
-const HEIGHT = window.innerHeight;
+const WIDTH = window.innerWidth
+const HEIGHT = window.innerHeight
 
-let scene, camera, renderer, controls;
+let scene, camera, renderer, controls
 
-window.addEventListener( 'load', init );
-window.addEventListener( 'resize', onWindowResize );
+window.addEventListener( 'load', init )
+window.addEventListener( 'resize', onWindowResize )
 
 //
 
 function init() {
 
-	scene = new THREE.Scene();
-	scene.background = new THREE.Color( 0x505050 );
+  scene = new THREE.Scene()
+  scene.background = new THREE.Color( 0x505050 )
 
-	camera = new THREE.PerspectiveCamera( 60, WIDTH / HEIGHT, 0.1, 100 );
+  camera = new THREE.PerspectiveCamera( 60, WIDTH / HEIGHT, 0.1, 100 )
 
-	renderer = new THREE.WebGLRenderer( {
-		antialias: true
-	} );
-	renderer.setPixelRatio( window.devicePixelRatio );
-	renderer.setSize( WIDTH, HEIGHT );
-	renderer.xr.enabled = true;
-	document.body.appendChild( VRButton.createButton( renderer ) );
-	document.body.appendChild( renderer.domElement );
+  renderer = new THREE.WebGLRenderer( {
+    antialias: true
+  } )
+  renderer.setPixelRatio( window.devicePixelRatio )
+  renderer.setSize( WIDTH, HEIGHT )
+  renderer.xr.enabled = true
+  document.body.appendChild( VRButton.createButton( renderer ) )
+  document.body.appendChild( renderer.domElement )
 
-	controls = new OrbitControls( camera, renderer.domElement );
-	camera.position.set( 0, 1.6, 0.75 );
-	controls.target = new THREE.Vector3( 0, 1.5, -1.8 );
-	controls.update();
+  controls = new OrbitControls( camera, renderer.domElement )
+  camera.position.set( 0, 1.6, 0.75 )
+  controls.target = new THREE.Vector3( 0, 1.5, -1.8 )
+  controls.update()
 
-	// ROOM
+  // ROOM
 
-	const room = new THREE.LineSegments(
-		new BoxLineGeometry( 6, 6, 6, 10, 10, 10 ).translate( 0, 3, 0 ),
-		new THREE.LineBasicMaterial( { color: 0x808080 } )
-	);
+  const room = new THREE.LineSegments(
+    new BoxLineGeometry( 6, 6, 6, 10, 10, 10 ).translate( 0, 3, 0 ),
+    new THREE.LineBasicMaterial( { color: 0x808080 } )
+  )
 
-	scene.add( room );
+  scene.add( room )
 
-	// TEXT PANEL
-	const textAligns = [
-		'left',						// 'left' or ThreeMeshUI.TextAlign.LEFT,
-		'center',					// 'center' or ThreeMeshUI.TextAlign.CENTER,
-		'right',					// 'right' or ThreeMeshUI.TextAlign.RIGHT,
-		'justify-left',		// 'justify-left' or ThreeMeshUI.TextAlign.JUSTIFY_LEFT,
-		'justify',				// 'justify' or ThreeMeshUI.TextAlign.JUSTIFY,
-		'justify-right',	// 'justify-right' or ThreeMeshUI.TextAlign.JUSTIFY_RIGHT,
-		'justify-center'	// 'justify-center' or ThreeMeshUI.TextAlign.JUSTIFY_CENTER
-	];
+  // TEXT PANEL
+  const textAligns = [
+    'left',						// 'left' or ThreeMeshUI.TextAlign.LEFT,
+    'center',					// 'center' or ThreeMeshUI.TextAlign.CENTER,
+    'right',					// 'right' or ThreeMeshUI.TextAlign.RIGHT,
+    'justify-left',		// 'justify-left' or ThreeMeshUI.TextAlign.JUSTIFY_LEFT,
+    'justify',				// 'justify' or ThreeMeshUI.TextAlign.JUSTIFY,
+    'justify-right',	// 'justify-right' or ThreeMeshUI.TextAlign.JUSTIFY_RIGHT,
+    'justify-center'	// 'justify-center' or ThreeMeshUI.TextAlign.JUSTIFY_CENTER
+  ]
 
-	for ( let i = 0; i < textAligns.length; i++ ) {
-		const textAlign = textAligns[ i ];
-		makeTextPanel( i, textAlign, i === textAligns.length - 1 );
-	}
+  for ( let i = 0; i < textAligns.length; i++ ) {
+    const textAlign = textAligns[ i ]
+
+    makeTextPanel( i, textAlign, i === textAligns.length - 1 )
+  }
 
 
-	//
+  //
 
-	renderer.setAnimationLoop( loop );
+  renderer.setAnimationLoop( loop )
 
 }
 
@@ -77,61 +78,61 @@ function init() {
 function makeTextPanel( index, textAlign, last = false ) {
 
 
-	const group = new Object3D();
+  const group = new Object3D()
 
-	const title = new ThreeMeshUI.Block( {
-		width: 1.15,
-		height: 0.15,
-		padding: 0.05,
-		backgroundColor: new THREE.Color( 0xff9900 ),
-		justifyContent: 'center',
-		fontFamily: FontJSON,
-		fontTexture: FontImage
-	} );
+  const title = new ThreeMeshUI.Block( {
+    width: 1.15,
+    height: 0.15,
+    padding: 0.05,
+    backgroundColor: new THREE.Color( 0xff9900 ),
+    justifyContent: 'center',
+    fontFamily: FontJSON,
+    fontTexture: FontImage
+  } )
 
-	const titleText = new ThreeMeshUI.Text( {
-		content: '.set({textAlign: "' + textAlign + '"})',
-		fontSize: 0.075
-	} );
+  const titleText = new ThreeMeshUI.Text( {
+    content: '.set({textAlign: "' + textAlign + '"})',
+    fontSize: 0.075
+  } )
 
-	title.add(
-		titleText
-	);
-	title.position.set( 0, 0.35, 0 );
-	group.add( title );
+  title.add(
+    titleText
+  )
+  title.position.set( 0, 0.35, 0 )
+  group.add( title )
 
-	const container = new ThreeMeshUI.Block( {
-		width: 1.3,
-		height: 0.5,
-		padding: 0.05,
-		justifyContent: 'center',
-		alignItems: 'start',
-		textAlign,
-		fontFamily: FontJSON,
-		fontTexture: FontImage
-	} );
+  const container = new ThreeMeshUI.Block( {
+    width: 1.3,
+    height: 0.5,
+    padding: 0.05,
+    justifyContent: 'center',
+    alignItems: 'start',
+    textAlign,
+    fontFamily: FontJSON,
+    fontTexture: FontImage
+  } )
 
-	// container.rotation.x = -0.25;
-	group.add( container );
+  // container.rotation.x = -0.25;
+  group.add( container )
 
-	//
+  //
 
-	container.add(
-		new ThreeMeshUI.Text( {
-			content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-			fontSize: 0.055
-		} )
-	);
+  container.add(
+    new ThreeMeshUI.Text( {
+      content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
+      fontSize: 0.055
+    } )
+  )
 
-	group.position.set( -1.35 + index % 3 * 1.35, 2.25 + Math.floor( index / 3 ) * -0.8, -2 );
+  group.position.set( -1.35 + index % 3 * 1.35, 2.25 + Math.floor( index / 3 ) * -0.8, -2 )
 
-	if ( last ) {
+  if ( last ) {
 
-		group.position.x = 0;
+    group.position.x = 0
 
-	}
+  }
 
-	scene.add( group );
+  scene.add( group )
 
 }
 
@@ -139,9 +140,9 @@ function makeTextPanel( index, textAlign, last = false ) {
 
 function onWindowResize() {
 
-	camera.aspect = window.innerWidth / window.innerHeight;
-	camera.updateProjectionMatrix();
-	renderer.setSize( window.innerWidth, window.innerHeight );
+  camera.aspect = window.innerWidth / window.innerHeight
+  camera.updateProjectionMatrix()
+  renderer.setSize( window.innerWidth, window.innerHeight )
 
 }
 
@@ -149,12 +150,12 @@ function onWindowResize() {
 
 function loop() {
 
-	// Don't forget, ThreeMeshUI must be updated manually.
-	// This has been introduced in version 3.0.0 in order
-	// to improve performance
-	ThreeMeshUI.update();
+  // Don't forget, ThreeMeshUI must be updated manually.
+  // This has been introduced in version 3.0.0 in order
+  // to improve performance
+  ThreeMeshUI.update()
 
-	controls.update();
-	renderer.render( scene, camera );
+  controls.update()
+  renderer.render( scene, camera )
 
 }

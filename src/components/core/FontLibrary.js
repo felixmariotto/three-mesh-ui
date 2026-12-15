@@ -14,17 +14,17 @@ loading it twice, even if the two component are not in the same parent/child hie
 
 */
 
-import { FileLoader, TextureLoader, LinearFilter } from 'three';
+import { FileLoader, TextureLoader, LinearFilter } from 'three'
 
-const fileLoader = new FileLoader();
-const requiredFontFamilies = [];
-const fontFamilies = {};
+const fileLoader = new FileLoader()
+const requiredFontFamilies = []
+const fontFamilies = {}
 
-const textureLoader = new TextureLoader();
-const requiredFontTextures = [];
-const fontTextures = {};
+const textureLoader = new TextureLoader()
+const requiredFontTextures = []
+const fontTextures = {}
 
-const records = {};
+const records = {}
 
 /**
 
@@ -35,23 +35,23 @@ the text with the loaded font.
  */
 function setFontFamily( component, fontFamily ) {
 
-	if ( typeof fontFamily === 'string' ) {
+  if ( typeof fontFamily === 'string' ) {
 
-		loadFontJSON( component, fontFamily );
+    loadFontJSON( component, fontFamily )
 
-	} else {
+  } else {
 
-		// keep record of the font that this component use
-		if ( !records[ component.id ] ) records[ component.id ] = { component };
+    // keep record of the font that this component use
+    if ( !records[ component.id ] ) {records[ component.id ] = { component }}
 
-		// Ensure the font json is processed
-		_buildFriendlyKerningValues( fontFamily );
+    // Ensure the font json is processed
+    _buildFriendlyKerningValues( fontFamily )
 
-		records[ component.id ].json = fontFamily;
+    records[ component.id ].json = fontFamily
 
-		component._updateFontFamily( fontFamily );
+    component._updateFontFamily( fontFamily )
 
-	}
+  }
 
 }
 
@@ -64,107 +64,107 @@ the text with the loaded font.
  */
 function setFontTexture( component, url ) {
 
-	// if this font was never asked for, we load it
-	if ( requiredFontTextures.indexOf( url ) === -1 ) {
+  // if this font was never asked for, we load it
+  if ( requiredFontTextures.indexOf( url ) === -1 ) {
 
-		requiredFontTextures.push( url );
+    requiredFontTextures.push( url )
 
-		textureLoader.load( url, ( texture ) => {
+    textureLoader.load( url, ( texture ) => {
 
-			texture.generateMipmaps = false;
-			texture.minFilter = LinearFilter;
-			texture.magFilter = LinearFilter;
+      texture.generateMipmaps = false
+      texture.minFilter = LinearFilter
+      texture.magFilter = LinearFilter
 
-			fontTextures[ url ] = texture;
+      fontTextures[ url ] = texture
 
-			for ( const recordID of Object.keys( records ) ) {
+      for ( const recordID of Object.keys( records ) ) {
 
-				if ( url === records[ recordID ].textureURL ) {
+        if ( url === records[ recordID ].textureURL ) {
 
-					// update all the components that were waiting for this font for an update
-					records[ recordID ].component._updateFontTexture( texture );
+          // update all the components that were waiting for this font for an update
+          records[ recordID ].component._updateFontTexture( texture )
 
-				}
+        }
 
-			}
+      }
 
-		} );
+    } )
 
-	}
+  }
 
-	// keep record of the font that this component use
-	if ( !records[ component.id ] ) records[ component.id ] = { component };
+  // keep record of the font that this component use
+  if ( !records[ component.id ] ) {records[ component.id ] = { component }}
 
-	records[ component.id ].textureURL = url;
+  records[ component.id ].textureURL = url
 
-	// update the component, only if the font is already requested and loaded
-	if ( fontTextures[ url ] ) {
+  // update the component, only if the font is already requested and loaded
+  if ( fontTextures[ url ] ) {
 
-		component._updateFontTexture( fontTextures[ url ] );
+    component._updateFontTexture( fontTextures[ url ] )
 
-	}
+  }
 
 }
 
 /** used by Text to know if a warning must be thrown */
 function getFontOf( component ) {
 
-	const record = records[ component.id ];
+  const record = records[ component.id ]
 
-	if ( !record && component.parentUI ) {
+  if ( !record && component.parentUI ) {
 
-		return getFontOf( component.parentUI );
+    return getFontOf( component.parentUI )
 
-	}
+  }
 
-	return record;
+  return record
 
 }
 
 /** Load JSON file at the url provided by the user at the component attribute 'fontFamily' */
 function loadFontJSON( component, url ) {
 
-	// if this font was never asked for, we load it
-	if ( requiredFontFamilies.indexOf( url ) === -1 ) {
+  // if this font was never asked for, we load it
+  if ( requiredFontFamilies.indexOf( url ) === -1 ) {
 
-		requiredFontFamilies.push( url );
+    requiredFontFamilies.push( url )
 
-		fileLoader.load( url, ( text ) => {
+    fileLoader.load( url, ( text ) => {
 
-			// FileLoader import as  a JSON string
-			const font = JSON.parse( text );
+      // FileLoader import as  a JSON string
+      const font = JSON.parse( text )
 
-			// Ensure the font json is processed
-			_buildFriendlyKerningValues( font );
+      // Ensure the font json is processed
+      _buildFriendlyKerningValues( font )
 
-			fontFamilies[ url ] = font;
+      fontFamilies[ url ] = font
 
-			for ( const recordID of Object.keys( records ) ) {
+      for ( const recordID of Object.keys( records ) ) {
 
-				if ( url === records[ recordID ].jsonURL ) {
+        if ( url === records[ recordID ].jsonURL ) {
 
-					// update all the components that were waiting for this font for an update
-					records[ recordID ].component._updateFontFamily( font );
+          // update all the components that were waiting for this font for an update
+          records[ recordID ].component._updateFontFamily( font )
 
-				}
+        }
 
-			}
+      }
 
-		} );
+    } )
 
-	}
+  }
 
-	// keep record of the font that this component use
-	if ( !records[ component.id ] ) records[ component.id ] = { component };
+  // keep record of the font that this component use
+  if ( !records[ component.id ] ) {records[ component.id ] = { component }}
 
-	records[ component.id ].jsonURL = url;
+  records[ component.id ].jsonURL = url
 
-	// update the component, only if the font is already requested and loaded
-	if ( fontFamilies[ url ] ) {
+  // update the component, only if the font is already requested and loaded
+  if ( fontFamilies[ url ] ) {
 
-		component._updateFontFamily( fontFamilies[ url ] );
+    component._updateFontFamily( fontFamilies[ url ] )
 
-	}
+  }
 
 }
 
@@ -180,27 +180,28 @@ function loadFontJSON( component, url ) {
  */
 function _buildFriendlyKerningValues( font ) {
 
-	// As "font registering" can comes from different paths : addFont, loadFontJSON, setFontFamily
-	// Be sure we don't repeat this operation
-	if ( font._kernings ) return;
+  // As "font registering" can comes from different paths : addFont, loadFontJSON, setFontFamily
+  // Be sure we don't repeat this operation
+  if ( font._kernings ) {return}
 
-	const friendlyKernings = {};
+  const friendlyKernings = {}
 
-	for ( let i = 0; i < font.kernings.length; i++ ) {
+  for ( let i = 0; i < font.kernings.length; i++ ) {
 
-		const kerning = font.kernings[ i ];
+    const kerning = font.kernings[ i ]
 
-		// ignore zero kerned glyph pair
-		if ( kerning.amount === 0 ) continue;
+    // ignore zero kerned glyph pair
+    if ( kerning.amount === 0 ) {continue}
 
-		// Build and store the glyph paired characters "ij","WA", ... as keys, referecing their kerning amount
-		const glyphPair = String.fromCharCode( kerning.first, kerning.second );
-		friendlyKernings[ glyphPair ] = kerning.amount;
+    // Build and store the glyph paired characters "ij","WA", ... as keys, referecing their kerning amount
+    const glyphPair = String.fromCharCode( kerning.first, kerning.second )
 
-	}
+    friendlyKernings[ glyphPair ] = kerning.amount
 
-	// update the font to keep it
-	font._kernings = friendlyKernings;
+  }
+
+  // update the font to keep it
+  font._kernings = friendlyKernings
 
 }
 
@@ -212,29 +213,29 @@ font with specified name will be overwritten, but components using it won't be u
 */
 function addFont( name, json, texture ) {
 
-	texture.generateMipmaps = false;
-	texture.minFilter = LinearFilter;
-	texture.magFilter = LinearFilter;
+  texture.generateMipmaps = false
+  texture.minFilter = LinearFilter
+  texture.magFilter = LinearFilter
 
-	requiredFontFamilies.push( name );
-	fontFamilies[ name ] = json;
+  requiredFontFamilies.push( name )
+  fontFamilies[ name ] = json
 
-	// Ensure the font json is processed
-	_buildFriendlyKerningValues( json );
+  // Ensure the font json is processed
+  _buildFriendlyKerningValues( json )
 
-	if ( texture ) {
-		requiredFontTextures.push( name );
-		fontTextures[ name ] = texture;
-	}
+  if ( texture ) {
+    requiredFontTextures.push( name )
+    fontTextures[ name ] = texture
+  }
 }
 
 //
 
 const FontLibrary = {
-	setFontFamily,
-	setFontTexture,
-	getFontOf,
-	addFont
-};
+  setFontFamily,
+  setFontTexture,
+  getFontOf,
+  addFont
+}
 
-export default FontLibrary;
+export default FontLibrary

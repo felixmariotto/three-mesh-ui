@@ -1,7 +1,7 @@
-import { Mesh } from 'three';
-import { mergeBufferGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { Mesh } from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
-import MSDFGlyph from './MSDFGlyph.js';
+import MSDFGlyph from './MSDFGlyph.js'
 
 /**
 
@@ -17,54 +17,54 @@ Knows:
 
 function getGlyphDimensions( options ) {
 
-	const FONT = options.font;
+  const FONT = options.font
 
-	const FONT_SIZE = options.fontSize;
+  const FONT_SIZE = options.fontSize
 
-	const GLYPH = options.glyph;
+  const GLYPH = options.glyph
 
-	const SCALE_MULT = FONT_SIZE / FONT.info.size;
+  const SCALE_MULT = FONT_SIZE / FONT.info.size
 
-	//
+  //
 
-	const charOBJ = FONT.chars.find( charOBJ => charOBJ.char === GLYPH );
+  const charOBJ = FONT.chars.find( charOBJ => charOBJ.char === GLYPH )
 
-	let width = charOBJ ? charOBJ.width * SCALE_MULT : FONT_SIZE / 3;
+  let width = charOBJ ? charOBJ.width * SCALE_MULT : FONT_SIZE / 3
 
-	let height = charOBJ ? charOBJ.height * SCALE_MULT : 0;
+  let height = charOBJ ? charOBJ.height * SCALE_MULT : 0
 
-	// handle exported whitespaces
-	if ( width === 0 ) {
+  // handle exported whitespaces
+  if ( width === 0 ) {
 
-		// if this whitespaces in is the charset, use its xadvance value
-		// or fallback to fontSize
-		width = charOBJ ? charOBJ.xadvance * SCALE_MULT : FONT_SIZE;
+    // if this whitespaces in is the charset, use its xadvance value
+    // or fallback to fontSize
+    width = charOBJ ? charOBJ.xadvance * SCALE_MULT : FONT_SIZE
 
-	}
+  }
 
 
-	if ( height === 0 ) height = FONT_SIZE * 0.7;
+  if ( height === 0 ) {height = FONT_SIZE * 0.7}
 
-	if ( GLYPH === '\n' ) width = 0;
+  if ( GLYPH === '\n' ) {width = 0}
 
-	const xadvance = charOBJ ? charOBJ.xadvance * SCALE_MULT : width;
-	const xoffset = charOBJ ? charOBJ.xoffset * SCALE_MULT : 0;
+  const xadvance = charOBJ ? charOBJ.xadvance * SCALE_MULT : width
+  const xoffset = charOBJ ? charOBJ.xoffset * SCALE_MULT : 0
 
-	// world-space length between lowest point and the text cursor position
-	// const anchor = charOBJ ? ( ( charOBJ.yoffset + charOBJ.height - FONT.common.base ) * FONT_SIZE ) / FONT.common.lineHeight : 0;
+  // world-space length between lowest point and the text cursor position
+  // const anchor = charOBJ ? ( ( charOBJ.yoffset + charOBJ.height - FONT.common.base ) * FONT_SIZE ) / FONT.common.lineHeight : 0;
 
-	const anchor = charOBJ ? charOBJ.yoffset * SCALE_MULT : 0;
+  const anchor = charOBJ ? charOBJ.yoffset * SCALE_MULT : 0
 
-	// console.log( lineHeight )
+  // console.log( lineHeight )
 
-	return {
-		// lineHeight,
-		width,
-		height,
-		anchor,
-		xadvance,
-		xoffset
-	};
+  return {
+    // lineHeight,
+    width,
+    height,
+    anchor,
+    xadvance,
+    xoffset
+  }
 
 }
 
@@ -77,8 +77,9 @@ function getGlyphDimensions( options ) {
  */
 function getGlyphPairKerning( font, glyphPair ) {
 
-	const KERNINGS = font._kernings;
-	return KERNINGS[ glyphPair ] ? KERNINGS[ glyphPair ] : 0;
+  const KERNINGS = font._kernings
+
+  return KERNINGS[ glyphPair ] ? KERNINGS[ glyphPair ] : 0
 
 }
 
@@ -93,28 +94,28 @@ function getGlyphPairKerning( font, glyphPair ) {
  */
 function buildText() {
 
-	const translatedGeom = [];
+  const translatedGeom = []
 
-	this.inlines.forEach( ( inline, i ) => {
+  this.inlines.forEach( ( inline, i ) => {
 
-		translatedGeom[ i ] = new MSDFGlyph( inline, this.getFontFamily() );
+    translatedGeom[ i ] = new MSDFGlyph( inline, this.getFontFamily() )
 
-		translatedGeom[ i ].translate( inline.offsetX, inline.offsetY, 0 );
+    translatedGeom[ i ].translate( inline.offsetX, inline.offsetY, 0 )
 
-	} );
+  } )
 
-	const mergedGeom = mergeBufferGeometries( translatedGeom );
+  const mergedGeom = mergeGeometries( translatedGeom )
 
-	const mesh = new Mesh( mergedGeom, this.getFontMaterial() );
+  const mesh = new Mesh( mergedGeom, this.getFontMaterial() )
 
-	return mesh;
+  return mesh
 
 }
 
 //
 
 export default {
-	getGlyphDimensions,
-	getGlyphPairKerning,
-	buildText
-};
+  getGlyphDimensions,
+  getGlyphPairKerning,
+  buildText
+}

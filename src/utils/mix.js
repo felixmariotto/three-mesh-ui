@@ -1,4 +1,4 @@
-let _Base = null;
+let _Base = null
 
 /**
  * A function for applying multiple mixins more tersely (less verbose)
@@ -6,34 +6,34 @@ let _Base = null;
  */
 export function mix( ...mixins ) {
 
-	// console.log('initial Base: ', _Base);
+  // console.log('initial Base: ', _Base);
 
-	if( !_Base ){
-		throw new Error("Cannot use mixins with Base null");
-	}
+  if( !_Base ){
+    throw new Error('Cannot use mixins with Base null')
+  }
 
-	let Base = _Base;
+  let Base = _Base
 
-	_Base = null;
+  _Base = null
 
-	let i = mixins.length;
-	let mixin;
+  let i = mixins.length
+  let mixin
 
-	while ( --i >= 0 ) {
+  while ( --i >= 0 ) {
 
-		mixin = mixins[ i ];
-		Base = mixin( Base );
+    mixin = mixins[ i ]
+    Base = mixin( Base )
 
-	}
+  }
 
-	return Base;
+  return Base
 
 }
 
 mix.withBase = ( Base ) => {
 
-	_Base = Base;
+  _Base = Base
 
-	return mix;
+  return mix
 
-};
+}

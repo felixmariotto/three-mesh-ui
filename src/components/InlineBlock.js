@@ -1,13 +1,13 @@
-import { Object3D, Vector2 } from 'three';
+import { Object3D, Vector2 } from 'three'
 
-import InlineComponent from './core/InlineComponent.js';
-import BoxComponent from './core/BoxComponent.js';
-import InlineManager from './core/InlineManager.js';
-import MeshUIComponent from './core/MeshUIComponent.js';
-import MaterialManager from './core/MaterialManager.js';
+import InlineComponent from './core/InlineComponent.js'
+import BoxComponent from './core/BoxComponent.js'
+import InlineManager from './core/InlineManager.js'
+import MeshUIComponent from './core/MeshUIComponent.js'
+import MaterialManager from './core/MaterialManager.js'
 
-import Frame from '../content/Frame.js';
-import { mix } from '../utils/mix.js';
+import Frame from '../content/Frame.js'
+import { mix } from '../utils/mix.js'
 
 /**
  * Job:
@@ -19,68 +19,69 @@ import { mix } from '../utils/mix.js';
  * - Parent block
  */
 export default class InlineBlock extends mix.withBase( Object3D )(
-	InlineComponent,
-	BoxComponent,
-	InlineManager,
-	MaterialManager,
-	MeshUIComponent
+  InlineComponent,
+  BoxComponent,
+  InlineManager,
+  MaterialManager,
+  MeshUIComponent
 ) {
 
-	constructor( options ) {
+  constructor( options ) {
 
-		super( options );
+    super( options )
 
-		this.isInlineBlock = true;
+    this.isInlineBlock = true
 
-		//
+    //
 
-		this.size = new Vector2( 1, 1 );
+    this.size = new Vector2( 1, 1 )
 
-		this.frame = new Frame( this.getBackgroundMaterial() );
+    this.frame = new Frame( this.getBackgroundMaterial() )
 
-		// This is for hiddenOverflow to work
-		this.frame.onBeforeRender = () => {
+    // This is for hiddenOverflow to work
+    this.frame.onBeforeRender = () => {
 
-			if ( this.updateClippingPlanes ) {
+      if ( this.updateClippingPlanes ) {
 
-				this.updateClippingPlanes();
+        this.updateClippingPlanes()
 
-			}
+      }
 
-		};
+    }
 
-		this.add( this.frame );
+    this.add( this.frame )
 
-		// Lastly set the options parameters to this object, which will trigger an update
+    // Lastly set the options parameters to this object, which will trigger an update
 
-		this.set( options );
+    this.set( options )
 
-	}
+  }
 
-	///////////
-	// UPDATES
-	///////////
+  ///////////
+  // UPDATES
+  ///////////
 
-	parseParams() {
+  parseParams() {
 
-		// Get image dimensions
+    // Get image dimensions
 
-		if ( !this.width ) console.warn( 'inlineBlock has no width. Set to 0.3 by default' );
-		if ( !this.height ) console.warn( 'inlineBlock has no height. Set to 0.3 by default' );
+    if ( !this.width ) {console.warn( 'inlineBlock has no width. Set to 0.3 by default' )}
 
-		this.inlines = [ {
-			height: this.height || 0.3,
-			width: this.width || 0.3,
-			anchor: 0,
-			lineBreak: 'possible'
-		} ];
+    if ( !this.height ) {console.warn( 'inlineBlock has no height. Set to 0.3 by default' )}
 
-	}
+    this.inlines = [ {
+      height: this.height || 0.3,
+      width: this.width || 0.3,
+      anchor: 0,
+      lineBreak: 'possible'
+    } ]
 
-	//
+  }
+
+  //
 
 
-	/**
+  /**
 	 * Create text content
 	 *
 	 * At this point, text.inlines should have been modified by the parent
@@ -88,54 +89,54 @@ export default class InlineBlock extends mix.withBase( Object3D )(
 	 * This way, TextContent knows were to position each character.
 	 *
 	 */
-	updateLayout() {
+  updateLayout() {
 
-		const WIDTH = this.getWidth();
-		const HEIGHT = this.getHeight();
+    const WIDTH = this.getWidth()
+    const HEIGHT = this.getHeight()
 
-		if ( this.inlines ) {
+    if ( this.inlines ) {
 
-			const options = this.inlines[ 0 ];
+      const options = this.inlines[ 0 ]
 
-			// basic translation to put the plane's left bottom corner at the center of its space
-			this.position.set( options.width / 2, options.height / 2, 0 );
+      // basic translation to put the plane's left bottom corner at the center of its space
+      this.position.set( options.width / 2, options.height / 2, 0 )
 
-			// translation required by inlineManager to position this component inline
-			this.position.x += options.offsetX;
-			this.position.y += options.offsetY;
+      // translation required by inlineManager to position this component inline
+      this.position.x += options.offsetX
+      this.position.y += options.offsetY
 
-		}
+    }
 
-		this.size.set( WIDTH, HEIGHT );
-		this.frame.scale.set( WIDTH, HEIGHT, 1 );
+    this.size.set( WIDTH, HEIGHT )
+    this.frame.scale.set( WIDTH, HEIGHT, 1 )
 
-		if ( this.frame ) this.updateBackgroundMaterial();
+    if ( this.frame ) {this.updateBackgroundMaterial()}
 
-		this.frame.renderOrder = this.getParentsNumber();
+    this.frame.renderOrder = this.getParentsNumber()
 
-		// Position inner elements according to dimensions and layout parameters.
-		// Delegate to BoxComponent.
+    // Position inner elements according to dimensions and layout parameters.
+    // Delegate to BoxComponent.
 
-		if ( this.childrenInlines.length ) {
+    if ( this.childrenInlines.length ) {
 
-			this.computeInlinesPosition();
+      this.computeInlinesPosition()
 
-		}
+    }
 
-		this.computeChildrenPosition();
+    this.computeChildrenPosition()
 
-		this.position.z = this.getOffset();
+    this.position.z = this.getOffset()
 
-	}
+  }
 
-	//
+  //
 
-	updateInner() {
+  updateInner() {
 
-		this.position.z = this.getOffset();
+    this.position.z = this.getOffset()
 
-		if ( this.frame ) this.updateBackgroundMaterial();
+    if ( this.frame ) {this.updateBackgroundMaterial()}
 
-	}
+  }
 
 }

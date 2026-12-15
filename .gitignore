@@ -4,11 +4,12 @@
 .project
 .idea/
 .vscode/
-npm-debug.log
 .vs/
-
+npm-debug.log
+debug.log
 
 node_modules/
 Procfile
 dist/
-debug.log
+coverage/
+*.tsbuildinfo

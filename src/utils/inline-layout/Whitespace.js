@@ -10,13 +10,13 @@
  * This does not use Javascript's "\s" because that includes non-breaking
  * spaces (and also some other characters).
  **/
-export const WHITE_CHARS = { '\t': '\u0009', '\n': '\u000A', '\r': '\u000D', ' ': '\u0020' };
+export const WHITE_CHARS = { '\t': '\u0009', '\n': '\u000A', '\r': '\u000D', ' ': '\u0020' }
 
-export const NORMAL = 'normal';
-export const NOWRAP = 'nowrap';
-export const PRE = 'pre';
-export const PRE_LINE = 'pre-line';
-export const PRE_WRAP = 'pre-wrap';
+export const NORMAL = 'normal'
+export const NOWRAP = 'nowrap'
+export const PRE = 'pre'
+export const PRE_LINE = 'pre-line'
+export const PRE_WRAP = 'pre-wrap'
 
 /**
  * Collapse whitespaces and sequence of whitespaces on string
@@ -27,26 +27,26 @@ export const PRE_WRAP = 'pre-wrap';
  */
 export const collapseWhitespaceOnString = function ( textContent, whiteSpace ) {
 
-	switch ( whiteSpace ) {
+  switch ( whiteSpace ) {
 
-		case NOWRAP:
-		case NORMAL:
-			// newlines are treated as other whitespace characters
-			textContent = textContent.replace( /\n/g, ' ' );
-		//falls through
+    case NOWRAP:
+    case NORMAL:
+      // newlines are treated as other whitespace characters
+      textContent = textContent.replace( /\n/g, ' ' )
+      //falls through
 
-		case PRE_LINE:
-			// collapsed white spaces sequences
-			textContent = textContent.replace( /[ ]{2,}/g, ' ' );
-			break;
+    case PRE_LINE:
+      // collapsed white spaces sequences
+      textContent = textContent.replace( /[ ]{2,}/g, ' ' )
+      break
 
-		default:
+    default:
 
-	}
+  }
 
-	return textContent;
+  return textContent
 
-};
+}
 
 /**
  * Get the breakability of a newline character according to white-space property
@@ -56,21 +56,21 @@ export const collapseWhitespaceOnString = function ( textContent, whiteSpace ) {
  */
 export const newlineBreakability = function ( whiteSpace ) {
 
-	switch ( whiteSpace ) {
+  switch ( whiteSpace ) {
 
-		case PRE:
-		case PRE_WRAP:
-		case PRE_LINE:
-			return 'mandatory';
+    case PRE:
+    case PRE_WRAP:
+    case PRE_LINE:
+      return 'mandatory'
 
-		case NOWRAP:
-		case NORMAL:
-		default:
+    case NOWRAP:
+    case NORMAL:
+    default:
 		// do not automatically break on newline
 
-	}
+  }
 
-};
+}
 
 /**
  * Check for breaks in inlines according to whiteSpace value
@@ -82,36 +82,39 @@ export const newlineBreakability = function ( whiteSpace ) {
  * @returns {boolean}
  */
 export const shouldBreak = function( inlines, i, lastInlineOffset, options){
-	const inline = inlines[i];
+  const inline = inlines[i]
 
-	switch ( options.WHITESPACE ){
+  switch ( options.WHITESPACE ){
 
-		case NORMAL:
-		case PRE_LINE:
-		case PRE_WRAP:
+    case NORMAL:
+    case PRE_LINE:
+    case PRE_WRAP: {
+      // prevent additional computation if line break is mandatory
+      if (inline.lineBreak === 'mandatory') {
+        return true
+      }
 
-			// prevent additional computation if line break is mandatory
-			if( inline.lineBreak === 'mandatory' ) return true;
+      const kerning = inline.kerning ? inline.kerning : 0
+      const xoffset = inline.xoffset ? inline.xoffset : 0
+      const xadvance = inline.xadvance ? inline.xadvance : inline.width
 
+      // prevent additional computation if this character already exceed the available size
+      if (lastInlineOffset + xadvance + xoffset + kerning > options.INNER_WIDTH) {
+        return true
+      }
 
-			const kerning = inline.kerning ? inline.kerning : 0;
-			const xoffset = inline.xoffset ? inline.xoffset : 0;
-			const xadvance = inline.xadvance ? inline.xadvance : inline.width;
+      const nextBreak = _distanceToNextBreak(inlines, i, options)
 
-			// prevent additional computation if this character already exceed the available size
-			if( lastInlineOffset + xadvance + xoffset + kerning > options.INNER_WIDTH ) return true;
+      return _shouldFriendlyBreak(inlines[i - 1], lastInlineOffset, nextBreak, options)
+    }
 
+    case PRE:
+      return inline.lineBreak === 'mandatory'
 
-			const nextBreak = _distanceToNextBreak( inlines, i, options );
-			return _shouldFriendlyBreak( inlines[ i - 1 ], lastInlineOffset, nextBreak, options );
-
-		case PRE:
-			return inline.lineBreak === 'mandatory';
-
-		case NOWRAP:
-		default:
-			return false;
-	}
+    case NOWRAP:
+    default:
+      return false
+  }
 }
 
 
@@ -122,94 +125,89 @@ export const shouldBreak = function( inlines, i, lastInlineOffset, options){
  */
 export const collapseWhitespaceOnInlines = function ( line, whiteSpace ) {
 
-	const firstInline = line[ 0 ];
-	const lastInline = line[ line.length - 1 ];
+  const firstInline = line[ 0 ]
+  const lastInline = line[ line.length - 1 ]
 
-	// @see https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Whitespace
-	//
-	// current implementation is 'pre-line'
-	// if the breaking character is a space, get the previous one
-	switch ( whiteSpace ) {
+  // @see https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Whitespace
+  //
+  // current implementation is 'pre-line'
+  // if the breaking character is a space, get the previous one
+  switch ( whiteSpace ) {
 
-		// trim/collapse first and last whitespace characters of a line
-		case PRE_WRAP:
-			// only process whiteChars glyphs inlines
-			// if( firstInline.glyph && whiteChars[firstInline.glyph] && line.length > 1 ){
-			if ( firstInline.glyph && firstInline.glyph === '\n' && line.length > 1 ) {
+    // trim/collapse first and last whitespace characters of a line
+    case PRE_WRAP:
+      // only process whiteChars glyphs inlines
+      // if( firstInline.glyph && whiteChars[firstInline.glyph] && line.length > 1 ){
+      if ( firstInline.glyph && firstInline.glyph === '\n' && line.length > 1 ) {
 
-				_collapseLeftInlines( [ firstInline ], line[ 1 ] );
+        _collapseLeftInlines( [ firstInline ], line[ 1 ] )
 
-			}
+      }
 
-			// if( lastInline.glyph && whiteChars[lastInline.glyph] && line.length > 1 ){
-			if ( lastInline.glyph && lastInline.glyph === '\n' && line.length > 1 ) {
+      // if( lastInline.glyph && whiteChars[lastInline.glyph] && line.length > 1 ){
+      if ( lastInline.glyph && lastInline.glyph === '\n' && line.length > 1 ) {
 
-				_collapseRightInlines( [ lastInline ], line[ line.length - 2 ] );
+        _collapseRightInlines( [ lastInline ], line[ line.length - 2 ] )
 
-			}
+      }
 
-			break;
-
-
-		case PRE_LINE:
-		case NOWRAP:
-		case NORMAL:
-			let inlinesToCollapse = [];
-			let collapsingTarget;
-			// collect starting whitespaces to collapse
-			for ( let i = 0; i < line.length; i++ ) {
-
-				const inline = line[ i ];
-
-				if ( inline.glyph && WHITE_CHARS[ inline.glyph ] && line.length > i ) {
-
-					inlinesToCollapse.push( inline );
-					collapsingTarget = line[ i + 1 ];
-					continue;
-
-				}
-
-				break;
-
-			}
-
-			_collapseLeftInlines( inlinesToCollapse, collapsingTarget );
+      break
 
 
-			inlinesToCollapse = [];
-			collapsingTarget = null;
-			// collect ending whitespace to collapse
-			for ( let i = line.length - 1; i > 0; i-- ) {
+    case PRE_LINE:
+    case NOWRAP:
+    case NORMAL: {
+      let inlinesToCollapse = []
+      let collapsingTarget
 
-				const inline = line[ i ];
-				if ( inline.glyph && WHITE_CHARS[ inline.glyph ] && i > 0 ) {
+      // collect starting whitespaces to collapse
+      for (let i = 0; i < line.length; i++) {
+        const inline = line[i]
 
-					inlinesToCollapse.push( inline );
-					collapsingTarget = line[ i - 1 ];
-					continue;
+        if (inline.glyph && WHITE_CHARS[inline.glyph] && line.length > i) {
+          inlinesToCollapse.push(inline)
+          collapsingTarget = line[i + 1]
+          continue
+        }
 
-				}
+        break
+      }
 
-				break;
+      _collapseLeftInlines(inlinesToCollapse, collapsingTarget)
 
-			}
+      inlinesToCollapse = []
+      collapsingTarget = null
 
-			_collapseRightInlines( inlinesToCollapse, collapsingTarget );
-			break;
+      // collect ending whitespace to collapse
+      for (let i = line.length - 1; i > 0; i--) {
+        const inline = line[i]
 
-		case PRE:
-			break;
+        if (inline.glyph && WHITE_CHARS[inline.glyph] && i > 0) {
+          inlinesToCollapse.push(inline)
+          collapsingTarget = line[i - 1]
+          continue
+        }
+
+        break
+      }
+
+      _collapseRightInlines(inlinesToCollapse, collapsingTarget)
+      break
+    }
+
+    case PRE:
+      break
 
 
-		default:
-			console.warn( `whiteSpace: '${whiteSpace}' is not valid` );
-			return 0;
+    default:
+      console.warn( `whiteSpace: '${whiteSpace}' is not valid` )
+      return 0
 
-	}
+  }
 
-	return firstInline.offsetX;
+  return firstInline.offsetX
 
-};
+}
 
 
 /***********************************************************************************************************************
@@ -225,17 +223,17 @@ export const collapseWhitespaceOnInlines = function ( line, whiteSpace ) {
  */
 function _collapseRightInlines( inlines, targetInline ) {
 
-	if ( !targetInline ) return;
+  if ( !targetInline ) {return}
 
-	for ( let i = 0; i < inlines.length; i++ ) {
+  for ( let i = 0; i < inlines.length; i++ ) {
 
-		const inline = inlines[ i ];
+    const inline = inlines[ i ]
 
-		inline.width = 0;
-		inline.height = 0;
-		inline.offsetX = targetInline.offsetX + targetInline.width;
+    inline.width = 0
+    inline.height = 0
+    inline.offsetX = targetInline.offsetX + targetInline.width
 
-	}
+  }
 
 }
 
@@ -247,17 +245,17 @@ function _collapseRightInlines( inlines, targetInline ) {
  */
 function _collapseLeftInlines( inlines, targetInline ) {
 
-	if ( !targetInline ) return;
+  if ( !targetInline ) {return}
 
-	for ( let i = 0; i < inlines.length; i++ ) {
+  for ( let i = 0; i < inlines.length; i++ ) {
 
-		const inline = inlines[ i ];
+    const inline = inlines[ i ]
 
-		inline.width = 0;
-		inline.height = 0;
-		inline.offsetX = targetInline.offsetX;
+    inline.width = 0
+    inline.height = 0
+    inline.offsetX = targetInline.offsetX
 
-	}
+  }
 
 }
 
@@ -268,26 +266,26 @@ function _collapseLeftInlines( inlines, targetInline ) {
  */
 function _distanceToNextBreak( inlines, currentIdx, options, accu ) {
 
-	accu = accu || 0;
+  accu = accu || 0
 
-	// end of the text
-	if ( !inlines[ currentIdx ] ) return accu;
+  // end of the text
+  if ( !inlines[ currentIdx ] ) {return accu}
 
-	const inline = inlines[ currentIdx ];
-	const kerning = inline.kerning ? inline.kerning : 0;
-	const xoffset = inline.xoffset ? inline.xoffset : 0;
-	const xadvance = inline.xadvance ? inline.xadvance : inline.width;
+  const inline = inlines[ currentIdx ]
+  const kerning = inline.kerning ? inline.kerning : 0
+  const xoffset = inline.xoffset ? inline.xoffset : 0
+  const xadvance = inline.xadvance ? inline.xadvance : inline.width
 
-	// if inline.lineBreak is set, it is 'mandatory' or 'possible'
-	if ( inline.lineBreak ) return accu + xadvance;
+  // if inline.lineBreak is set, it is 'mandatory' or 'possible'
+  if ( inline.lineBreak ) {return accu + xadvance}
 
-	// no line break is possible on this character
-	return _distanceToNextBreak(
-		inlines,
-		currentIdx + 1,
-		options,
-		accu + xadvance + options.LETTERSPACING + xoffset + kerning
-	);
+  // no line break is possible on this character
+  return _distanceToNextBreak(
+    inlines,
+    currentIdx + 1,
+    options,
+    accu + xadvance + options.LETTERSPACING + xoffset + kerning
+  )
 
 }
 
@@ -298,13 +296,13 @@ function _distanceToNextBreak( inlines, currentIdx, options, accu ) {
  */
 function _shouldFriendlyBreak( prevChar, lastInlineOffset, nextBreak, options ) {
 
-	// We can't check if last glyph is break-line-friendly it does not exist
-	if ( !prevChar || !prevChar.glyph ) return false;
+  // We can't check if last glyph is break-line-friendly it does not exist
+  if ( !prevChar || !prevChar.glyph ) {return false}
 
-	// Next break-line-friendly glyph is inside boundary
-	if ( lastInlineOffset + nextBreak < options.INNER_WIDTH ) return false;
+  // Next break-line-friendly glyph is inside boundary
+  if ( lastInlineOffset + nextBreak < options.INNER_WIDTH ) {return false}
 
-	// Previous glyph was break-line-friendly
-	return options.BREAKON.indexOf( prevChar.glyph ) > -1;
+  // Previous glyph was break-line-friendly
+  return options.BREAKON.indexOf( prevChar.glyph ) > -1
 
 }

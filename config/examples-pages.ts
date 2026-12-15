@@ -1,0 +1,27 @@
+export type ExamplePage = readonly [id: string, title: string]
+
+export const EXAMPLES_PAGES: readonly ExamplePage[] = [
+  ['basic_setup', 'basic setup'],
+  ['preloaded_font', 'preloaded font'],
+  ['nested_blocks', 'nested blocks'],
+  ['border', 'block borders'],
+  ['tutorial_result', 'tutorial result'],
+  ['interactive_button', 'interactive button'],
+  ['msdf_text', 'big text'],
+  ['background_size', 'backgroundSize'],
+  ['inline_block', 'InlineBlock'],
+  ['hidden_overflow', 'hiddenOverflow'],
+  ['onafterupdate', 'onAfterUpdate'],
+  ['manual_positioning', 'manual content positioning'],
+  ['keyboard', 'keyboard'],
+  ['letter_spacing', '.letterSpacing'],
+  ['font_kerning', '.fontKerning'],
+  ['best_fit', 'best fit'],
+  ['antialiasing', 'antialiasing'],
+  ['justification', 'justification'],
+  ['text_align', '.textAlign'],
+  ['whitespace', '.whiteSpace'],
+  ['content_direction', '.contentDirection'],
+  ['justify_content', '.justifyContent'],
+  ['align_items', '.alignItems'],
+]

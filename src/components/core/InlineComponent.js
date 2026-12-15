@@ -7,15 +7,15 @@ Knows: parent dimensions
  */
 export default function InlineComponent( Base ) {
 
-	return class InlineComponent extends Base {
+  return class InlineComponent extends Base {
 
-		constructor( options ) {
+    constructor( options ) {
 
-			super( options );
+      super( options )
 
-			this.isInline = true;
+      this.isInline = true
 
-		}
+    }
 
-	};
+  }
 }

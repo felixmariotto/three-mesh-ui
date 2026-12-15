@@ -1,19 +1,19 @@
-import { TextureLoader } from 'three';
-import { Object3D } from 'three';
+import { TextureLoader } from 'three'
+import { Object3D } from 'three'
 
-import BoxComponent from './core/BoxComponent.js';
-import MeshUIComponent from './core/MeshUIComponent.js';
+import BoxComponent from './core/BoxComponent.js'
+import MeshUIComponent from './core/MeshUIComponent.js'
 
-import Block from './Block.js';
-import Text from './Text.js';
-import InlineBlock from './InlineBlock.js';
+import Block from './Block.js'
+import Text from './Text.js'
+import InlineBlock from './InlineBlock.js'
 
-import keymaps from '../utils/Keymaps.js';
-import { mix } from '../utils/mix.js';
+import keymaps from '../utils/Keymaps.js'
+import { mix } from '../utils/mix.js'
 
 //
 
-const textureLoader = new TextureLoader();
+const textureLoader = new TextureLoader()
 
 //
 
@@ -22,322 +22,326 @@ const textureLoader = new TextureLoader();
  */
 export default class Keyboard extends mix.withBase( Object3D )( BoxComponent, MeshUIComponent ) {
 
-	constructor( options ) {
+  constructor( options ) {
 
-		// DEFAULTS
+    // DEFAULTS
 
-		if ( !options ) options = {};
-		if ( !options.width ) options.width = 1;
-		if ( !options.height ) options.height = 0.4;
-		if ( !options.margin ) options.margin = 0.003;
-		if ( !options.padding ) options.padding = 0.01;
+    if ( !options ) {options = {}}
 
-		//
+    if ( !options.width ) {options.width = 1}
 
-		super( options );
+    if ( !options.height ) {options.height = 0.4}
 
-		this.currentPanel = 0;
+    if ( !options.margin ) {options.margin = 0.003}
 
-		this.isLowerCase = true;
+    if ( !options.padding ) {options.padding = 0.01}
 
-		this.charsetCount = 1;
+    //
 
-		//////////
-		// KEYMAP
-		//////////
+    super( options )
 
-		// ../utils/Keymaps contains information about various keyboard layouts
-		// We select one depending on the user's browser language if
-		// there is no options.language
+    this.currentPanel = 0
 
-		let keymap;
+    this.isLowerCase = true
 
-		if ( options.language || navigator.language ) {
+    this.charsetCount = 1
 
-			switch ( options.language || navigator.language ) {
+    //////////
+    // KEYMAP
+    //////////
 
-				case 'fr' :
-				case 'fr-CH' :
-				case 'fr-CA' :
-					keymap = keymaps.fr;
-					break;
+    // ../utils/Keymaps contains information about various keyboard layouts
+    // We select one depending on the user's browser language if
+    // there is no options.language
 
-				case 'ru' :
-					this.charsetCount = 2;
-					keymap = keymaps.ru;
-					break;
+    let keymap
 
-				case 'de' :
-				case 'de-DE' :
-				case 'de-AT' :
-				case 'de-LI' :
-				case 'de-CH' :
-					keymap = keymaps.de;
-					break;
+    if ( options.language || navigator.language ) {
 
-				case 'es' :
-				case 'es-419' :
-				case 'es-AR' :
-				case 'es-CL' :
-				case 'es-CO' :
-				case 'es-ES' :
-				case 'es-CR' :
-				case 'es-US' :
-				case 'es-HN' :
-				case 'es-MX' :
-				case 'es-PE' :
-				case 'es-UY' :
-				case 'es-VE' :
-					keymap = keymaps.es;
-					break;
+      switch ( options.language || navigator.language ) {
 
-				case 'el' :
-					this.charsetCount = 2;
-					keymap = keymaps.el;
-					break;
+        case 'fr' :
+        case 'fr-CH' :
+        case 'fr-CA' :
+          keymap = keymaps.fr
+          break
 
-				case 'nord' :
-					keymap = keymaps.nord;
-					break;
+        case 'ru' :
+          this.charsetCount = 2
+          keymap = keymaps.ru
+          break
 
-				default :
-					keymap = keymaps.eng;
-					break;
+        case 'de' :
+        case 'de-DE' :
+        case 'de-AT' :
+        case 'de-LI' :
+        case 'de-CH' :
+          keymap = keymaps.de
+          break
 
-			}
+        case 'es' :
+        case 'es-419' :
+        case 'es-AR' :
+        case 'es-CL' :
+        case 'es-CO' :
+        case 'es-ES' :
+        case 'es-CR' :
+        case 'es-US' :
+        case 'es-HN' :
+        case 'es-MX' :
+        case 'es-PE' :
+        case 'es-UY' :
+        case 'es-VE' :
+          keymap = keymaps.es
+          break
 
-		} else {
+        case 'el' :
+          this.charsetCount = 2
+          keymap = keymaps.el
+          break
 
-			keymap = keymaps.eng;
+        case 'nord' :
+          keymap = keymaps.nord
+          break
 
-		}
+        default :
+          keymap = keymaps.eng
+          break
 
-		////////////////////
-		// BLOCKS CREATION
-		////////////////////
+      }
 
-		// PANELS
+    } else {
 
-		this.keys = [];
+      keymap = keymaps.eng
 
-		this.panels = keymap.map( ( panel ) => {
+    }
 
-			const lineHeight = ( options.height / panel.length ) - ( options.margin * 2 );
+    ////////////////////
+    // BLOCKS CREATION
+    ////////////////////
 
-			const panelBlock = new Block( {
-				width: options.width + ( options.padding * 2 ),
-				height: options.height + ( options.padding * 2 ),
-				offset: 0,
-				padding: options.padding,
-				fontFamily: options.fontFamily,
-				fontTexture: options.fontTexture,
-				backgroundColor: options.backgroundColor,
-				backgroundOpacity: options.backgroundOpacity
-			} );
+    // PANELS
 
-			panelBlock.charset = 0;
+    this.keys = []
 
-			panelBlock.add( ...panel.map( ( line ) => {
+    this.panels = keymap.map( ( panel ) => {
 
-				const lineBlock = new Block( {
-					width: options.width,
-					height: lineHeight,
-					margin: options.margin,
-					contentDirection: 'row',
-					justifyContent: 'center'
-				} );
+      const lineHeight = ( options.height / panel.length ) - ( options.margin * 2 )
 
-				lineBlock.frame.visible = false;
+      const panelBlock = new Block( {
+        width: options.width + ( options.padding * 2 ),
+        height: options.height + ( options.padding * 2 ),
+        offset: 0,
+        padding: options.padding,
+        fontFamily: options.fontFamily,
+        fontTexture: options.fontTexture,
+        backgroundColor: options.backgroundColor,
+        backgroundOpacity: options.backgroundOpacity
+      } )
 
-				const keys = [];
+      panelBlock.charset = 0
 
-				line.forEach( ( keyItem ) => {
+      panelBlock.add( ...panel.map( ( line ) => {
 
-					const key = new Block( {
-						width: ( options.width * keyItem.width ) - ( options.margin * 2 ),
-						height: lineHeight,
-						margin: options.margin,
-						justifyContent: 'center',
-						offset: 0
-					} );
+        const lineBlock = new Block( {
+          width: options.width,
+          height: lineHeight,
+          margin: options.margin,
+          contentDirection: 'row',
+          justifyContent: 'center'
+        } )
 
-					const char = keyItem.chars[ panelBlock.charset ].lowerCase || keyItem.chars[ panelBlock.charset ].icon || 'undif';
+        lineBlock.frame.visible = false
 
-					if (
-						( char === 'enter' && options.enterTexture ) ||
+        const keys = []
+
+        line.forEach( ( keyItem ) => {
+
+          const key = new Block( {
+            width: ( options.width * keyItem.width ) - ( options.margin * 2 ),
+            height: lineHeight,
+            margin: options.margin,
+            justifyContent: 'center',
+            offset: 0
+          } )
+
+          const char = keyItem.chars[ panelBlock.charset ].lowerCase || keyItem.chars[ panelBlock.charset ].icon || 'undif'
+
+          if (
+            ( char === 'enter' && options.enterTexture ) ||
 						( char === 'shift' && options.shiftTexture ) ||
 						( char === 'backspace' && options.backspaceTexture )
-					) {
+          ) {
 
-						const url = ( () => {
+            const url = ( () => {
 
-							switch ( char ) {
+              switch ( char ) {
 
-								case 'backspace':
-									return options.backspaceTexture;
-								case 'enter':
-									return options.enterTexture;
-								case 'shift':
-									return options.shiftTexture;
-								default:
-									console.warn( 'There is no icon image for this key' );
+                case 'backspace':
+                  return options.backspaceTexture
+                case 'enter':
+                  return options.enterTexture
+                case 'shift':
+                  return options.shiftTexture
+                default:
+                  console.warn( 'There is no icon image for this key' )
 
-							}
+              }
 
-						} )();
+            } )()
 
-						textureLoader.load( url, ( texture ) => {
+            textureLoader.load( url, ( texture ) => {
 
-							key.add(
-								new InlineBlock( {
-									width: key.width * 0.65,
-									height: key.height * 0.65,
-									backgroundSize: 'contain',
-									backgroundTexture: texture
-								} )
-							);
+              key.add(
+                new InlineBlock( {
+                  width: key.width * 0.65,
+                  height: key.height * 0.65,
+                  backgroundSize: 'contain',
+                  backgroundTexture: texture
+                } )
+              )
 
-						} );
+            } )
 
-					} else {
+          } else {
 
-						key.add(
-							new Text( {
-								content: char,
-								offset: 0
-							} )
-						);
+            key.add(
+              new Text( {
+                content: char,
+                offset: 0
+              } )
+            )
 
-					}
+          }
 
-					key.type = 'Key';
+          key.type = 'Key'
 
-					key.info = keyItem;
-					key.info.input = char;
-					key.panel = panelBlock;
+          key.info = keyItem
+          key.info.input = char
+          key.panel = panelBlock
 
-					// line's keys
-					keys.push( key );
+          // line's keys
+          keys.push( key )
 
-					// keyboard's keys
-					this.keys.push( key );
+          // keyboard's keys
+          this.keys.push( key )
 
-				} );
+        } )
 
-				lineBlock.add( ...keys );
+        lineBlock.add( ...keys )
 
-				return lineBlock;
+        return lineBlock
 
-			} ) );
+      } ) )
 
-			return panelBlock;
+      return panelBlock
 
-		} );
+    } )
 
-		this.add( this.panels[ 0 ] );
+    this.add( this.panels[ 0 ] )
 
-		// Lastly set the options parameters to this object, which will trigger an update
-		this.set( options );
+    // Lastly set the options parameters to this object, which will trigger an update
+    this.set( options )
 
-	}
+  }
 
-	/**
+  /**
 	 * Used to switch to an entirely different panel of this keyboard,
 	 * with potentially a completely different layout
 	 */
-	setNextPanel() {
+  setNextPanel() {
 
-		this.panels.forEach( ( panel ) => {
+    this.panels.forEach( ( panel ) => {
 
-			this.remove( panel );
+      this.remove( panel )
 
-		} );
+    } )
 
-		this.currentPanel = ( this.currentPanel + 1 ) % ( this.panels.length );
+    this.currentPanel = ( this.currentPanel + 1 ) % ( this.panels.length )
 
-		this.add( this.panels[ this.currentPanel ] );
+    this.add( this.panels[ this.currentPanel ] )
 
-		this.update( true, true, true );
+    this.update( true, true, true )
 
-	}
+  }
 
-	/*
+  /*
 	 * Used to change the keys charset. Some layout support this,
 	 * like the Russian or Greek keyboard, to be able to switch to
 	 * English layout when necessary
 	 */
-	setNextCharset() {
+  setNextCharset() {
 
-		this.panels[ this.currentPanel ].charset = ( this.panels[ this.currentPanel ].charset + 1 ) % this.charsetCount;
+    this.panels[ this.currentPanel ].charset = ( this.panels[ this.currentPanel ].charset + 1 ) % this.charsetCount
 
-		this.keys.forEach( ( key ) => {
+    this.keys.forEach( ( key ) => {
 
-			// Here we sort the keys, we only keep the ones that are part of the current panel.
+      // Here we sort the keys, we only keep the ones that are part of the current panel.
 
-			const isInCurrentPanel = this.panels[ this.currentPanel ].getObjectById( key.id );
+      const isInCurrentPanel = this.panels[ this.currentPanel ].getObjectById( key.id )
 
-			if ( !isInCurrentPanel ) return;
+      if ( !isInCurrentPanel ) {return}
 
-			//
+      //
 
-			const char = key.info.chars[ key.panel.charset ] || key.info.chars[ 0 ];
+      const char = key.info.chars[ key.panel.charset ] || key.info.chars[ 0 ]
 
-			const newContent = this.isLowerCase || !char.upperCase ? char.lowerCase : char.upperCase;
+      const newContent = this.isLowerCase || !char.upperCase ? char.lowerCase : char.upperCase
 
-			if ( !key.childrenTexts.length ) return;
+      if ( !key.childrenTexts.length ) {return}
 
-			const textComponent = key.childrenTexts[0];
+      const textComponent = key.childrenTexts[0]
 
-			key.info.input = newContent;
+      key.info.input = newContent
 
-			textComponent.set( {
-				content: newContent
-			} );
+      textComponent.set( {
+        content: newContent
+      } )
 
-			textComponent.update( true, true, true );
+      textComponent.update( true, true, true )
 
-		} );
+    } )
 
-	}
+  }
 
-	/** Toggle case for characters that support it. */
-	toggleCase() {
+  /** Toggle case for characters that support it. */
+  toggleCase() {
 
-		this.isLowerCase = !this.isLowerCase;
+    this.isLowerCase = !this.isLowerCase
 
-		this.keys.forEach( ( key ) => {
+    this.keys.forEach( ( key ) => {
 
-			const char = key.info.chars[ key.panel.charset ] || key.info.chars[ 0 ];
+      const char = key.info.chars[ key.panel.charset ] || key.info.chars[ 0 ]
 
-			const newContent = this.isLowerCase || !char.upperCase ? char.lowerCase : char.upperCase;
+      const newContent = this.isLowerCase || !char.upperCase ? char.lowerCase : char.upperCase
 
-			if ( !key.childrenTexts.length ) return;
+      if ( !key.childrenTexts.length ) {return}
 
-			const textComponent = key.childrenTexts[0];
+      const textComponent = key.childrenTexts[0]
 
-			key.info.input = newContent;
+      key.info.input = newContent
 
-			textComponent.set( {
-				content: newContent
-			} );
+      textComponent.set( {
+        content: newContent
+      } )
 
-			textComponent.update( true, true, true );
+      textComponent.update( true, true, true )
 
-		} );
+    } )
 
-	}
+  }
 
-	////////////
-	//  UPDATE
-	////////////
+  ////////////
+  //  UPDATE
+  ////////////
 
-	parseParams() {
-	}
+  parseParams() {
+  }
 
-	updateLayout() {
-	}
+  updateLayout() {
+  }
 
-	updateInner() {
-	}
+  updateInner() {
+  }
 
 }
