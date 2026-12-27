@@ -61,11 +61,21 @@ Every style property in `PROPERTY_REGISTRY` declares a `DirtyFlag` bitmask:
 - **`DirtyFlag.Visual` (`4`):** Updates shader uniforms, material properties, or `position.z` only.
 - **`DirtyFlag.None` (`0`):** No rebuild queued (e.g. `hiddenOverflow` updates dynamically during render via `ClippingController`).
 
+### Two-Pass $O(N)$ Layout Pipeline & Layout Boundaries
+
+When `DirtyFlag.Layout` is flushed by `UpdateScheduler`, layout runs in two linear passes without intermediate per-frame allocations (pooling `FlexLine` ranges and freeze-loop buffers):
+
+1. **Bottom-Up Measure (`measureLayout()`):** Computes and caches each node's intrinsic/clamped size (`measuredWidth`, `measuredHeight`) from leaves to root.
+2. **Top-Down Arrange (`updateLayout()`):** Resolves `flexGrow`/`flexShrink`, `flexWrap`, `justifyContent`, `alignItems`/`alignSelf` (`stretch`), and inline wrapping from root to leaves.
+
+- **Layout Boundaries (`isLayoutBoundary()`):** A `Block` or `InlineBlock` with explicit local `width` and `height` (and `flexGrow === 0 && flexShrink === 0`) acts as a layout boundary. Internal mutations inside a boundary stop propagating at that node instead of re-laying out ancestor trees, while properties marked `affectsOuterBox` (such as `margin`, `width`, `height`, `min`/`max`, `flexGrow`, `flexShrink`, `alignSelf`, `verticalAlign`) still notify the parent.
+- **Visual Fast-Path:** Purely `DirtyFlag.Visual` updates bypass layout traversal altogether in $O(K)$ time (proportional only to the dirty nodes).
+
 ### Performance Rules for Smooth XR Frame Rates
 
 1. **Animate `Visual` properties only:** colors, opacities, `borderRadius`, `borderWidth`, `backgroundGradient`, `offset`, and `side` never trigger layout or glyph rebuilds.
-2. **Avoid unnecessary `width`/`height`/`padding`/`fontSize` mutations per frame:** those trigger full layout propagation to the root `Block`.
-3. **Reuse dynamic `Text` nodes:** calling `text.set({ content: newString })` updates existing GPU buffers in-place (see below) instead of creating new `Text` components.
+2. **Use fixed-size Layout Boundaries for dynamic panels:** giving a container explicit `width` and `height` isolates internal text or child updates from the rest of the UI hierarchy.
+3. **Reuse dynamic `Text` nodes:** calling `text.set({ content: newString })` updates existing GPU buffers in-place, and layout passes that leave glyph positions unchanged skip `MSDFTextRenderer.updateMesh()` completely via zero-allocation snapshot comparison.
 
 ---
 
