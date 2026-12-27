@@ -1,6 +1,6 @@
 {
   "name": "three-vr-ui",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "a library on top of three.js to help in creating 3D user interfaces",
   "type": "module",
   "engines": {
@@ -67,6 +67,7 @@
     "@stylistic/eslint-plugin": "^5.7.0",
     "@types/node": "^22.8.0",
     "@types/three": "^0.187.0",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
     "eslint": "^9.39.5",
     "globals": "^17.0.0",
     "jsdom": "^25.0.1",
