@@ -10,7 +10,7 @@ Minimalist TypeScript library for building 3D and WebXR user interfaces on top o
 
 - **Zero runtime dependencies** (only `three >= 0.160.0` as a peer dependency).
 - **Pure ES Modules** with strict TypeScript declarations (`.d.ts`) and a tree-shakeable `three-vr-ui/keyboard` subpath export.
-- **3D Flexbox Layout:** `contentDirection`, `justifyContent`, `alignItems`, `gap`, CSS-style per-side `padding`/`margin` tuples, and inline `InlineBlock` support.
+- **3D Flexbox Layout:** Two-pass $O(N)$ layout engine with `contentDirection`, `justifyContent`, `alignItems`, `alignSelf`, `flexWrap`, `flexGrow`/`flexShrink`, `min`/`max` constraints, intrinsic auto-sizing (*Hug Content*), `gap`, CSS-style per-side `padding`/`margin` tuples, and `InlineBlock` (`verticalAlign`, `margin`).
 - **Coplanar Depth Layering (`DEFAULT_OFFSET = 0`):** Zero text/background parallax and no *z-fighting* via depth-layered `polygonOffset` and hierarchical `renderOrder`.
 - **GPU & GC Optimizations:** Shared singleton `Frame` geometry, single-pass `TypedArray` MSDF text generation, and in-place `Mesh`/`BufferAttribute` reuse for dynamic text.
 - **Three.js `r152+` Color Management:** Accurate sRGB output (`#include <colorspace_fragment>`) for colors, gradients, borders, and textures.
@@ -119,7 +119,7 @@ This package ships agent-ready documentation directly inside the repo and npm ta
 
 ```bash
 pnpm install        # Install dependencies
-pnpm dev            # Start Vite dev server with all 23 interactive examples
+pnpm dev            # Start Vite dev server with all 26 interactive examples
 pnpm test           # Run Vitest unit and integration test suite
 pnpm test:watch     # Run Vitest in watch mode
 pnpm typecheck      # Run strict TypeScript check (tsc --noEmit)
