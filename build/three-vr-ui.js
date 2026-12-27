@@ -159,7 +159,7 @@ class GazeReticle extends Group {
       this.targetPosition.copy(ray.origin).addScaledVector(ray.direction, this.distance);
     }
     this.position.copy(this.targetPosition);
-    this.quaternion.copy(camera.quaternion);
+    camera.getWorldQuaternion(this.quaternion);
     const scaleMultiplier = isHovered ? this.hoverScale : 1;
     if (this.customMesh) {
       this.customMesh.scale.copy(this.baseScale).multiplyScalar(scaleMultiplier);
