@@ -7,6 +7,7 @@ import {
   Mesh as ThreeMesh,
   MeshBasicMaterial as ThreeMeshBasicMaterial,
   PerspectiveCamera,
+  Quaternion,
   type ShaderMaterial,
 } from 'three'
 import { describe, expect, it, vi } from 'vitest'
@@ -395,5 +396,30 @@ describe('GazePointer and GazeReticle', () => {
     gaze.dispose()
     interaction.dispose()
     button.dispose()
+  })
+
+  it('aligns reticle to camera world quaternion when inside a rotated rig', () => {
+    const rig = new Group()
+    const camera = new PerspectiveCamera(70, 1, 0.1, 100)
+    const interaction = new InteractionManager()
+
+    rig.rotation.y = Math.PI / 2
+    camera.rotation.x = 0.25
+    rig.add(camera)
+    rig.updateMatrixWorld(true)
+
+    const gaze = new GazePointer({ camera, interaction })
+    const expectedWorldQuat = new Quaternion()
+
+    camera.getWorldQuaternion(expectedWorldQuat)
+    gaze.update(0.016)
+
+    expect(gaze.reticle).not.toBeNull()
+    expect(gaze.reticle!.quaternion.angleTo(expectedWorldQuat)).toBeLessThan(
+      1e-5,
+    )
+
+    gaze.dispose()
+    interaction.dispose()
   })
 })

@@ -10,6 +10,7 @@ const EXPECTED_DOCS = [
   'getting-started.md',
   'layout-and-styling.md',
   'interactivity-and-states.md',
+  'analog-vr-demos.md',
   'architecture-and-extensibility.md',
   'api-reference.md',
   'migrating-from-three-mesh-ui.md',

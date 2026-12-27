@@ -5,10 +5,11 @@ Welcome to the documentation for **`three-vr-ui`** (`v0.2.1`), a minimalist Type
 ## Guides
 
 | Guide | When to read |
-|---|---|
+| --- | --- |
 | [Getting Started](./getting-started.md) | Installing `three-vr-ui`, creating your first panel, loading or generating MSDF fonts |
 | [Layout & Styling](./layout-and-styling.md) | Flexbox 3D positioning, `gap`, per-side `padding`/`margin`, `InlineBlock`, clipping, gradients, `side`, coplanar layers, and color management |
 | [Interactivity & States](./interactivity-and-states.md) | States, smooth `Easings` transitions, `InteractionManager` (Desktop + WebXR), and virtual `Keyboard` |
+| [Analog VR Demos](./analog-vr-demos.md) | Reusable Cardboard / mobile stereo rig (`StereoBarrelRenderer`, `HeadTracker`, `MobileVRSession`, `CalibrationPanel`) and `analog_vr_showcase` |
 | [Architecture & Extensibility](./architecture-and-extensibility.md) | `UIContext`, `UpdateScheduler` / `DirtyFlag`, 90/120 FPS VR tuning, GPU/GC buffer reuse, custom `TextRenderer`, and custom keymaps |
 | [API Reference](./api-reference.md) | Full reference of classes, functions, style properties, defaults, inheritance, and exported types |
 | [Migrating from `three-mesh-ui`](./migrating-from-three-mesh-ui.md) | Breaking changes, behavioral fixes, and drop-in upgrades from `three-mesh-ui` `6.x` |

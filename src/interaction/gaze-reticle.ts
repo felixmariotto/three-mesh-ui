@@ -211,7 +211,7 @@ export class GazeReticle extends Group implements Disposable {
     }
 
     this.position.copy(this.targetPosition)
-    this.quaternion.copy(camera.quaternion)
+    camera.getWorldQuaternion(this.quaternion)
 
     const scaleMultiplier = isHovered ? this.hoverScale : 1
 

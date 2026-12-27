@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
+import basicSsl from '@vitejs/plugin-basic-ssl'
 import { defineConfig } from 'vitest/config'
 import { examplesPagesPlugin } from './config/vite-plugin-examples'
 import packageJson from './package.json'
@@ -10,7 +11,13 @@ const libEntry = fs.existsSync(tsEntry) ? tsEntry : jsEntry
 
 export default defineConfig({
   base: './',
-  plugins: [examplesPagesPlugin()],
+  plugins: [
+    examplesPagesPlugin(),
+    ...(process.env.VITEST ? [] : [basicSsl()]),
+  ],
+  server: {
+    host: true,
+  },
   define: {
     __APP_VERSION__: JSON.stringify(packageJson.version),
   },
