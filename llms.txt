@@ -9,19 +9,19 @@
 - **Main entry:** `three-vr-ui` (`Block`, `InlineBlock`, `Text`, `FontLibrary`, `InteractionManager`, `GazePointer`, `GazeReticle`, `Easings`, `UIContext`, `update`)
 - **Keyboard subpath (tree-shakeable):** `three-vr-ui/keyboard` (`Keyboard`, `KeymapRegistry`, `getDefaultKeymapRegistry`)
 - **Compatibility alias:** `three-mesh-ui` re-exports `three-vr-ui`
-- **Bundled agent skill:** `skills/three-vr-ui/SKILL.md` ([GitHub](https://github.com/maochoa31415/meshui/blob/master/skills/three-vr-ui/SKILL.md))
+- **Bundled agent skill:** `skills/three-vr-ui/SKILL.md` ([GitHub](https://github.com/maochoa31415/three-vr-ui/blob/master/skills/three-vr-ui/SKILL.md))
 
 ## Documentation
 
 All documentation links point to GitHub so they remain valid inside `node_modules/three-vr-ui/`:
 
-- [Documentation Index](https://github.com/maochoa31415/meshui/blob/master/docs/index.md): Overview and reading paths
-- [Getting Started](https://github.com/maochoa31415/meshui/blob/master/docs/getting-started.md): Installation, first 3D panel, MSDF fonts, and render loop
-- [Layout & Styling](https://github.com/maochoa31415/meshui/blob/master/docs/layout-and-styling.md): 3D Flexbox, `gap`, spacing tuples, inline flow, clipping, gradients, and sRGB color
-- [Interactivity & States](https://github.com/maochoa31415/meshui/blob/master/docs/interactivity-and-states.md): Component states, `Easings`, `InteractionManager`, `GazePointer`, `GazeReticle`, and `Keyboard`
-- [Architecture & Extensibility](https://github.com/maochoa31415/meshui/blob/master/docs/architecture-and-extensibility.md): `UIContext`, `DirtyFlag` scheduler, GPU/GC design, custom `TextRenderer`, and `KeymapRegistry`
-- [API Reference](https://github.com/maochoa31415/meshui/blob/master/docs/api-reference.md): Exports, classes, methods, style properties, defaults, and types
-- [Migrating from three-mesh-ui](https://github.com/maochoa31415/meshui/blob/master/docs/migrating-from-three-mesh-ui.md): Upgrading from `three-mesh-ui` `6.x`
+- [Documentation Index](https://github.com/maochoa31415/three-vr-ui/blob/master/docs/index.md): Overview and reading paths
+- [Getting Started](https://github.com/maochoa31415/three-vr-ui/blob/master/docs/getting-started.md): Installation, first 3D panel, MSDF fonts, and render loop
+- [Layout & Styling](https://github.com/maochoa31415/three-vr-ui/blob/master/docs/layout-and-styling.md): 3D Flexbox, `gap`, spacing tuples, inline flow, clipping, gradients, and sRGB color
+- [Interactivity & States](https://github.com/maochoa31415/three-vr-ui/blob/master/docs/interactivity-and-states.md): Component states, `Easings`, `InteractionManager`, `GazePointer`, `GazeReticle`, and `Keyboard`
+- [Architecture & Extensibility](https://github.com/maochoa31415/three-vr-ui/blob/master/docs/architecture-and-extensibility.md): `UIContext`, `DirtyFlag` scheduler, GPU/GC design, custom `TextRenderer`, and `KeymapRegistry`
+- [API Reference](https://github.com/maochoa31415/three-vr-ui/blob/master/docs/api-reference.md): Exports, classes, methods, style properties, defaults, and types
+- [Migrating from three-mesh-ui](https://github.com/maochoa31415/three-vr-ui/blob/master/docs/migrating-from-three-mesh-ui.md): Upgrading from `three-mesh-ui` `6.x`
 
 ## Architecture & Usage Rules
 
