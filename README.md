@@ -95,11 +95,12 @@ renderer.setAnimationLoop(() => {
 ## Documentation
 
 | Guide | Description |
-|---|---|
+| --- | --- |
 | [Documentation Index](./docs/index.md) | Overview and reading paths for `three-vr-ui` |
 | [Getting Started](./docs/getting-started.md) | Installation, first 3D panel, MSDF fonts, and render loop |
 | [Layout & Styling](./docs/layout-and-styling.md) | 3D Flexbox, `gap`, spacing tuples, inline flow, clipping, gradients, `side`, coplanar layering, and sRGB color |
 | [Interactivity & States](./docs/interactivity-and-states.md) | Component states, `Easings` transitions, `InteractionManager` (Desktop/WebXR), and `Keyboard` |
+| [Analog VR Demos](./docs/analog-vr-demos.md) | Reusable Cardboard / mobile stereo rig (barrel distortion, gyroscope, dwell/tap gaze, calibration) and `analog_vr_showcase` |
 | [Architecture & Extensibility](./docs/architecture-and-extensibility.md) | `UIContext`, `DirtyFlag` scheduler, GPU/GC design, custom `TextRenderer`, and custom `KeymapRegistry` |
 | [API Reference](./docs/api-reference.md) | Complete reference of exports, classes, methods, style properties, defaults, and types |
 | [Migrating from `three-mesh-ui`](./docs/migrating-from-three-mesh-ui.md) | Upgrading from `three-mesh-ui` `6.x` to `three-vr-ui` `0.1.0` |
@@ -120,6 +121,7 @@ This package ships agent-ready documentation directly inside the repo and npm ta
 ```bash
 pnpm install        # Install dependencies
 pnpm dev            # Start Vite dev server with all 26 interactive examples
+pnpm dev            # Start Vite dev server (HTTPS) with all 27 interactive examples
 pnpm test           # Run Vitest unit and integration test suite
 pnpm test:watch     # Run Vitest in watch mode
 pnpm typecheck      # Run strict TypeScript check (tsc --noEmit)
