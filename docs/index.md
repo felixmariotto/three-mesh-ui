@@ -1,6 +1,6 @@
 # `three-vr-ui` Documentation
 
-Welcome to the documentation for **`three-vr-ui`** (`v0.1.0`), a minimalist TypeScript + Vite library for building 3D and WebXR user interfaces in [three.js](https://threejs.org).
+Welcome to the documentation for **`three-vr-ui`** (`v0.2.1`), a minimalist TypeScript + Vite library for building 3D and WebXR user interfaces in [three.js](https://threejs.org).
 
 ## Guides
 

@@ -1,6 +1,6 @@
 # API Reference
 
-Complete reference for **`three-vr-ui`** (`v0.1.0`) and **`three-vr-ui/keyboard`**.
+Complete reference for **`three-vr-ui`** (`v0.2.1`) and **`three-vr-ui/keyboard`**.
 
 ---
 
