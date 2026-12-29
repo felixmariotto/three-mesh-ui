@@ -294,6 +294,58 @@ export abstract class UINode
     return this.styles.get('flexShrink')
   }
 
+  getDisplay(): StyleProperties['display'] {
+    return this.styles.get('display')
+  }
+
+  getGridTemplateColumns(): StyleProperties['gridTemplateColumns'] {
+    return this.styles.get('gridTemplateColumns')
+  }
+
+  getGridTemplateRows(): StyleProperties['gridTemplateRows'] {
+    return this.styles.get('gridTemplateRows')
+  }
+
+  getGridAutoColumns(): StyleProperties['gridAutoColumns'] {
+    return this.styles.get('gridAutoColumns')
+  }
+
+  getGridAutoRows(): StyleProperties['gridAutoRows'] {
+    return this.styles.get('gridAutoRows')
+  }
+
+  getGridAutoFlow(): StyleProperties['gridAutoFlow'] {
+    return this.styles.get('gridAutoFlow')
+  }
+
+  getColumnGap(): StyleProperties['columnGap'] {
+    return this.styles.get('columnGap')
+  }
+
+  getRowGap(): StyleProperties['rowGap'] {
+    return this.styles.get('rowGap')
+  }
+
+  getJustifyItems(): StyleProperties['justifyItems'] {
+    return this.styles.get('justifyItems')
+  }
+
+  getAlignContent(): StyleProperties['alignContent'] {
+    return this.styles.get('alignContent')
+  }
+
+  getGridColumn(): StyleProperties['gridColumn'] {
+    return this.styles.get('gridColumn')
+  }
+
+  getGridRow(): StyleProperties['gridRow'] {
+    return this.styles.get('gridRow')
+  }
+
+  getJustifySelf(): StyleProperties['justifySelf'] {
+    return this.styles.get('justifySelf')
+  }
+
   getVerticalAlign(): StyleProperties['verticalAlign'] {
     return this.styles.get('verticalAlign')
   }

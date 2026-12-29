@@ -16,8 +16,9 @@ import { GazePointer, type GazePointerOptions, GazeReticle, type GazeReticleOpti
 import { Keyboard } from './keyboard/keyboard';
 import { getDefaultKeymapRegistry, KeymapRegistry } from './keyboard/keymap-registry';
 import type { KeyboardKeyBlock, KeyboardOptions, KeyboardPanelBlock, KeyCharVariant, KeyItemDefinition, KeymapDefinition } from './keyboard/types';
-import { AlignItems, AlignSelf, ContentDirection, FlexWrap, JustifyContent, TextAlign, VerticalAlign, Whitespace, type AlignItemsValue, type AlignSelfValue, type ContentDirectionValue, type FlexWrapValue, type JustifyContentValue, type TextAlignValue, type VerticalAlignValue, type WhitespaceValue } from './layout/constants';
+import { AlignContent, AlignItems, AlignSelf, ContentDirection, Display, FlexWrap, GridAutoFlow, JustifyContent, JustifyItems, JustifySelf, TextAlign, VerticalAlign, Whitespace, type AlignContentValue, type AlignItemsValue, type AlignSelfValue, type ContentDirectionValue, type DisplayValue, type FlexWrapValue, type GridAutoFlowValue, type JustifyContentValue, type JustifyItemsValue, type JustifySelfValue, type TextAlignValue, type VerticalAlignValue, type WhitespaceValue } from './layout/constants';
 import { resolveSpacing } from './layout/spacing';
+import type { GridFrTrack, GridMinMaxTrack, GridPlacement, GridPlacementValue, GridTemplateValue, GridTrackSize } from './layout/types';
 import { ClippingController } from './rendering/clipping-controller';
 import { disposeSharedFrameGeometry, Frame, getSharedFrameGeometry, isSharedGeometry } from './rendering/frame';
 import { MaterialController } from './rendering/material-controller';
@@ -73,6 +74,27 @@ declare const ThreeVRUI: {
         readonly SPACE_BETWEEN: "space-between";
         readonly SPACE_EVENLY: "space-evenly";
     };
+    JustifyItems: {
+        readonly START: "start";
+        readonly CENTER: "center";
+        readonly END: "end";
+        readonly STRETCH: "stretch";
+    };
+    JustifySelf: {
+        readonly AUTO: "auto";
+        readonly START: "start";
+        readonly CENTER: "center";
+        readonly END: "end";
+        readonly STRETCH: "stretch";
+    };
+    AlignContent: {
+        readonly START: "start";
+        readonly CENTER: "center";
+        readonly END: "end";
+        readonly SPACE_AROUND: "space-around";
+        readonly SPACE_BETWEEN: "space-between";
+        readonly SPACE_EVENLY: "space-evenly";
+    };
     AlignItems: {
         readonly START: "start";
         readonly CENTER: "center";
@@ -92,10 +114,18 @@ declare const ThreeVRUI: {
         readonly COLUMN: "column";
         readonly COLUMN_REVERSE: "column-reverse";
     };
+    Display: {
+        readonly FLEX: "flex";
+        readonly GRID: "grid";
+    };
     FlexWrap: {
         readonly NOWRAP: "nowrap";
         readonly WRAP: "wrap";
         readonly WRAP_REVERSE: "wrap-reverse";
+    };
+    GridAutoFlow: {
+        readonly ROW: "row";
+        readonly COLUMN: "column";
     };
     DirtyFlag: {
         readonly None: 0;
@@ -159,6 +189,27 @@ declare const ThreeMeshUI: {
         readonly SPACE_BETWEEN: "space-between";
         readonly SPACE_EVENLY: "space-evenly";
     };
+    JustifyItems: {
+        readonly START: "start";
+        readonly CENTER: "center";
+        readonly END: "end";
+        readonly STRETCH: "stretch";
+    };
+    JustifySelf: {
+        readonly AUTO: "auto";
+        readonly START: "start";
+        readonly CENTER: "center";
+        readonly END: "end";
+        readonly STRETCH: "stretch";
+    };
+    AlignContent: {
+        readonly START: "start";
+        readonly CENTER: "center";
+        readonly END: "end";
+        readonly SPACE_AROUND: "space-around";
+        readonly SPACE_BETWEEN: "space-between";
+        readonly SPACE_EVENLY: "space-evenly";
+    };
     AlignItems: {
         readonly START: "start";
         readonly CENTER: "center";
@@ -178,10 +229,18 @@ declare const ThreeMeshUI: {
         readonly COLUMN: "column";
         readonly COLUMN_REVERSE: "column-reverse";
     };
+    Display: {
+        readonly FLEX: "flex";
+        readonly GRID: "grid";
+    };
     FlexWrap: {
         readonly NOWRAP: "nowrap";
         readonly WRAP: "wrap";
         readonly WRAP_REVERSE: "wrap-reverse";
+    };
+    GridAutoFlow: {
+        readonly ROW: "row";
+        readonly COLUMN: "column";
     };
     DirtyFlag: {
         readonly None: 0;
@@ -208,6 +267,6 @@ declare const ThreeMeshUI: {
     TextRendererRegistry: typeof TextRendererRegistry;
     MSDFTextRenderer: typeof MSDFTextRenderer;
 };
-export { AlignItems, AlignSelf, BackgroundSize, BestFit, Block, ClippingController, ContentDirection, createFontAsset, createUIContext, DirtyFlag, disposeSharedFrameGeometry, Easings, FlexWrap, FontKerning, FontLibrary, FontRegistry, Frame, GazePointer, GazeReticle, getDefaultKeymapRegistry, getDefaultUIContext, getSharedFrameGeometry, InlineBlock, InteractionManager, isSharedGeometry, JustifyContent, Keyboard, KeymapRegistry, MaterialController, MSDFTextRenderer, PROPERTY_REGISTRY, resolveSpacing, StateController, StyleStore, Text, TextAlign, TextRendererRegistry, TextType, ThreeMeshUI, ThreeVRUI, TransitionController, UIContext, UINode, update, UpdateScheduler, VerticalAlign, Whitespace, };
-export type { AddFontParams, AlignItemsValue, AlignSelfValue, BackgroundGradient, BackgroundSizeValue, BestFitValue, BlockOptions, BorderRadiusTuple, BorderRadiusValue, BuildTextMeshParams, ComponentStateDefinition, ContentDirectionValue, Disposable, EasingFunction, FlexWrapValue, FontAsset, FontCharMetrics, FontCommon, FontDistanceField, FontInfo, FontJson, FontKerningEntry, FontKerningValue, FontRecord, FontRegistryOptions, FontSubscriber, GazePointerOptions, GazeReticleOptions, GazeXRSessionLike, GlyphDimensions, InlineBlockOptions, InteractionEvent, InteractionHit, InteractionManagerOptions, InteractionStateNames, InteractiveTargetCallbacks, JustifyContentValue, KerningLookupParams, KeyboardKeyBlock, KeyboardOptions, KeyboardPanelBlock, KeyCharVariant, KeyItemDefinition, KeymapDefinition, LoadFontParams, MeasureGlyphParams, ResolvedSpacing, SpacingTuple2, SpacingTuple4, SpacingValue, StyleInput, StyleProperties, TextAlignValue, TextOptions, TextRenderer, TransitionConfig, UINodeOptions, UpdateTextMeshParams, VerticalAlignValue, WhitespaceValue, };
+export { AlignContent, AlignItems, AlignSelf, BackgroundSize, BestFit, Block, ClippingController, ContentDirection, createFontAsset, createUIContext, DirtyFlag, Display, disposeSharedFrameGeometry, Easings, FlexWrap, FontKerning, FontLibrary, FontRegistry, Frame, GazePointer, GazeReticle, getDefaultKeymapRegistry, getDefaultUIContext, getSharedFrameGeometry, GridAutoFlow, InlineBlock, InteractionManager, isSharedGeometry, JustifyContent, JustifyItems, JustifySelf, Keyboard, KeymapRegistry, MaterialController, MSDFTextRenderer, PROPERTY_REGISTRY, resolveSpacing, StateController, StyleStore, Text, TextAlign, TextRendererRegistry, TextType, ThreeMeshUI, ThreeVRUI, TransitionController, UIContext, UINode, update, UpdateScheduler, VerticalAlign, Whitespace, };
+export type { AddFontParams, AlignContentValue, AlignItemsValue, AlignSelfValue, BackgroundGradient, BackgroundSizeValue, BestFitValue, BlockOptions, BorderRadiusTuple, BorderRadiusValue, BuildTextMeshParams, ComponentStateDefinition, ContentDirectionValue, DisplayValue, Disposable, EasingFunction, FlexWrapValue, FontAsset, FontCharMetrics, FontCommon, FontDistanceField, FontInfo, FontJson, FontKerningEntry, FontKerningValue, FontRecord, FontRegistryOptions, FontSubscriber, GazePointerOptions, GazeReticleOptions, GazeXRSessionLike, GlyphDimensions, GridAutoFlowValue, GridFrTrack, GridMinMaxTrack, GridPlacement, GridPlacementValue, GridTemplateValue, GridTrackSize, InlineBlockOptions, InteractionEvent, InteractionHit, InteractionManagerOptions, InteractionStateNames, InteractiveTargetCallbacks, JustifyContentValue, JustifyItemsValue, JustifySelfValue, KerningLookupParams, KeyboardKeyBlock, KeyboardOptions, KeyboardPanelBlock, KeyCharVariant, KeyItemDefinition, KeymapDefinition, LoadFontParams, MeasureGlyphParams, ResolvedSpacing, SpacingTuple2, SpacingTuple4, SpacingValue, StyleInput, StyleProperties, TextAlignValue, TextOptions, TextRenderer, TransitionConfig, UINodeOptions, UpdateTextMeshParams, VerticalAlignValue, WhitespaceValue, };
 export default ThreeVRUI;

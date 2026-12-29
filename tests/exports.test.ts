@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import ThreeMeshUI, {
+  AlignContent,
   AlignItems,
   AlignSelf,
   Block,
   ContentDirection,
+  Display,
   FlexWrap,
   FontLibrary,
+  GridAutoFlow,
   InlineBlock,
   JustifyContent,
+  JustifyItems,
+  JustifySelf,
   Keyboard,
   Text,
   TextAlign,
@@ -76,9 +81,26 @@ describe('three-vr-ui and three-mesh-ui public exports', () => {
     expect(ThreeMeshUI.FlexWrap).toBe(FlexWrap)
     expect(ThreeMeshUI.VerticalAlign).toBe(VerticalAlign)
     expect(ThreeMeshUI.ContentDirection).toBe(ContentDirection)
+    expect(ThreeMeshUI.Display).toBe(Display)
+    expect(ThreeMeshUI.GridAutoFlow).toBe(GridAutoFlow)
+    expect(ThreeMeshUI.JustifyItems).toBe(JustifyItems)
+    expect(ThreeMeshUI.JustifySelf).toBe(JustifySelf)
+    expect(ThreeMeshUI.AlignContent).toBe(AlignContent)
   })
 
   it('exposes canonical layout constants', () => {
+    expect(Display.FLEX).toBe('flex')
+    expect(Display.GRID).toBe('grid')
+    expect(GridAutoFlow.ROW).toBe('row')
+    expect(GridAutoFlow.COLUMN).toBe('column')
+    expect(JustifyItems.START).toBe('start')
+    expect(JustifyItems.CENTER).toBe('center')
+    expect(JustifyItems.END).toBe('end')
+    expect(JustifyItems.STRETCH).toBe('stretch')
+    expect(JustifySelf.AUTO).toBe('auto')
+    expect(JustifySelf.STRETCH).toBe('stretch')
+    expect(AlignContent.START).toBe('start')
+    expect(AlignContent.SPACE_BETWEEN).toBe('space-between')
     expect(ContentDirection.ROW).toBe('row')
     expect(ContentDirection.COLUMN).toBe('column')
     expect(JustifyContent.START).toBe('start')

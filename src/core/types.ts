@@ -1,14 +1,24 @@
 import type { Color, Side, Texture } from 'three'
 import type {
+  AlignContentValue,
   AlignItemsValue,
   AlignSelfValue,
   ContentDirectionValue,
+  DisplayValue,
   FlexWrapValue,
+  GridAutoFlowValue,
   JustifyContentValue,
+  JustifyItemsValue,
+  JustifySelfValue,
   TextAlignValue,
   VerticalAlignValue,
   WhitespaceValue,
 } from '../layout/constants'
+import type {
+  GridPlacementValue,
+  GridTemplateValue,
+  GridTrackSize,
+} from '../layout/types'
 import type {
   BackgroundSize,
   BestFit,
@@ -112,6 +122,19 @@ export interface StyleProperties {
   padding: SpacingValue
   margin: SpacingValue
   gap: number
+  columnGap: number | undefined
+  rowGap: number | undefined
+  display: DisplayValue
+  gridTemplateColumns: GridTemplateValue | undefined
+  gridTemplateRows: GridTemplateValue | undefined
+  gridAutoColumns: GridTrackSize
+  gridAutoRows: GridTrackSize
+  gridAutoFlow: GridAutoFlowValue
+  justifyItems: JustifyItemsValue
+  alignContent: AlignContentValue
+  gridColumn: GridPlacementValue | undefined
+  gridRow: GridPlacementValue | undefined
+  justifySelf: JustifySelfValue
   content: string | undefined
   fontFamily: string | FontJson | FontAsset | null
   fontTexture: string | Texture | null
@@ -150,7 +173,6 @@ export interface StyleProperties {
 }
 
 export type StyleInput = Partial<StyleProperties> & {
-  alignContent?: AlignItemsValue | TextAlignValue
   [key: string]: unknown
 }
 

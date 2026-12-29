@@ -1,5 +1,18 @@
 import type { ResolvedSpacing, SpacingValue } from '../core/types';
-import type { AlignItemsValue, AlignSelfValue, ContentDirectionValue, FlexWrapValue, JustifyContentValue, LineBreakKindValue, TextAlignValue, VerticalAlignValue, WhitespaceValue } from './constants';
+import type { AlignContentValue, AlignItemsValue, AlignSelfValue, ContentDirectionValue, FlexWrapValue, GridAutoFlowValue, JustifyContentValue, JustifyItemsValue, JustifySelfValue, LineBreakKindValue, TextAlignValue, VerticalAlignValue, WhitespaceValue } from './constants';
+export type GridFrTrack = `${number}fr`;
+export interface GridMinMaxTrack {
+    readonly min: number | 'auto';
+    readonly max: number | 'auto' | GridFrTrack;
+}
+export type GridTrackSize = number | 'auto' | GridFrTrack | GridMinMaxTrack;
+export type GridTemplateValue = number | readonly GridTrackSize[];
+export interface GridPlacement {
+    readonly start?: number;
+    readonly end?: number;
+    readonly span?: number;
+}
+export type GridPlacementValue = number | GridPlacement;
 export interface LayoutBoxInput {
     readonly id: number;
     readonly width: number;
@@ -14,6 +27,9 @@ export interface LayoutBoxInput {
     readonly flexGrow?: number;
     readonly flexShrink?: number;
     readonly alignSelf?: AlignSelfValue;
+    readonly gridColumn?: GridPlacementValue;
+    readonly gridRow?: GridPlacementValue;
+    readonly justifySelf?: JustifySelfValue;
 }
 export interface BoxPosition {
     x: number;
@@ -30,6 +46,36 @@ export interface BlockLayoutParams {
     readonly justifyContent: JustifyContentValue;
     readonly alignItems: AlignItemsValue;
     readonly flexWrap?: FlexWrapValue;
+    readonly children: readonly LayoutBoxInput[];
+    readonly out?: Map<number, BoxPosition>;
+}
+export interface GridMeasureParams {
+    readonly availableWidth: number;
+    readonly availableHeight: number;
+    readonly columnGap?: number;
+    readonly rowGap?: number;
+    readonly gridTemplateColumns?: GridTemplateValue;
+    readonly gridTemplateRows?: GridTemplateValue;
+    readonly gridAutoColumns?: GridTrackSize;
+    readonly gridAutoRows?: GridTrackSize;
+    readonly gridAutoFlow?: GridAutoFlowValue;
+    readonly children: readonly LayoutBoxInput[];
+}
+export interface GridLayoutParams {
+    readonly containerWidth: number;
+    readonly containerHeight: number;
+    readonly padding: SpacingValue | ResolvedSpacing;
+    readonly columnGap?: number;
+    readonly rowGap?: number;
+    readonly gridTemplateColumns?: GridTemplateValue;
+    readonly gridTemplateRows?: GridTemplateValue;
+    readonly gridAutoColumns?: GridTrackSize;
+    readonly gridAutoRows?: GridTrackSize;
+    readonly gridAutoFlow?: GridAutoFlowValue;
+    readonly justifyContent: JustifyContentValue;
+    readonly alignContent: AlignContentValue;
+    readonly justifyItems: JustifyItemsValue;
+    readonly alignItems: AlignItemsValue;
     readonly children: readonly LayoutBoxInput[];
     readonly out?: Map<number, BoxPosition>;
 }

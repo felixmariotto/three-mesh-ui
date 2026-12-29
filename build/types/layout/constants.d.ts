@@ -1,3 +1,37 @@
+export declare const Display: {
+    readonly FLEX: "flex";
+    readonly GRID: "grid";
+};
+export type DisplayValue = (typeof Display)[keyof typeof Display];
+export declare const GridAutoFlow: {
+    readonly ROW: "row";
+    readonly COLUMN: "column";
+};
+export type GridAutoFlowValue = (typeof GridAutoFlow)[keyof typeof GridAutoFlow];
+export declare const JustifyItems: {
+    readonly START: "start";
+    readonly CENTER: "center";
+    readonly END: "end";
+    readonly STRETCH: "stretch";
+};
+export type JustifyItemsValue = (typeof JustifyItems)[keyof typeof JustifyItems];
+export declare const JustifySelf: {
+    readonly AUTO: "auto";
+    readonly START: "start";
+    readonly CENTER: "center";
+    readonly END: "end";
+    readonly STRETCH: "stretch";
+};
+export type JustifySelfValue = (typeof JustifySelf)[keyof typeof JustifySelf];
+export declare const AlignContent: {
+    readonly START: "start";
+    readonly CENTER: "center";
+    readonly END: "end";
+    readonly SPACE_AROUND: "space-around";
+    readonly SPACE_BETWEEN: "space-between";
+    readonly SPACE_EVENLY: "space-evenly";
+};
+export type AlignContentValue = (typeof AlignContent)[keyof typeof AlignContent];
 export declare const ContentDirection: {
     readonly ROW: "row";
     readonly ROW_REVERSE: "row-reverse";

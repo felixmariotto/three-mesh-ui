@@ -1,3 +1,51 @@
+export const Display = {
+  FLEX: 'flex',
+  GRID: 'grid',
+} as const
+
+export type DisplayValue = (typeof Display)[keyof typeof Display]
+
+export const GridAutoFlow = {
+  ROW: 'row',
+  COLUMN: 'column',
+} as const
+
+export type GridAutoFlowValue =
+  (typeof GridAutoFlow)[keyof typeof GridAutoFlow]
+
+export const JustifyItems = {
+  START: 'start',
+  CENTER: 'center',
+  END: 'end',
+  STRETCH: 'stretch',
+} as const
+
+export type JustifyItemsValue =
+  (typeof JustifyItems)[keyof typeof JustifyItems]
+
+export const JustifySelf = {
+  AUTO: 'auto',
+  START: 'start',
+  CENTER: 'center',
+  END: 'end',
+  STRETCH: 'stretch',
+} as const
+
+export type JustifySelfValue =
+  (typeof JustifySelf)[keyof typeof JustifySelf]
+
+export const AlignContent = {
+  START: 'start',
+  CENTER: 'center',
+  END: 'end',
+  SPACE_AROUND: 'space-around',
+  SPACE_BETWEEN: 'space-between',
+  SPACE_EVENLY: 'space-evenly',
+} as const
+
+export type AlignContentValue =
+  (typeof AlignContent)[keyof typeof AlignContent]
+
 export const ContentDirection = {
   ROW: 'row',
   ROW_REVERSE: 'row-reverse',

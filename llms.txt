@@ -1,6 +1,6 @@
 # three-vr-ui
 
-> Minimalist TypeScript library for building 3D, VR, and WebXR user interfaces on top of Three.js, with 3D Flexbox layout, MSDF text, `InteractionManager`, `GazePointer`, smooth `Easings` transitions, and a tree-shakeable virtual `Keyboard`.
+> Minimalist TypeScript library for building 3D, VR, and WebXR user interfaces on top of Three.js, with 3D Flexbox & 2D Grid layout, MSDF text, `InteractionManager`, `GazePointer`, smooth `Easings` transitions, and a tree-shakeable virtual `Keyboard`.
 
 ## Package & Entrypoints
 
@@ -17,7 +17,7 @@ All documentation links point to GitHub so they remain valid inside `node_module
 
 - [Documentation Index](https://github.com/maochoa31415/three-vr-ui/blob/master/docs/index.md): Overview and reading paths
 - [Getting Started](https://github.com/maochoa31415/three-vr-ui/blob/master/docs/getting-started.md): Installation, first 3D panel, MSDF fonts, and render loop
-- [Layout & Styling](https://github.com/maochoa31415/three-vr-ui/blob/master/docs/layout-and-styling.md): 3D Flexbox, `gap`, spacing tuples, inline flow, clipping, gradients, and sRGB color
+- [Layout & Styling](https://github.com/maochoa31415/three-vr-ui/blob/master/docs/layout-and-styling.md): 3D Flexbox, 2D Grid (`display: 'grid'`), `gap`/`rowGap`/`columnGap`, spacing tuples, inline flow, clipping, gradients, and sRGB color
 - [Interactivity & States](https://github.com/maochoa31415/three-vr-ui/blob/master/docs/interactivity-and-states.md): Component states, `Easings`, `InteractionManager`, `GazePointer`, `GazeReticle`, and `Keyboard`
 - [Architecture & Extensibility](https://github.com/maochoa31415/three-vr-ui/blob/master/docs/architecture-and-extensibility.md): `UIContext`, `DirtyFlag` scheduler, GPU/GC design, custom `TextRenderer`, and `KeymapRegistry`
 - [API Reference](https://github.com/maochoa31415/three-vr-ui/blob/master/docs/api-reference.md): Exports, classes, methods, style properties, defaults, and types

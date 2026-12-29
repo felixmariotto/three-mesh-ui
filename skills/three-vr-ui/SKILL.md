@@ -133,7 +133,34 @@ renderer.setAnimationLoop(() => {
 })
 ```
 
-## 4. Virtual Keyboard (Tree-Shakeable Subpath)
+## 4. 2D Grid Layout (`display: 'grid'`)
+
+```typescript
+import { Block, Display, Text } from 'three-vr-ui'
+
+const dashboard = new Block({
+  display: Display.GRID,
+  width: 1.6,
+  padding: 0.05,
+  columnGap: 0.04,
+  rowGap: 0.04,
+  gridTemplateColumns: [0.4, '1fr', { min: 0.3, max: '1fr' }],
+  gridAutoRows: 0.24,
+})
+
+dashboard.add(
+  new Block({ gridColumn: { start: 1, span: 3 } }).add(
+    new Text({ content: 'Header' }),
+  ),
+  new Block({ gridColumn: 1, gridRow: { start: 2, span: 2 } }).add(
+    new Text({ content: 'Sidebar' }),
+  ),
+  new Block().add(new Text({ content: 'Tile A' })),
+  new Block().add(new Text({ content: 'Tile B' })),
+)
+```
+
+## 5. Virtual Keyboard (Tree-Shakeable Subpath)
 
 ```typescript
 import { Keyboard } from 'three-vr-ui/keyboard'

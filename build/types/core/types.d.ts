@@ -1,5 +1,6 @@
 import type { Color, Side, Texture } from 'three';
-import type { AlignItemsValue, AlignSelfValue, ContentDirectionValue, FlexWrapValue, JustifyContentValue, TextAlignValue, VerticalAlignValue, WhitespaceValue } from '../layout/constants';
+import type { AlignContentValue, AlignItemsValue, AlignSelfValue, ContentDirectionValue, DisplayValue, FlexWrapValue, GridAutoFlowValue, JustifyContentValue, JustifyItemsValue, JustifySelfValue, TextAlignValue, VerticalAlignValue, WhitespaceValue } from '../layout/constants';
+import type { GridPlacementValue, GridTemplateValue, GridTrackSize } from '../layout/types';
 import type { BackgroundSize, BestFit, FontKerning } from './constants';
 export type BackgroundSizeValue = (typeof BackgroundSize)[keyof typeof BackgroundSize];
 export type BestFitValue = (typeof BestFit)[keyof typeof BestFit];
@@ -81,6 +82,19 @@ export interface StyleProperties {
     padding: SpacingValue;
     margin: SpacingValue;
     gap: number;
+    columnGap: number | undefined;
+    rowGap: number | undefined;
+    display: DisplayValue;
+    gridTemplateColumns: GridTemplateValue | undefined;
+    gridTemplateRows: GridTemplateValue | undefined;
+    gridAutoColumns: GridTrackSize;
+    gridAutoRows: GridTrackSize;
+    gridAutoFlow: GridAutoFlowValue;
+    justifyItems: JustifyItemsValue;
+    alignContent: AlignContentValue;
+    gridColumn: GridPlacementValue | undefined;
+    gridRow: GridPlacementValue | undefined;
+    justifySelf: JustifySelfValue;
     content: string | undefined;
     fontFamily: string | FontJson | FontAsset | null;
     fontTexture: string | Texture | null;
@@ -118,7 +132,6 @@ export interface StyleProperties {
     offset: number;
 }
 export type StyleInput = Partial<StyleProperties> & {
-    alignContent?: AlignItemsValue | TextAlignValue;
     [key: string]: unknown;
 };
 export type EasingFunction = (t: number) => number;

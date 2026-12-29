@@ -25,6 +25,8 @@ export const EXAMPLES_PAGES: readonly ExamplePage[] = [
   ['justify_content', '.justifyContent'],
   ['align_items', '.alignItems'],
   ['flexbox_layout', 'flexbox layout'],
+  ['grid_layout', 'grid layout'],
+  ['grid_dashboard', 'grid dashboard (interactive)'],
   ['full_showcase', 'full showcase'],
   ['gaze_pointer', 'gaze pointer'],
   ['analog_vr_showcase', 'analog VR showcase'],

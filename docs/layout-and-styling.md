@@ -1,6 +1,6 @@
 # Layout & Styling
 
-`three-vr-ui` combines a CSS Flexbox-inspired 3D layout engine with GLSL shaders for rounded panels, borders, linear gradients, textured backgrounds, clipping, and MSDF text.
+`three-vr-ui` combines a CSS Flexbox and 2D Grid 3D layout engine with GLSL shaders for rounded panels, borders, linear gradients, textured backgrounds, clipping, and MSDF text.
 
 ---
 
@@ -55,6 +55,51 @@ const card = new Block({
 ```
 
 Use `resolveSpacing(value)` if you need `{ top, right, bottom, left }` in custom layout code.
+
+---
+
+## 2D Grid Layout (`display: 'grid'`)
+
+Set `display: 'grid'` on any `Block` to arrange child boxes in a 2D grid with strongly-typed tracks, explicit placement/spans, independent gaps, and per-cell alignment.
+
+```typescript
+import { Block, Display, Text } from 'three-vr-ui'
+
+const dashboard = new Block({
+  display: Display.GRID,
+  width: 1.8,
+  padding: 0.06,
+  columnGap: 0.04,
+  rowGap: 0.04,
+  gridTemplateColumns: [0.42, '1fr', { min: 0.36, max: '1fr' }],
+  gridTemplateRows: [0.16, 0.28, 0.22],
+})
+
+const header = new Block({
+  gridColumn: { start: 1, span: 3 },
+  gridRow: 1,
+})
+
+const sidebar = new Block({
+  gridColumn: 1,
+  gridRow: { start: 2, span: 2 },
+})
+
+dashboard.add(header, sidebar)
+```
+
+### Grid Track & Placement Values
+
+- **`gridTemplateColumns` / `gridTemplateRows`:**
+  - `number` shorthand (e.g. `3` → 3 equal `'1fr'` tracks)
+  - `GridTrackSize[]` array combining fixed meters (`0.4`), `'auto'`, proportional `'Nfr'` (`'1fr'`, `'2fr'`), and bounded `{ min, max }` (`{ min: 0.2, max: '1fr' }`).
+- **`gridAutoColumns` / `gridAutoRows`:** Track size for implicitly created tracks (default `'auto'`).
+- **`gridAutoFlow`:** `'row'` (default) or `'column'`.
+- **`columnGap` / `rowGap`:** Independent axis gaps (each falls back to `gap` when omitted).
+- **`gridColumn` / `gridRow` (child item):** 1-indexed `number` (e.g. `2`) or `{ start?, end?, span? }` object (e.g. `{ start: 1, span: 2 }`, `{ start: 2, end: 4 }`, `{ span: 2 }`).
+- **Alignment:**
+  - `justifyContent` / `alignContent` distribute the track grid within extra container space (`'start'`, `'center'`, `'end'`, `'space-between'`, `'space-around'`, `'space-evenly'`).
+  - `justifyItems` / `alignItems` (and per-child `justifySelf` / `alignSelf`) align items inside their cell (`'start'`, `'center'`, `'end'`, `'stretch'`). In `display: 'grid'`, both `justifyItems` and unset `alignItems` default to `'stretch'`.
 
 ---
 

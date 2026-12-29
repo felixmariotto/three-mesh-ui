@@ -8,11 +8,18 @@ import {
   measureWrappedBlockSize,
 } from '../layout/block-layout'
 import {
+  AlignItems,
   ContentDirection,
+  Display,
   FlexWrap,
   JustifyContent,
   type AlignSelfValue,
+  type JustifySelfValue,
 } from '../layout/constants'
+import {
+  computeGridChildrenLayout,
+  measureGridSize,
+} from '../layout/grid-layout'
 import {
   computeBestFit,
   computeInlineLines,
@@ -20,6 +27,7 @@ import {
 } from '../layout/inline-layout'
 import type {
   BoxPosition,
+  GridPlacementValue,
   InlineChildSource,
   InlineGlyph,
   InlineLinesResult,
@@ -54,6 +62,9 @@ interface MutableLayoutBoxInput {
   flexGrow?: number
   flexShrink?: number
   alignSelf?: AlignSelfValue
+  gridColumn?: GridPlacementValue
+  gridRow?: GridPlacementValue
+  justifySelf?: JustifySelfValue
 }
 
 interface AnonymousInlineRun {
@@ -139,6 +150,16 @@ export class Block extends UINode {
       })
     }
 
+    if (this.isGridLayout()) {
+      const gridSize = this.measureGridBoxesSize(false)
+
+      return clampDimension({
+        value: gridSize.width + padX,
+        min: minW,
+        max: maxW,
+      })
+    }
+
     if (
       this.childrenBoxes.length > 0
       && this.getFlexWrap() !== FlexWrap.NOWRAP
@@ -193,6 +214,16 @@ export class Block extends UINode {
 
       return clampDimension({
         value: inlineHeight + padY,
+        min: minH,
+        max: maxH,
+      })
+    }
+
+    if (this.isGridLayout()) {
+      const gridSize = this.measureGridBoxesSize(false)
+
+      return clampDimension({
+        value: gridSize.height + padY,
         min: minH,
         max: maxH,
       })
@@ -288,6 +319,14 @@ export class Block extends UINode {
 
       rawWidth = localWidth ?? (inlineSize.width + padX)
       rawHeight = localHeight ?? (inlineSize.height + padY)
+    } else if (this.isGridLayout()) {
+      this.anonymousRuns.length = 0
+      this.anonymousRunsMeasuredWidth = -1
+
+      const gridSize = this.measureGridBoxesSize(true)
+
+      rawWidth = localWidth ?? (gridSize.width + padX)
+      rawHeight = localHeight ?? (gridSize.height + padY)
     } else if (
       this.childrenBoxes.length > 0
       && this.getFlexWrap() !== FlexWrap.NOWRAP
@@ -506,18 +545,41 @@ export class Block extends UINode {
 
     const inputs = this.fillLayoutBoxInputsBuffer(true)
 
-    computeBlockChildrenLayout({
-      containerWidth: this.layoutWidth,
-      containerHeight: this.layoutHeight,
-      padding: this.getResolvedPadding(),
-      gap: this.getGap(),
-      contentDirection: this.getContentDirection(),
-      justifyContent: this.getJustifyContent(),
-      alignItems: this.getAlignItems(),
-      flexWrap: this.getFlexWrap(),
-      children: inputs,
-      out: this.childrenPos,
-    })
+    if (this.isGridLayout()) {
+      const gap = this.getGap()
+
+      computeGridChildrenLayout({
+        containerWidth: this.layoutWidth,
+        containerHeight: this.layoutHeight,
+        padding: this.getResolvedPadding(),
+        columnGap: this.getColumnGap() ?? gap,
+        rowGap: this.getRowGap() ?? gap,
+        gridTemplateColumns: this.getGridTemplateColumns(),
+        gridTemplateRows: this.getGridTemplateRows(),
+        gridAutoColumns: this.getGridAutoColumns(),
+        gridAutoRows: this.getGridAutoRows(),
+        gridAutoFlow: this.getGridAutoFlow(),
+        justifyContent: this.getJustifyContent(),
+        alignContent: this.getAlignContent(),
+        justifyItems: this.getJustifyItems(),
+        alignItems: this.styles.getLocal('alignItems') ?? AlignItems.STRETCH,
+        children: inputs,
+        out: this.childrenPos,
+      })
+    } else {
+      computeBlockChildrenLayout({
+        containerWidth: this.layoutWidth,
+        containerHeight: this.layoutHeight,
+        padding: this.getResolvedPadding(),
+        gap: this.getGap(),
+        contentDirection: this.getContentDirection(),
+        justifyContent: this.getJustifyContent(),
+        alignItems: this.getAlignItems(),
+        flexWrap: this.getFlexWrap(),
+        children: inputs,
+        out: this.childrenPos,
+      })
+    }
 
     for (let i = 0; i < this.childrenBoxes.length; i++) {
       const child = this.childrenBoxes[i]
@@ -662,6 +724,9 @@ export class Block extends UINode {
       const flexGrow = child.getFlexGrow()
       const flexShrink = child.getFlexShrink()
       const alignSelf = child.getAlignSelf()
+      const gridColumn = child.getGridColumn()
+      const gridRow = child.getGridRow()
+      const justifySelf = child.getJustifySelf()
       const existing = buffer[i]
 
       if (existing) {
@@ -678,6 +743,9 @@ export class Block extends UINode {
         existing.flexGrow = flexGrow
         existing.flexShrink = flexShrink
         existing.alignSelf = alignSelf
+        existing.gridColumn = gridColumn
+        existing.gridRow = gridRow
+        existing.justifySelf = justifySelf
       } else {
         buffer[i] = {
           id: child.id,
@@ -693,11 +761,40 @@ export class Block extends UINode {
           flexGrow,
           flexShrink,
           alignSelf,
+          gridColumn,
+          gridRow,
+          justifySelf,
         }
       }
     }
 
     return buffer
+  }
+
+  private isGridLayout(): boolean {
+    return this.getDisplay() === Display.GRID
+  }
+
+  private measureGridBoxesSize(useMeasured: boolean): {
+    readonly width: number
+    readonly height: number
+  } {
+    const pad = this.getResolvedPadding()
+    const gap = this.getGap()
+    const inputs = this.fillLayoutBoxInputsBuffer(useMeasured)
+
+    return measureGridSize({
+      availableWidth: this.resolveAvailableInlineWidth(),
+      availableHeight: this.resolveAvailablePrimaryHeight(pad),
+      columnGap: this.getColumnGap() ?? gap,
+      rowGap: this.getRowGap() ?? gap,
+      gridTemplateColumns: this.getGridTemplateColumns(),
+      gridTemplateRows: this.getGridTemplateRows(),
+      gridAutoColumns: this.getGridAutoColumns(),
+      gridAutoRows: this.getGridAutoRows(),
+      gridAutoFlow: this.getGridAutoFlow(),
+      children: inputs,
+    })
   }
 
   private measureWrappedBoxesSize(useMeasured: boolean): {
@@ -811,6 +908,29 @@ export class Block extends UINode {
     const isRow =
       direction === ContentDirection.ROW
       || direction === ContentDirection.ROW_REVERSE
+
+    if (this.isGridLayout()) {
+      const pad = this.getResolvedPadding()
+      const gap = this.getGap()
+      const inputs = this.fillMixedLayoutInputsBuffer({
+        runs,
+        useMeasured,
+        isRow: false,
+      })
+
+      return measureGridSize({
+        availableWidth: inlineWidth,
+        availableHeight: this.resolveAvailablePrimaryHeight(pad),
+        columnGap: this.getColumnGap() ?? gap,
+        rowGap: this.getRowGap() ?? gap,
+        gridTemplateColumns: this.getGridTemplateColumns(),
+        gridTemplateRows: this.getGridTemplateRows(),
+        gridAutoColumns: this.getGridAutoColumns(),
+        gridAutoRows: this.getGridAutoRows(),
+        gridAutoFlow: this.getGridAutoFlow(),
+        children: inputs,
+      })
+    }
 
     if (this.getFlexWrap() !== FlexWrap.NOWRAP) {
       const pad = this.getResolvedPadding()
@@ -962,6 +1082,9 @@ export class Block extends UINode {
         flexGrow: child.getFlexGrow(),
         flexShrink: child.getFlexShrink(),
         alignSelf: child.getAlignSelf(),
+        gridColumn: child.getGridColumn(),
+        gridRow: child.getGridRow(),
+        justifySelf: child.getJustifySelf(),
       })
     }
 
@@ -1062,21 +1185,44 @@ export class Block extends UINode {
     const buffer = this.fillMixedLayoutInputsBuffer({
       runs,
       useMeasured: true,
-      isRow,
+      isRow: this.isGridLayout() ? false : isRow,
     })
 
-    computeBlockChildrenLayout({
-      containerWidth: this.layoutWidth,
-      containerHeight: this.layoutHeight,
-      padding: pad,
-      gap: this.getGap(),
-      contentDirection: direction,
-      justifyContent: this.getJustifyContent(),
-      alignItems: this.getAlignItems(),
-      flexWrap: this.getFlexWrap(),
-      children: buffer,
-      out: this.childrenPos,
-    })
+    if (this.isGridLayout()) {
+      const gap = this.getGap()
+
+      computeGridChildrenLayout({
+        containerWidth: this.layoutWidth,
+        containerHeight: this.layoutHeight,
+        padding: pad,
+        columnGap: this.getColumnGap() ?? gap,
+        rowGap: this.getRowGap() ?? gap,
+        gridTemplateColumns: this.getGridTemplateColumns(),
+        gridTemplateRows: this.getGridTemplateRows(),
+        gridAutoColumns: this.getGridAutoColumns(),
+        gridAutoRows: this.getGridAutoRows(),
+        gridAutoFlow: this.getGridAutoFlow(),
+        justifyContent: this.getJustifyContent(),
+        alignContent: this.getAlignContent(),
+        justifyItems: this.getJustifyItems(),
+        alignItems: this.styles.getLocal('alignItems') ?? AlignItems.STRETCH,
+        children: buffer,
+        out: this.childrenPos,
+      })
+    } else {
+      computeBlockChildrenLayout({
+        containerWidth: this.layoutWidth,
+        containerHeight: this.layoutHeight,
+        padding: pad,
+        gap: this.getGap(),
+        contentDirection: direction,
+        justifyContent: this.getJustifyContent(),
+        alignItems: this.getAlignItems(),
+        flexWrap: this.getFlexWrap(),
+        children: buffer,
+        out: this.childrenPos,
+      })
+    }
 
     for (let i = 0; i < this.childrenBoxes.length; i++) {
       const child = this.childrenBoxes[i]
@@ -1153,6 +1299,9 @@ export class Block extends UINode {
       existing.flexGrow = entry.flexGrow
       existing.flexShrink = entry.flexShrink
       existing.alignSelf = entry.alignSelf
+      existing.gridColumn = entry.gridColumn
+      existing.gridRow = entry.gridRow
+      existing.justifySelf = entry.justifySelf
     } else {
       this.layoutBoxInputsBuffer[index] = entry
     }

@@ -57,6 +57,35 @@ const DEFAULT_BREAK_ON = "- ,.:?!\n";
 const DEFAULT_GLYPH_HEIGHT_RATIO = 0.7;
 const DEFAULT_GLYPH_WIDTH_DIVISOR = 3;
 const FRAME_MESH_NAME = "MeshUI-Frame";
+const Display = {
+  FLEX: "flex",
+  GRID: "grid"
+};
+const GridAutoFlow = {
+  ROW: "row",
+  COLUMN: "column"
+};
+const JustifyItems = {
+  START: "start",
+  CENTER: "center",
+  END: "end",
+  STRETCH: "stretch"
+};
+const JustifySelf = {
+  AUTO: "auto",
+  START: "start",
+  CENTER: "center",
+  END: "end",
+  STRETCH: "stretch"
+};
+const AlignContent = {
+  START: "start",
+  CENTER: "center",
+  END: "end",
+  SPACE_AROUND: "space-around",
+  SPACE_BETWEEN: "space-between",
+  SPACE_EVENLY: "space-evenly"
+};
 const ContentDirection = {
   ROW: "row",
   ROW_REVERSE: "row-reverse",
@@ -200,25 +229,25 @@ const JUSTIFY_SHIFT_STRATEGIES = {
 };
 const WRAP_EPSILON = 1e-6;
 const FLEX_EPSILON = 1e-9;
-const SCRATCH_CHILD_MARGIN = {
+const SCRATCH_CHILD_MARGIN$1 = {
   top: 0,
   right: 0,
   bottom: 0,
   left: 0
 };
-const SCRATCH_CONTAINER_PAD = {
+const SCRATCH_CONTAINER_PAD$1 = {
   top: 0,
   right: 0,
   bottom: 0,
   left: 0
 };
-const ACTIVE_CHILD_IDS = /* @__PURE__ */ new Set();
+const ACTIVE_CHILD_IDS$1 = /* @__PURE__ */ new Set();
 const FLEX_LINE_POOL = [];
 const RESOLVED_PRIMARY = [];
-let frozenFlags = new Uint8Array(16);
+let frozenFlags$1 = new Uint8Array(16);
 function ensureFrozenFlagsCapacity(size) {
-  if (frozenFlags.length < size) {
-    frozenFlags = new Uint8Array(Math.max(size, frozenFlags.length * 2));
+  if (frozenFlags$1.length < size) {
+    frozenFlags$1 = new Uint8Array(Math.max(size, frozenFlags$1.length * 2));
   }
 }
 function getPooledFlexLine(index) {
@@ -331,7 +360,7 @@ function partitionFlexLines(params) {
   let currentLine = null;
   for (let i = 0; i < children.length; i++) {
     const child = children[i];
-    const margin = toResolvedSpacing(child.margin, SCRATCH_CHILD_MARGIN);
+    const margin = toResolvedSpacing(child.margin, SCRATCH_CHILD_MARGIN$1);
     const primary = isRow ? child.width : child.height;
     const cross = isRow ? child.height : child.width;
     const outerPrimary = primary + (isRow ? margin.left + margin.right : margin.top + margin.bottom);
@@ -388,13 +417,13 @@ function resolveLinePrimarySizes(params) {
   for (let i = start; i < end; i++) {
     const child = children[i];
     const factor = isGrowing ? child.flexGrow ?? 0 : child.flexShrink ?? 0;
-    frozenFlags[i] = factor > 0 ? 0 : 1;
+    frozenFlags$1[i] = factor > 0 ? 0 : 1;
   }
   let remainingFree = initialFree;
   for (let iter = 0; iter < count; iter++) {
     let totalWeight = 0;
     for (let i = start; i < end; i++) {
-      if (frozenFlags[i] !== 0) {
+      if (frozenFlags$1[i] !== 0) {
         continue;
       }
       const child = children[i];
@@ -412,7 +441,7 @@ function resolveLinePrimarySizes(params) {
     let newlyFrozen = false;
     let clampedDelta = 0;
     for (let i = start; i < end; i++) {
-      if (frozenFlags[i] !== 0) {
+      if (frozenFlags$1[i] !== 0) {
         continue;
       }
       const child = children[i];
@@ -426,7 +455,7 @@ function resolveLinePrimarySizes(params) {
       });
       if (Math.abs(clamped - target) > FLEX_EPSILON) {
         RESOLVED_PRIMARY[i] = clamped;
-        frozenFlags[i] = 1;
+        frozenFlags$1[i] = 1;
         clampedDelta += clamped - base;
         newlyFrozen = true;
       }
@@ -439,7 +468,7 @@ function resolveLinePrimarySizes(params) {
       continue;
     }
     for (let i = start; i < end; i++) {
-      if (frozenFlags[i] !== 0) {
+      if (frozenFlags$1[i] !== 0) {
         continue;
       }
       const child = children[i];
@@ -493,7 +522,7 @@ function layoutFlexLine(params) {
     const childPrimary = RESOLVED_PRIMARY[i];
     const resolvedMargin = toResolvedSpacing(
       child.margin,
-      SCRATCH_CHILD_MARGIN
+      SCRATCH_CHILD_MARGIN$1
     );
     const marginStart = getPrimaryMarginStart(resolvedMargin, config);
     const marginEnd = getPrimaryMarginEnd(resolvedMargin, config);
@@ -605,7 +634,7 @@ function computeBlockChildrenLayout(params) {
     return positions;
   }
   const config = DIRECTION_CONFIGS[contentDirection] ?? DIRECTION_CONFIGS[ContentDirection.COLUMN];
-  const pad = toResolvedSpacing(padding, SCRATCH_CONTAINER_PAD);
+  const pad = toResolvedSpacing(padding, SCRATCH_CONTAINER_PAD$1);
   const innerWidth = containerWidth - pad.left - pad.right;
   const innerHeight = containerHeight - pad.top - pad.bottom;
   const innerPrimary = config.isRow ? innerWidth : innerHeight;
@@ -671,16 +700,1047 @@ function computeBlockChildrenLayout(params) {
     }
   }
   if (positions.size > children.length) {
-    ACTIVE_CHILD_IDS.clear();
+    ACTIVE_CHILD_IDS$1.clear();
     for (let i = 0; i < children.length; i++) {
-      ACTIVE_CHILD_IDS.add(children[i].id);
+      ACTIVE_CHILD_IDS$1.add(children[i].id);
     }
     for (const id of positions.keys()) {
-      if (!ACTIVE_CHILD_IDS.has(id)) {
+      if (!ACTIVE_CHILD_IDS$1.has(id)) {
         positions.delete(id);
       }
     }
-    ACTIVE_CHILD_IDS.clear();
+    ACTIVE_CHILD_IDS$1.clear();
+  }
+  return positions;
+}
+const TRACK_KIND_FIXED = 0;
+const TRACK_KIND_AUTO = 1;
+const TRACK_KIND_FR = 2;
+const FR_EPSILON = 1e-9;
+const SCRATCH_CONTAINER_PAD = {
+  top: 0,
+  right: 0,
+  bottom: 0,
+  left: 0
+};
+const SCRATCH_CHILD_MARGIN = {
+  top: 0,
+  right: 0,
+  bottom: 0,
+  left: 0
+};
+const SCRATCH_PLACEMENT = {
+  hasExplicitStart: false,
+  start: 0,
+  span: 1
+};
+const SCRATCH_AUTO_TRACK = {
+  minKind: TRACK_KIND_AUTO,
+  minVal: 0,
+  maxKind: TRACK_KIND_AUTO,
+  maxVal: 0
+};
+const COL_TRACK_POOL = [];
+const ROW_TRACK_POOL = [];
+const PLACED_ITEMS_POOL = [];
+const COL_SIZES = [];
+const ROW_SIZES = [];
+const COL_STARTS = [];
+const ROW_STARTS = [];
+const ACTIVE_CHILD_IDS = /* @__PURE__ */ new Set();
+let occupancyGrid = new Uint8Array(64);
+let occupancyScratch = new Uint8Array(64);
+let frozenFlags = new Uint8Array(16);
+function ensureFrozenCapacity(size) {
+  if (frozenFlags.length < size) {
+    frozenFlags = new Uint8Array(Math.max(size, frozenFlags.length * 2));
+  }
+}
+function ensureOccupancyCapacity(size) {
+  if (occupancyGrid.length < size) {
+    const nextLen = Math.max(size, occupancyGrid.length * 2);
+    const next = new Uint8Array(nextLen);
+    next.set(occupancyGrid);
+    occupancyGrid = next;
+  }
+}
+function reStrideOccupancy(params) {
+  const { rows, oldCols, newCols } = params;
+  const needed = rows * newCols;
+  if (occupancyScratch.length < needed) {
+    occupancyScratch = new Uint8Array(
+      Math.max(needed, occupancyScratch.length * 2)
+    );
+  }
+  occupancyScratch.fill(0, 0, needed);
+  for (let r = 0; r < rows; r++) {
+    const oldRowOffset = r * oldCols;
+    const newRowOffset = r * newCols;
+    for (let c = 0; c < oldCols; c++) {
+      occupancyScratch[newRowOffset + c] = occupancyGrid[oldRowOffset + c];
+    }
+  }
+  ensureOccupancyCapacity(needed);
+  occupancyGrid.fill(0, 0, needed);
+  for (let i = 0; i < needed; i++) {
+    occupancyGrid[i] = occupancyScratch[i];
+  }
+}
+function getPooledTrack(pool, index) {
+  let track = pool[index];
+  if (!track) {
+    track = {
+      minKind: TRACK_KIND_AUTO,
+      minVal: 0,
+      maxKind: TRACK_KIND_AUTO,
+      maxVal: 0
+    };
+    pool[index] = track;
+  }
+  return track;
+}
+function getPooledPlacedItem(index) {
+  let item = PLACED_ITEMS_POOL[index];
+  if (!item) {
+    item = {
+      childIndex: 0,
+      colStart: 0,
+      colSpan: 1,
+      rowStart: 0,
+      rowSpan: 1,
+      hasExplicitCol: false,
+      hasExplicitRow: false
+    };
+    PLACED_ITEMS_POOL[index] = item;
+  }
+  return item;
+}
+function parseFrValue(value) {
+  if (!value.endsWith("fr")) {
+    return 0;
+  }
+  const parsed = Number.parseFloat(value.slice(0, -2));
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    return 0;
+  }
+  return parsed;
+}
+function normalizeTrackSize(track, out) {
+  if (track === void 0 || track === "auto") {
+    out.minKind = TRACK_KIND_AUTO;
+    out.minVal = 0;
+    out.maxKind = TRACK_KIND_AUTO;
+    out.maxVal = 0;
+    return;
+  }
+  if (typeof track === "number") {
+    const v = Number.isFinite(track) && track > 0 ? track : 0;
+    out.minKind = TRACK_KIND_FIXED;
+    out.minVal = v;
+    out.maxKind = TRACK_KIND_FIXED;
+    out.maxVal = v;
+    return;
+  }
+  if (typeof track === "string") {
+    const fr = parseFrValue(track);
+    out.minKind = TRACK_KIND_FIXED;
+    out.minVal = 0;
+    if (fr > 0) {
+      out.maxKind = TRACK_KIND_FR;
+      out.maxVal = fr;
+    } else {
+      out.maxKind = TRACK_KIND_FIXED;
+      out.maxVal = 0;
+    }
+    return;
+  }
+  if (track.min === "auto") {
+    out.minKind = TRACK_KIND_AUTO;
+    out.minVal = 0;
+  } else {
+    const minV = Number.isFinite(track.min) && track.min > 0 ? track.min : 0;
+    out.minKind = TRACK_KIND_FIXED;
+    out.minVal = minV;
+  }
+  if (track.max === "auto") {
+    out.maxKind = TRACK_KIND_AUTO;
+    out.maxVal = 0;
+  } else if (typeof track.max === "number") {
+    const maxV = Number.isFinite(track.max) && track.max > 0 ? track.max : 0;
+    out.maxKind = TRACK_KIND_FIXED;
+    out.maxVal = out.minKind === TRACK_KIND_FIXED && maxV < out.minVal ? out.minVal : maxV;
+  } else {
+    const fr = parseFrValue(track.max);
+    if (fr > 0) {
+      out.maxKind = TRACK_KIND_FR;
+      out.maxVal = fr;
+    } else {
+      out.maxKind = TRACK_KIND_FIXED;
+      out.maxVal = out.minKind === TRACK_KIND_FIXED ? out.minVal : 0;
+    }
+  }
+}
+function getExplicitTrackCount(template) {
+  if (template === void 0) {
+    return 0;
+  }
+  if (typeof template === "number") {
+    if (!Number.isFinite(template) || template <= 0) {
+      return 0;
+    }
+    return Math.floor(template);
+  }
+  return template.length;
+}
+function materializeTracks(params) {
+  const { template, autoTrack, totalCount, pool } = params;
+  const explicitCount = getExplicitTrackCount(template);
+  normalizeTrackSize(autoTrack, SCRATCH_AUTO_TRACK);
+  for (let i = 0; i < totalCount; i++) {
+    const target = getPooledTrack(pool, i);
+    if (i < explicitCount) {
+      if (typeof template === "number") {
+        target.minKind = TRACK_KIND_FIXED;
+        target.minVal = 0;
+        target.maxKind = TRACK_KIND_FR;
+        target.maxVal = 1;
+      } else if (template !== void 0) {
+        normalizeTrackSize(template[i], target);
+      }
+    } else {
+      target.minKind = SCRATCH_AUTO_TRACK.minKind;
+      target.minVal = SCRATCH_AUTO_TRACK.minVal;
+      target.maxKind = SCRATCH_AUTO_TRACK.maxKind;
+      target.maxVal = SCRATCH_AUTO_TRACK.maxVal;
+    }
+  }
+}
+function resolvePlacement(value, out) {
+  if (value === void 0) {
+    out.hasExplicitStart = false;
+    out.start = 0;
+    out.span = 1;
+    return;
+  }
+  if (typeof value === "number") {
+    const line = Number.isFinite(value) ? Math.floor(value) : 1;
+    out.hasExplicitStart = true;
+    out.start = Math.max(0, line - 1);
+    out.span = 1;
+    return;
+  }
+  const hasStart = value.start !== void 0 && Number.isFinite(value.start);
+  const hasEnd = value.end !== void 0 && Number.isFinite(value.end);
+  const rawSpan = value.span !== void 0 && Number.isFinite(value.span) ? Math.max(1, Math.floor(value.span)) : 1;
+  if (hasStart && hasEnd) {
+    const s = Math.max(1, Math.floor(value.start));
+    const e = Math.floor(value.end);
+    out.hasExplicitStart = true;
+    out.start = s - 1;
+    out.span = Math.max(1, e - s);
+    return;
+  }
+  if (hasStart) {
+    const s = Math.max(1, Math.floor(value.start));
+    out.hasExplicitStart = true;
+    out.start = s - 1;
+    out.span = rawSpan;
+    return;
+  }
+  if (hasEnd) {
+    const e = Math.max(1, Math.floor(value.end));
+    out.hasExplicitStart = true;
+    out.start = Math.max(0, e - rawSpan - 1);
+    out.span = rawSpan;
+    return;
+  }
+  out.hasExplicitStart = false;
+  out.start = 0;
+  out.span = rawSpan;
+}
+function isRectFree(params) {
+  const { rowStart, rowSpan, colStart, colSpan, totalRows, totalCols } = params;
+  const rowEnd = Math.min(totalRows, rowStart + rowSpan);
+  const colEnd = Math.min(totalCols, colStart + colSpan);
+  for (let r = rowStart; r < rowEnd; r++) {
+    const rowOffset = r * totalCols;
+    for (let c = colStart; c < colEnd; c++) {
+      if (occupancyGrid[rowOffset + c] !== 0) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+function markRectOccupied(params) {
+  const { rowStart, rowSpan, colStart, colSpan, totalCols } = params;
+  for (let r = rowStart; r < rowStart + rowSpan; r++) {
+    const rowOffset = r * totalCols;
+    for (let c = colStart; c < colStart + colSpan; c++) {
+      occupancyGrid[rowOffset + c] = 1;
+    }
+  }
+}
+function placeGridItems(params) {
+  const { children, explicitCols, explicitRows, autoFlow } = params;
+  const count = children.length;
+  const isRowFlow = autoFlow !== GridAutoFlow.COLUMN;
+  let totalCols = isRowFlow ? Math.max(1, explicitCols) : Math.max(explicitCols, count > 0 ? 1 : 0);
+  let totalRows = isRowFlow ? Math.max(explicitRows, count > 0 ? 1 : 0) : Math.max(1, explicitRows);
+  for (let i = 0; i < count; i++) {
+    const child = children[i];
+    const item = getPooledPlacedItem(i);
+    item.childIndex = i;
+    resolvePlacement(child.gridColumn, SCRATCH_PLACEMENT);
+    item.hasExplicitCol = SCRATCH_PLACEMENT.hasExplicitStart;
+    item.colStart = SCRATCH_PLACEMENT.start;
+    item.colSpan = SCRATCH_PLACEMENT.span;
+    resolvePlacement(child.gridRow, SCRATCH_PLACEMENT);
+    item.hasExplicitRow = SCRATCH_PLACEMENT.hasExplicitStart;
+    item.rowStart = SCRATCH_PLACEMENT.start;
+    item.rowSpan = SCRATCH_PLACEMENT.span;
+    if (item.hasExplicitCol) {
+      totalCols = Math.max(totalCols, item.colStart + item.colSpan);
+    }
+    if (item.hasExplicitRow) {
+      totalRows = Math.max(totalRows, item.rowStart + item.rowSpan);
+    }
+    if (isRowFlow && item.colSpan > totalCols) {
+      totalCols = item.colSpan;
+    }
+    if (!isRowFlow && item.rowSpan > totalRows) {
+      totalRows = item.rowSpan;
+    }
+  }
+  const initialCells = totalRows * totalCols;
+  ensureOccupancyCapacity(initialCells);
+  occupancyGrid.fill(0, 0, initialCells);
+  const expandGrid = (nextRows, nextCols) => {
+    const targetRows = Math.max(totalRows, nextRows);
+    const targetCols = Math.max(totalCols, nextCols);
+    if (targetCols !== totalCols) {
+      reStrideOccupancy({
+        rows: totalRows,
+        oldCols: totalCols,
+        newCols: targetCols
+      });
+      totalCols = targetCols;
+    }
+    if (targetRows > totalRows) {
+      const oldCells = totalRows * totalCols;
+      const newCells = targetRows * totalCols;
+      ensureOccupancyCapacity(newCells);
+      occupancyGrid.fill(0, oldCells, newCells);
+      totalRows = targetRows;
+    }
+  };
+  for (let i = 0; i < count; i++) {
+    const item = PLACED_ITEMS_POOL[i];
+    if (item.hasExplicitCol && item.hasExplicitRow) {
+      expandGrid(item.rowStart + item.rowSpan, item.colStart + item.colSpan);
+      markRectOccupied({
+        rowStart: item.rowStart,
+        rowSpan: item.rowSpan,
+        colStart: item.colStart,
+        colSpan: item.colSpan,
+        totalCols
+      });
+    }
+  }
+  for (let i = 0; i < count; i++) {
+    const item = PLACED_ITEMS_POOL[i];
+    if (isRowFlow && item.hasExplicitRow && !item.hasExplicitCol) {
+      let col = 0;
+      while (!isRectFree({
+        rowStart: item.rowStart,
+        rowSpan: item.rowSpan,
+        colStart: col,
+        colSpan: item.colSpan,
+        totalRows,
+        totalCols
+      })) {
+        col += 1;
+      }
+      item.colStart = col;
+      expandGrid(item.rowStart + item.rowSpan, col + item.colSpan);
+      markRectOccupied({
+        rowStart: item.rowStart,
+        rowSpan: item.rowSpan,
+        colStart: col,
+        colSpan: item.colSpan,
+        totalCols
+      });
+    } else if (!isRowFlow && item.hasExplicitCol && !item.hasExplicitRow) {
+      let row = 0;
+      while (!isRectFree({
+        rowStart: row,
+        rowSpan: item.rowSpan,
+        colStart: item.colStart,
+        colSpan: item.colSpan,
+        totalRows,
+        totalCols
+      })) {
+        row += 1;
+      }
+      item.rowStart = row;
+      expandGrid(row + item.rowSpan, item.colStart + item.colSpan);
+      markRectOccupied({
+        rowStart: row,
+        rowSpan: item.rowSpan,
+        colStart: item.colStart,
+        colSpan: item.colSpan,
+        totalCols
+      });
+    }
+  }
+  let cursorRow = 0;
+  let cursorCol = 0;
+  for (let i = 0; i < count; i++) {
+    const item = PLACED_ITEMS_POOL[i];
+    if (item.hasExplicitCol && item.hasExplicitRow) {
+      continue;
+    }
+    if (isRowFlow && item.hasExplicitRow) {
+      continue;
+    }
+    if (!isRowFlow && item.hasExplicitCol) {
+      continue;
+    }
+    if (isRowFlow) {
+      if (item.hasExplicitCol) {
+        let r2 = cursorRow;
+        if (item.colStart < cursorCol) {
+          r2 += 1;
+        }
+        while (!isRectFree({
+          rowStart: r2,
+          rowSpan: item.rowSpan,
+          colStart: item.colStart,
+          colSpan: item.colSpan,
+          totalRows,
+          totalCols
+        })) {
+          r2 += 1;
+        }
+        item.rowStart = r2;
+        expandGrid(r2 + item.rowSpan, item.colStart + item.colSpan);
+        markRectOccupied({
+          rowStart: r2,
+          rowSpan: item.rowSpan,
+          colStart: item.colStart,
+          colSpan: item.colSpan,
+          totalCols
+        });
+        cursorRow = r2;
+        cursorCol = item.colStart + item.colSpan;
+        if (cursorCol >= totalCols) {
+          cursorRow += 1;
+          cursorCol = 0;
+        }
+        continue;
+      }
+      let r = cursorRow;
+      let c = cursorCol;
+      while (true) {
+        if (c + item.colSpan > totalCols) {
+          r += 1;
+          c = 0;
+          continue;
+        }
+        if (isRectFree({
+          rowStart: r,
+          rowSpan: item.rowSpan,
+          colStart: c,
+          colSpan: item.colSpan,
+          totalRows,
+          totalCols
+        })) {
+          break;
+        }
+        c += 1;
+      }
+      item.rowStart = r;
+      item.colStart = c;
+      expandGrid(r + item.rowSpan, c + item.colSpan);
+      markRectOccupied({
+        rowStart: r,
+        rowSpan: item.rowSpan,
+        colStart: c,
+        colSpan: item.colSpan,
+        totalCols
+      });
+      cursorRow = r;
+      cursorCol = c + item.colSpan;
+      if (cursorCol >= totalCols) {
+        cursorRow += 1;
+        cursorCol = 0;
+      }
+    } else {
+      if (item.hasExplicitRow) {
+        let c2 = cursorCol;
+        if (item.rowStart < cursorRow) {
+          c2 += 1;
+        }
+        while (!isRectFree({
+          rowStart: item.rowStart,
+          rowSpan: item.rowSpan,
+          colStart: c2,
+          colSpan: item.colSpan,
+          totalRows,
+          totalCols
+        })) {
+          c2 += 1;
+        }
+        item.colStart = c2;
+        expandGrid(item.rowStart + item.rowSpan, c2 + item.colSpan);
+        markRectOccupied({
+          rowStart: item.rowStart,
+          rowSpan: item.rowSpan,
+          colStart: c2,
+          colSpan: item.colSpan,
+          totalCols
+        });
+        cursorCol = c2;
+        cursorRow = item.rowStart + item.rowSpan;
+        if (cursorRow >= totalRows) {
+          cursorCol += 1;
+          cursorRow = 0;
+        }
+        continue;
+      }
+      let r = cursorRow;
+      let c = cursorCol;
+      while (true) {
+        if (r + item.rowSpan > totalRows) {
+          c += 1;
+          r = 0;
+          continue;
+        }
+        if (isRectFree({
+          rowStart: r,
+          rowSpan: item.rowSpan,
+          colStart: c,
+          colSpan: item.colSpan,
+          totalRows,
+          totalCols
+        })) {
+          break;
+        }
+        r += 1;
+      }
+      item.rowStart = r;
+      item.colStart = c;
+      expandGrid(r + item.rowSpan, c + item.colSpan);
+      markRectOccupied({
+        rowStart: r,
+        rowSpan: item.rowSpan,
+        colStart: c,
+        colSpan: item.colSpan,
+        totalCols
+      });
+      cursorCol = c;
+      cursorRow = r + item.rowSpan;
+      if (cursorRow >= totalRows) {
+        cursorCol += 1;
+        cursorRow = 0;
+      }
+    }
+  }
+  return { totalCols, totalRows };
+}
+function getItemOuterSize(child, isCol) {
+  const margin = toResolvedSpacing(child.margin, SCRATCH_CHILD_MARGIN);
+  if (isCol) {
+    return child.width + margin.left + margin.right;
+  }
+  return child.height + margin.top + margin.bottom;
+}
+function resolveAxisTrackSizes(params) {
+  const {
+    tracks,
+    trackCount,
+    sizesOut,
+    children,
+    itemCount,
+    available,
+    gap,
+    isCol
+  } = params;
+  sizesOut.length = trackCount;
+  for (let t = 0; t < trackCount; t++) {
+    const track = tracks[t];
+    sizesOut[t] = track.minKind === TRACK_KIND_FIXED ? track.minVal : 0;
+  }
+  for (let i = 0; i < itemCount; i++) {
+    const item = PLACED_ITEMS_POOL[i];
+    const span = isCol ? item.colSpan : item.rowSpan;
+    if (span !== 1) {
+      continue;
+    }
+    const start = isCol ? item.colStart : item.rowStart;
+    const track = tracks[start];
+    if (track.minKind !== TRACK_KIND_AUTO && track.maxKind !== TRACK_KIND_AUTO) {
+      continue;
+    }
+    const outer = getItemOuterSize(children[item.childIndex], isCol);
+    if (outer > sizesOut[start]) {
+      sizesOut[start] = outer;
+    }
+    if (track.maxKind === TRACK_KIND_FIXED && sizesOut[start] > track.maxVal) {
+      sizesOut[start] = track.maxVal;
+    }
+    if (track.minKind === TRACK_KIND_FIXED && sizesOut[start] < track.minVal) {
+      sizesOut[start] = track.minVal;
+    }
+  }
+  for (let i = 0; i < itemCount; i++) {
+    const item = PLACED_ITEMS_POOL[i];
+    const span = isCol ? item.colSpan : item.rowSpan;
+    if (span <= 1) {
+      continue;
+    }
+    const start = isCol ? item.colStart : item.rowStart;
+    const end = start + span;
+    const outer = getItemOuterSize(children[item.childIndex], isCol);
+    let currentSpanSize = computeGapTotal(span, gap);
+    let autoCount = 0;
+    let frCount = 0;
+    for (let t = start; t < end; t++) {
+      const track = tracks[t];
+      currentSpanSize += sizesOut[t];
+      if (track.minKind === TRACK_KIND_AUTO || track.maxKind === TRACK_KIND_AUTO) {
+        autoCount += 1;
+      } else if (track.maxKind === TRACK_KIND_FR) {
+        frCount += 1;
+      }
+    }
+    const deficit = outer - currentSpanSize;
+    if (deficit <= FR_EPSILON) {
+      continue;
+    }
+    if (autoCount > 0) {
+      const share = deficit / autoCount;
+      for (let t = start; t < end; t++) {
+        const track = tracks[t];
+        if (track.minKind === TRACK_KIND_AUTO || track.maxKind === TRACK_KIND_AUTO) {
+          let next = sizesOut[t] + share;
+          if (track.maxKind === TRACK_KIND_FIXED && next > track.maxVal) {
+            next = track.maxVal;
+          }
+          sizesOut[t] = next;
+        }
+      }
+    } else if (frCount > 0 && !Number.isFinite(available)) {
+      const share = deficit / frCount;
+      for (let t = start; t < end; t++) {
+        if (tracks[t].maxKind === TRACK_KIND_FR) {
+          sizesOut[t] += share;
+        }
+      }
+    }
+  }
+  let hasFr = false;
+  for (let t = 0; t < trackCount; t++) {
+    if (tracks[t].maxKind === TRACK_KIND_FR) {
+      hasFr = true;
+      break;
+    }
+  }
+  if (!hasFr) {
+    return;
+  }
+  if (Number.isFinite(available)) {
+    ensureFrozenCapacity(trackCount);
+    let frozenUsed = computeGapTotal(trackCount, gap);
+    for (let t = 0; t < trackCount; t++) {
+      if (tracks[t].maxKind === TRACK_KIND_FR) {
+        frozenFlags[t] = 0;
+      } else {
+        frozenFlags[t] = 1;
+        frozenUsed += sizesOut[t];
+      }
+    }
+    let remaining = Math.max(0, available - frozenUsed);
+    for (let iter = 0; iter < trackCount; iter++) {
+      let totalFr = 0;
+      for (let t = 0; t < trackCount; t++) {
+        if (frozenFlags[t] === 0) {
+          totalFr += tracks[t].maxVal;
+        }
+      }
+      if (totalFr <= FR_EPSILON || remaining <= FR_EPSILON) {
+        break;
+      }
+      let newlyFrozen = false;
+      for (let t = 0; t < trackCount; t++) {
+        if (frozenFlags[t] !== 0) {
+          continue;
+        }
+        const share = remaining * (tracks[t].maxVal / totalFr);
+        if (share < sizesOut[t] - FR_EPSILON) {
+          frozenFlags[t] = 1;
+          remaining = Math.max(0, remaining - sizesOut[t]);
+          newlyFrozen = true;
+        }
+      }
+      if (newlyFrozen) {
+        continue;
+      }
+      for (let t = 0; t < trackCount; t++) {
+        if (frozenFlags[t] === 0) {
+          sizesOut[t] = remaining * (tracks[t].maxVal / totalFr);
+        }
+      }
+      break;
+    }
+    return;
+  }
+  let frUnit = 0;
+  for (let i = 0; i < itemCount; i++) {
+    const item = PLACED_ITEMS_POOL[i];
+    const start = isCol ? item.colStart : item.rowStart;
+    const span = isCol ? item.colSpan : item.rowSpan;
+    const end = start + span;
+    let spanFr = 0;
+    let nonFrSize = computeGapTotal(span, gap);
+    for (let t = start; t < end; t++) {
+      if (tracks[t].maxKind === TRACK_KIND_FR) {
+        spanFr += tracks[t].maxVal;
+      } else {
+        nonFrSize += sizesOut[t];
+      }
+    }
+    if (spanFr <= FR_EPSILON) {
+      continue;
+    }
+    const outer = getItemOuterSize(children[item.childIndex], isCol);
+    const needed = Math.max(0, outer - nonFrSize);
+    const candidate = needed / spanFr;
+    if (candidate > frUnit) {
+      frUnit = candidate;
+    }
+  }
+  for (let t = 0; t < trackCount; t++) {
+    if (tracks[t].maxKind === TRACK_KIND_FR) {
+      const target = frUnit * tracks[t].maxVal;
+      if (target > sizesOut[t]) {
+        sizesOut[t] = target;
+      }
+    }
+  }
+}
+function computeAxisTrackStarts(params) {
+  const {
+    sizes,
+    count,
+    startsOut,
+    edgeStart,
+    direction,
+    innerSize,
+    gap,
+    distribution
+  } = params;
+  startsOut.length = count;
+  if (count === 0) {
+    return;
+  }
+  let used = computeGapTotal(count, gap);
+  for (let i = 0; i < count; i++) {
+    used += sizes[i];
+  }
+  const remaining = innerSize - used;
+  let startOffset = 0;
+  let extraStep = 0;
+  if (distribution === JustifyContent.CENTER) {
+    startOffset = remaining / 2;
+  } else if (distribution === JustifyContent.END) {
+    startOffset = remaining;
+  } else if (remaining > 0) {
+    if (distribution === JustifyContent.SPACE_BETWEEN && count > 1) {
+      extraStep = remaining / (count - 1);
+    } else if (distribution === JustifyContent.SPACE_EVENLY) {
+      extraStep = remaining / (count + 1);
+      startOffset = extraStep;
+    } else if (distribution === JustifyContent.SPACE_AROUND) {
+      extraStep = remaining / count;
+      startOffset = extraStep / 2;
+    }
+  }
+  let cursor = edgeStart + startOffset * direction;
+  for (let i = 0; i < count; i++) {
+    startsOut[i] = cursor;
+    cursor += (sizes[i] + gap + extraStep) * direction;
+  }
+}
+function measureGridSize(params) {
+  const {
+    availableWidth,
+    availableHeight,
+    columnGap = 0,
+    rowGap = 0,
+    gridTemplateColumns,
+    gridTemplateRows,
+    gridAutoColumns,
+    gridAutoRows,
+    gridAutoFlow = GridAutoFlow.ROW,
+    children
+  } = params;
+  const colGap = Math.max(0, columnGap);
+  const rGap = Math.max(0, rowGap);
+  const explicitCols = getExplicitTrackCount(gridTemplateColumns);
+  const explicitRows = getExplicitTrackCount(gridTemplateRows);
+  if (children.length === 0) {
+    let fixedWidth = 0;
+    if (explicitCols > 0) {
+      materializeTracks({
+        template: gridTemplateColumns,
+        autoTrack: gridAutoColumns,
+        totalCount: explicitCols,
+        pool: COL_TRACK_POOL
+      });
+      let hasAnyFixed = false;
+      for (let c = 0; c < explicitCols; c++) {
+        if (COL_TRACK_POOL[c].minKind === TRACK_KIND_FIXED) {
+          fixedWidth += COL_TRACK_POOL[c].minVal;
+          if (COL_TRACK_POOL[c].minVal > 0) {
+            hasAnyFixed = true;
+          }
+        }
+      }
+      if (hasAnyFixed) {
+        fixedWidth += computeGapTotal(explicitCols, colGap);
+      }
+    }
+    let fixedHeight = 0;
+    if (explicitRows > 0) {
+      materializeTracks({
+        template: gridTemplateRows,
+        autoTrack: gridAutoRows,
+        totalCount: explicitRows,
+        pool: ROW_TRACK_POOL
+      });
+      let hasAnyFixed = false;
+      for (let r = 0; r < explicitRows; r++) {
+        if (ROW_TRACK_POOL[r].minKind === TRACK_KIND_FIXED) {
+          fixedHeight += ROW_TRACK_POOL[r].minVal;
+          if (ROW_TRACK_POOL[r].minVal > 0) {
+            hasAnyFixed = true;
+          }
+        }
+      }
+      if (hasAnyFixed) {
+        fixedHeight += computeGapTotal(explicitRows, rGap);
+      }
+    }
+    return { width: fixedWidth, height: fixedHeight };
+  }
+  const { totalCols, totalRows } = placeGridItems({
+    children,
+    explicitCols,
+    explicitRows,
+    autoFlow: gridAutoFlow
+  });
+  materializeTracks({
+    template: gridTemplateColumns,
+    autoTrack: gridAutoColumns,
+    totalCount: totalCols,
+    pool: COL_TRACK_POOL
+  });
+  materializeTracks({
+    template: gridTemplateRows,
+    autoTrack: gridAutoRows,
+    totalCount: totalRows,
+    pool: ROW_TRACK_POOL
+  });
+  resolveAxisTrackSizes({
+    tracks: COL_TRACK_POOL,
+    trackCount: totalCols,
+    sizesOut: COL_SIZES,
+    children,
+    itemCount: children.length,
+    available: availableWidth,
+    gap: colGap,
+    isCol: true
+  });
+  resolveAxisTrackSizes({
+    tracks: ROW_TRACK_POOL,
+    trackCount: totalRows,
+    sizesOut: ROW_SIZES,
+    children,
+    itemCount: children.length,
+    available: availableHeight,
+    gap: rGap,
+    isCol: false
+  });
+  let totalWidth = computeGapTotal(totalCols, colGap);
+  for (let c = 0; c < totalCols; c++) {
+    totalWidth += COL_SIZES[c];
+  }
+  let totalHeight = computeGapTotal(totalRows, rGap);
+  for (let r = 0; r < totalRows; r++) {
+    totalHeight += ROW_SIZES[r];
+  }
+  return { width: totalWidth, height: totalHeight };
+}
+function computeGridChildrenLayout(params) {
+  const {
+    containerWidth,
+    containerHeight,
+    padding,
+    columnGap = 0,
+    rowGap = 0,
+    gridTemplateColumns,
+    gridTemplateRows,
+    gridAutoColumns,
+    gridAutoRows,
+    gridAutoFlow = GridAutoFlow.ROW,
+    justifyContent = JustifyContent.START,
+    alignContent = AlignContent.START,
+    justifyItems = JustifyItems.STRETCH,
+    alignItems = AlignItems.STRETCH,
+    children,
+    out
+  } = params;
+  const positions = out ?? /* @__PURE__ */ new Map();
+  if (children.length === 0) {
+    positions.clear();
+    return positions;
+  }
+  const pad = toResolvedSpacing(padding, SCRATCH_CONTAINER_PAD);
+  const innerWidth = Math.max(0, containerWidth - pad.left - pad.right);
+  const innerHeight = Math.max(0, containerHeight - pad.top - pad.bottom);
+  const colGap = Math.max(0, columnGap);
+  const rGap = Math.max(0, rowGap);
+  const explicitCols = getExplicitTrackCount(gridTemplateColumns);
+  const explicitRows = getExplicitTrackCount(gridTemplateRows);
+  const { totalCols, totalRows } = placeGridItems({
+    children,
+    explicitCols,
+    explicitRows,
+    autoFlow: gridAutoFlow
+  });
+  materializeTracks({
+    template: gridTemplateColumns,
+    autoTrack: gridAutoColumns,
+    totalCount: totalCols,
+    pool: COL_TRACK_POOL
+  });
+  materializeTracks({
+    template: gridTemplateRows,
+    autoTrack: gridAutoRows,
+    totalCount: totalRows,
+    pool: ROW_TRACK_POOL
+  });
+  resolveAxisTrackSizes({
+    tracks: COL_TRACK_POOL,
+    trackCount: totalCols,
+    sizesOut: COL_SIZES,
+    children,
+    itemCount: children.length,
+    available: innerWidth,
+    gap: colGap,
+    isCol: true
+  });
+  resolveAxisTrackSizes({
+    tracks: ROW_TRACK_POOL,
+    trackCount: totalRows,
+    sizesOut: ROW_SIZES,
+    children,
+    itemCount: children.length,
+    available: innerHeight,
+    gap: rGap,
+    isCol: false
+  });
+  computeAxisTrackStarts({
+    sizes: COL_SIZES,
+    count: totalCols,
+    startsOut: COL_STARTS,
+    edgeStart: -containerWidth / 2 + pad.left,
+    direction: 1,
+    innerSize: innerWidth,
+    gap: colGap,
+    distribution: justifyContent
+  });
+  computeAxisTrackStarts({
+    sizes: ROW_SIZES,
+    count: totalRows,
+    startsOut: ROW_STARTS,
+    edgeStart: containerHeight / 2 - pad.top,
+    direction: -1,
+    innerSize: innerHeight,
+    gap: rGap,
+    distribution: alignContent
+  });
+  ACTIVE_CHILD_IDS.clear();
+  for (let i = 0; i < children.length; i++) {
+    const item = PLACED_ITEMS_POOL[i];
+    const child = children[item.childIndex];
+    const margin = toResolvedSpacing(child.margin, SCRATCH_CHILD_MARGIN);
+    const c0 = item.colStart;
+    const c1 = c0 + item.colSpan - 1;
+    const r0 = item.rowStart;
+    const r1 = r0 + item.rowSpan - 1;
+    const cellLeft = COL_STARTS[c0];
+    const cellRight = COL_STARTS[c1] + COL_SIZES[c1];
+    const cellWidth = Math.max(0, cellRight - cellLeft);
+    const cellTop = ROW_STARTS[r0];
+    const cellBottom = ROW_STARTS[r1] - ROW_SIZES[r1];
+    const cellHeight = Math.max(0, cellTop - cellBottom);
+    const effJustify = child.justifySelf && child.justifySelf !== JustifySelf.AUTO ? child.justifySelf : justifyItems;
+    const effAlign = child.alignSelf && child.alignSelf !== AlignSelf.AUTO ? child.alignSelf : alignItems;
+    let effectiveWidth = child.width;
+    let isStretchedX = false;
+    if (effJustify === JustifyItems.STRETCH && child.hasExplicitWidth === false) {
+      const stretched = Math.max(0, cellWidth - margin.left - margin.right);
+      effectiveWidth = clampDimension({
+        value: stretched,
+        min: child.minWidth,
+        max: child.maxWidth
+      });
+      isStretchedX = effectiveWidth >= stretched - FR_EPSILON;
+    }
+    let effectiveHeight = child.height;
+    let isStretchedY = false;
+    if (effAlign === AlignItems.STRETCH && child.hasExplicitHeight === false) {
+      const stretched = Math.max(0, cellHeight - margin.top - margin.bottom);
+      effectiveHeight = clampDimension({
+        value: stretched,
+        min: child.minHeight,
+        max: child.maxHeight
+      });
+      isStretchedY = effectiveHeight >= stretched - FR_EPSILON;
+    }
+    let x;
+    if (effJustify === JustifyItems.CENTER || effJustify === JustifyItems.STRETCH && isStretchedX) {
+      x = (cellLeft + cellRight) / 2 + (margin.left - margin.right) / 2;
+    } else if (effJustify === JustifyItems.END) {
+      x = cellRight - margin.right - effectiveWidth / 2;
+    } else {
+      x = cellLeft + margin.left + effectiveWidth / 2;
+    }
+    let y;
+    if (effAlign === AlignItems.CENTER || effAlign === AlignItems.STRETCH && isStretchedY) {
+      y = (cellTop + cellBottom) / 2 + (margin.bottom - margin.top) / 2;
+    } else if (effAlign === AlignItems.END) {
+      y = cellBottom + margin.bottom + effectiveHeight / 2;
+    } else {
+      y = cellTop - margin.top - effectiveHeight / 2;
+    }
+    ACTIVE_CHILD_IDS.add(child.id);
+    let pos = positions.get(child.id);
+    if (!pos) {
+      pos = { x: 0, y: 0 };
+      positions.set(child.id, pos);
+    }
+    pos.x = x;
+    pos.y = y;
+    pos.width = effectiveWidth;
+    pos.height = effectiveHeight;
+  }
+  for (const existingId of positions.keys()) {
+    if (!ACTIVE_CHILD_IDS.has(existingId)) {
+      positions.delete(existingId);
+    }
   }
   return positions;
 }
@@ -1728,6 +2788,87 @@ const PROPERTY_REGISTRY = {
     inheritable: false,
     dirtyFlags: DirtyFlag.Layout,
     propagateLayoutToRoot: true
+  },
+  columnGap: {
+    defaultValue: () => void 0,
+    inheritable: false,
+    dirtyFlags: DirtyFlag.Layout,
+    propagateLayoutToRoot: true
+  },
+  rowGap: {
+    defaultValue: () => void 0,
+    inheritable: false,
+    dirtyFlags: DirtyFlag.Layout,
+    propagateLayoutToRoot: true
+  },
+  display: {
+    defaultValue: () => Display.FLEX,
+    inheritable: false,
+    dirtyFlags: DirtyFlag.Layout,
+    propagateLayoutToRoot: true
+  },
+  gridTemplateColumns: {
+    defaultValue: () => void 0,
+    inheritable: false,
+    dirtyFlags: DirtyFlag.Layout,
+    propagateLayoutToRoot: true
+  },
+  gridTemplateRows: {
+    defaultValue: () => void 0,
+    inheritable: false,
+    dirtyFlags: DirtyFlag.Layout,
+    propagateLayoutToRoot: true
+  },
+  gridAutoColumns: {
+    defaultValue: () => "auto",
+    inheritable: false,
+    dirtyFlags: DirtyFlag.Layout,
+    propagateLayoutToRoot: true
+  },
+  gridAutoRows: {
+    defaultValue: () => "auto",
+    inheritable: false,
+    dirtyFlags: DirtyFlag.Layout,
+    propagateLayoutToRoot: true
+  },
+  gridAutoFlow: {
+    defaultValue: () => GridAutoFlow.ROW,
+    inheritable: false,
+    dirtyFlags: DirtyFlag.Layout,
+    propagateLayoutToRoot: true
+  },
+  justifyItems: {
+    defaultValue: () => JustifyItems.STRETCH,
+    inheritable: false,
+    dirtyFlags: DirtyFlag.Layout,
+    propagateLayoutToRoot: true
+  },
+  alignContent: {
+    defaultValue: () => AlignContent.START,
+    inheritable: false,
+    dirtyFlags: DirtyFlag.Layout,
+    propagateLayoutToRoot: true
+  },
+  gridColumn: {
+    defaultValue: () => void 0,
+    inheritable: false,
+    dirtyFlags: DirtyFlag.Layout,
+    propagateLayoutToRoot: true,
+    affectsOuterBox: true
+  },
+  gridRow: {
+    defaultValue: () => void 0,
+    inheritable: false,
+    dirtyFlags: DirtyFlag.Layout,
+    propagateLayoutToRoot: true,
+    affectsOuterBox: true
+  },
+  justifySelf: {
+    defaultValue: () => JustifySelf.AUTO,
+    inheritable: false,
+    dirtyFlags: DirtyFlag.Layout,
+    propagateLayoutToRoot: true,
+    affectsOuterBox: true
   },
   content: {
     defaultValue: () => void 0,
@@ -3145,6 +4286,45 @@ class UINode extends Object3D {
   getFlexShrink() {
     return this.styles.get("flexShrink");
   }
+  getDisplay() {
+    return this.styles.get("display");
+  }
+  getGridTemplateColumns() {
+    return this.styles.get("gridTemplateColumns");
+  }
+  getGridTemplateRows() {
+    return this.styles.get("gridTemplateRows");
+  }
+  getGridAutoColumns() {
+    return this.styles.get("gridAutoColumns");
+  }
+  getGridAutoRows() {
+    return this.styles.get("gridAutoRows");
+  }
+  getGridAutoFlow() {
+    return this.styles.get("gridAutoFlow");
+  }
+  getColumnGap() {
+    return this.styles.get("columnGap");
+  }
+  getRowGap() {
+    return this.styles.get("rowGap");
+  }
+  getJustifyItems() {
+    return this.styles.get("justifyItems");
+  }
+  getAlignContent() {
+    return this.styles.get("alignContent");
+  }
+  getGridColumn() {
+    return this.styles.get("gridColumn");
+  }
+  getGridRow() {
+    return this.styles.get("gridRow");
+  }
+  getJustifySelf() {
+    return this.styles.get("justifySelf");
+  }
   getVerticalAlign() {
     return this.styles.get("verticalAlign");
   }
@@ -3479,6 +4659,14 @@ class Block extends UINode {
         max: maxW
       });
     }
+    if (this.isGridLayout()) {
+      const gridSize = this.measureGridBoxesSize(false);
+      return clampDimension({
+        value: gridSize.width + padX,
+        min: minW,
+        max: maxW
+      });
+    }
     if (this.childrenBoxes.length > 0 && this.getFlexWrap() !== FlexWrap.NOWRAP) {
       const wrapped = this.measureWrappedBoxesSize(false);
       return clampDimension({
@@ -3517,6 +4705,14 @@ class Block extends UINode {
       const inlineHeight = this.measureHomogeneousInlineSize().height;
       return clampDimension({
         value: inlineHeight + padY,
+        min: minH,
+        max: maxH
+      });
+    }
+    if (this.isGridLayout()) {
+      const gridSize = this.measureGridBoxesSize(false);
+      return clampDimension({
+        value: gridSize.height + padY,
         min: minH,
         max: maxH
       });
@@ -3582,6 +4778,12 @@ class Block extends UINode {
       const inlineSize = this.measureHomogeneousInlineSize();
       rawWidth = localWidth ?? inlineSize.width + padX;
       rawHeight = localHeight ?? inlineSize.height + padY;
+    } else if (this.isGridLayout()) {
+      this.anonymousRuns.length = 0;
+      this.anonymousRunsMeasuredWidth = -1;
+      const gridSize = this.measureGridBoxesSize(true);
+      rawWidth = localWidth ?? gridSize.width + padX;
+      rawHeight = localHeight ?? gridSize.height + padY;
     } else if (this.childrenBoxes.length > 0 && this.getFlexWrap() !== FlexWrap.NOWRAP) {
       this.anonymousRuns.length = 0;
       this.anonymousRunsMeasuredWidth = -1;
@@ -3740,18 +4942,40 @@ class Block extends UINode {
       return;
     }
     const inputs = this.fillLayoutBoxInputsBuffer(true);
-    computeBlockChildrenLayout({
-      containerWidth: this.layoutWidth,
-      containerHeight: this.layoutHeight,
-      padding: this.getResolvedPadding(),
-      gap: this.getGap(),
-      contentDirection: this.getContentDirection(),
-      justifyContent: this.getJustifyContent(),
-      alignItems: this.getAlignItems(),
-      flexWrap: this.getFlexWrap(),
-      children: inputs,
-      out: this.childrenPos
-    });
+    if (this.isGridLayout()) {
+      const gap = this.getGap();
+      computeGridChildrenLayout({
+        containerWidth: this.layoutWidth,
+        containerHeight: this.layoutHeight,
+        padding: this.getResolvedPadding(),
+        columnGap: this.getColumnGap() ?? gap,
+        rowGap: this.getRowGap() ?? gap,
+        gridTemplateColumns: this.getGridTemplateColumns(),
+        gridTemplateRows: this.getGridTemplateRows(),
+        gridAutoColumns: this.getGridAutoColumns(),
+        gridAutoRows: this.getGridAutoRows(),
+        gridAutoFlow: this.getGridAutoFlow(),
+        justifyContent: this.getJustifyContent(),
+        alignContent: this.getAlignContent(),
+        justifyItems: this.getJustifyItems(),
+        alignItems: this.styles.getLocal("alignItems") ?? AlignItems.STRETCH,
+        children: inputs,
+        out: this.childrenPos
+      });
+    } else {
+      computeBlockChildrenLayout({
+        containerWidth: this.layoutWidth,
+        containerHeight: this.layoutHeight,
+        padding: this.getResolvedPadding(),
+        gap: this.getGap(),
+        contentDirection: this.getContentDirection(),
+        justifyContent: this.getJustifyContent(),
+        alignItems: this.getAlignItems(),
+        flexWrap: this.getFlexWrap(),
+        children: inputs,
+        out: this.childrenPos
+      });
+    }
     for (let i = 0; i < this.childrenBoxes.length; i++) {
       const child = this.childrenBoxes[i];
       const slot = this.childrenPos.get(child.id);
@@ -3855,6 +5079,9 @@ class Block extends UINode {
       const flexGrow = child.getFlexGrow();
       const flexShrink = child.getFlexShrink();
       const alignSelf = child.getAlignSelf();
+      const gridColumn = child.getGridColumn();
+      const gridRow = child.getGridRow();
+      const justifySelf = child.getJustifySelf();
       const existing = buffer[i];
       if (existing) {
         existing.id = child.id;
@@ -3870,6 +5097,9 @@ class Block extends UINode {
         existing.flexGrow = flexGrow;
         existing.flexShrink = flexShrink;
         existing.alignSelf = alignSelf;
+        existing.gridColumn = gridColumn;
+        existing.gridRow = gridRow;
+        existing.justifySelf = justifySelf;
       } else {
         buffer[i] = {
           id: child.id,
@@ -3884,11 +5114,34 @@ class Block extends UINode {
           maxHeight,
           flexGrow,
           flexShrink,
-          alignSelf
+          alignSelf,
+          gridColumn,
+          gridRow,
+          justifySelf
         };
       }
     }
     return buffer;
+  }
+  isGridLayout() {
+    return this.getDisplay() === Display.GRID;
+  }
+  measureGridBoxesSize(useMeasured) {
+    const pad = this.getResolvedPadding();
+    const gap = this.getGap();
+    const inputs = this.fillLayoutBoxInputsBuffer(useMeasured);
+    return measureGridSize({
+      availableWidth: this.resolveAvailableInlineWidth(),
+      availableHeight: this.resolveAvailablePrimaryHeight(pad),
+      columnGap: this.getColumnGap() ?? gap,
+      rowGap: this.getRowGap() ?? gap,
+      gridTemplateColumns: this.getGridTemplateColumns(),
+      gridTemplateRows: this.getGridTemplateRows(),
+      gridAutoColumns: this.getGridAutoColumns(),
+      gridAutoRows: this.getGridAutoRows(),
+      gridAutoFlow: this.getGridAutoFlow(),
+      children: inputs
+    });
   }
   measureWrappedBoxesSize(useMeasured) {
     const direction = this.getContentDirection();
@@ -3962,6 +5215,27 @@ class Block extends UINode {
     const runs = this.buildMeasuredMixedRuns(inlineWidth);
     const direction = this.getContentDirection();
     const isRow = direction === ContentDirection.ROW || direction === ContentDirection.ROW_REVERSE;
+    if (this.isGridLayout()) {
+      const pad = this.getResolvedPadding();
+      const gap = this.getGap();
+      const inputs = this.fillMixedLayoutInputsBuffer({
+        runs,
+        useMeasured,
+        isRow: false
+      });
+      return measureGridSize({
+        availableWidth: inlineWidth,
+        availableHeight: this.resolveAvailablePrimaryHeight(pad),
+        columnGap: this.getColumnGap() ?? gap,
+        rowGap: this.getRowGap() ?? gap,
+        gridTemplateColumns: this.getGridTemplateColumns(),
+        gridTemplateRows: this.getGridTemplateRows(),
+        gridAutoColumns: this.getGridAutoColumns(),
+        gridAutoRows: this.getGridAutoRows(),
+        gridAutoFlow: this.getGridAutoFlow(),
+        children: inputs
+      });
+    }
     if (this.getFlexWrap() !== FlexWrap.NOWRAP) {
       const pad = this.getResolvedPadding();
       const maxPrimary = isRow ? inlineWidth : this.resolveAvailablePrimaryHeight(pad);
@@ -4071,7 +5345,10 @@ class Block extends UINode {
         maxHeight: child.styles.getLocal("maxHeight"),
         flexGrow: child.getFlexGrow(),
         flexShrink: child.getFlexShrink(),
-        alignSelf: child.getAlignSelf()
+        alignSelf: child.getAlignSelf(),
+        gridColumn: child.getGridColumn(),
+        gridRow: child.getGridRow(),
+        justifySelf: child.getJustifySelf()
       });
     }
     buffer.length = bufferIndex;
@@ -4143,20 +5420,42 @@ class Block extends UINode {
     const buffer = this.fillMixedLayoutInputsBuffer({
       runs,
       useMeasured: true,
-      isRow
+      isRow: this.isGridLayout() ? false : isRow
     });
-    computeBlockChildrenLayout({
-      containerWidth: this.layoutWidth,
-      containerHeight: this.layoutHeight,
-      padding: pad,
-      gap: this.getGap(),
-      contentDirection: direction,
-      justifyContent: this.getJustifyContent(),
-      alignItems: this.getAlignItems(),
-      flexWrap: this.getFlexWrap(),
-      children: buffer,
-      out: this.childrenPos
-    });
+    if (this.isGridLayout()) {
+      const gap = this.getGap();
+      computeGridChildrenLayout({
+        containerWidth: this.layoutWidth,
+        containerHeight: this.layoutHeight,
+        padding: pad,
+        columnGap: this.getColumnGap() ?? gap,
+        rowGap: this.getRowGap() ?? gap,
+        gridTemplateColumns: this.getGridTemplateColumns(),
+        gridTemplateRows: this.getGridTemplateRows(),
+        gridAutoColumns: this.getGridAutoColumns(),
+        gridAutoRows: this.getGridAutoRows(),
+        gridAutoFlow: this.getGridAutoFlow(),
+        justifyContent: this.getJustifyContent(),
+        alignContent: this.getAlignContent(),
+        justifyItems: this.getJustifyItems(),
+        alignItems: this.styles.getLocal("alignItems") ?? AlignItems.STRETCH,
+        children: buffer,
+        out: this.childrenPos
+      });
+    } else {
+      computeBlockChildrenLayout({
+        containerWidth: this.layoutWidth,
+        containerHeight: this.layoutHeight,
+        padding: pad,
+        gap: this.getGap(),
+        contentDirection: direction,
+        justifyContent: this.getJustifyContent(),
+        alignItems: this.getAlignItems(),
+        flexWrap: this.getFlexWrap(),
+        children: buffer,
+        out: this.childrenPos
+      });
+    }
     for (let i = 0; i < this.childrenBoxes.length; i++) {
       const child = this.childrenBoxes[i];
       const slot = this.childrenPos.get(child.id);
@@ -4215,6 +5514,9 @@ class Block extends UINode {
       existing.flexGrow = entry.flexGrow;
       existing.flexShrink = entry.flexShrink;
       existing.alignSelf = entry.alignSelf;
+      existing.gridColumn = entry.gridColumn;
+      existing.gridRow = entry.gridRow;
+      existing.justifySelf = entry.justifySelf;
     } else {
       this.layoutBoxInputsBuffer[index] = entry;
     }
@@ -9373,39 +10675,44 @@ class Keyboard extends UINode {
   }
 }
 export {
-  createFontAsset as $,
+  StateController as $,
   AlignSelf as A,
-  Block as B,
+  Text as B,
   ContentDirection as C,
   DEFAULT_KEYBOARD_HEIGHT as D,
   EL_KEYMAP as E,
   FR_KEYMAP as F,
-  FontKerning as G,
-  FontRegistry as H,
+  GridAutoFlow as G,
+  Block as H,
   InlineBlock as I,
-  JustifyContent as J,
+  JustifySelf as J,
   KEY_OBJECT_TYPE as K,
-  Frame as L,
+  BackgroundSize as L,
   MSDFTextRenderer as M,
   NORD_KEYMAP as N,
-  MaterialController as O,
-  PROPERTY_REGISTRY as P,
-  StateController as Q,
+  BestFit as O,
+  ClippingController as P,
+  FontKerning as Q,
   RU_KEYMAP as R,
   SINGLE_CHARSET_COUNT as S,
   TextRendererRegistry as T,
   UIContext as U,
   VerticalAlign as V,
   Whitespace as W,
-  StyleStore as X,
-  TextType as Y,
-  UINode as Z,
-  UpdateScheduler as _,
+  FontRegistry as X,
+  Frame as Y,
+  MaterialController as Z,
+  PROPERTY_REGISTRY as _,
   DEFAULT_KEYBOARD_ICON_SCALE as a,
-  disposeSharedFrameGeometry as a0,
-  getSharedFrameGeometry as a1,
-  isSharedGeometry as a2,
-  resolveSpacing as a3,
+  StyleStore as a0,
+  TextType as a1,
+  UINode as a2,
+  UpdateScheduler as a3,
+  createFontAsset as a4,
+  disposeSharedFrameGeometry as a5,
+  getSharedFrameGeometry as a6,
+  isSharedGeometry as a7,
+  resolveSpacing as a8,
   DEFAULT_KEYBOARD_LANGUAGE as b,
   DEFAULT_KEYBOARD_MARGIN as c,
   DEFAULT_KEYBOARD_PADDING as d,
@@ -9425,11 +10732,11 @@ export {
   Easings as r,
   DirtyFlag as s,
   FlexWrap as t,
-  AlignItems as u,
-  TextAlign as v,
-  Text as w,
-  BackgroundSize as x,
-  BestFit as y,
-  ClippingController as z
+  Display as u,
+  AlignItems as v,
+  AlignContent as w,
+  JustifyItems as x,
+  JustifyContent as y,
+  TextAlign as z
 };
-//# sourceMappingURL=keyboard-C7d30Nng.js.map
+//# sourceMappingURL=keyboard-DeZUpe4N.js.map
