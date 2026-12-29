@@ -5196,37 +5196,34 @@ class Block extends UINode {
     const minW = this.styles.getLocal("minWidth");
     const maxW = this.styles.getLocal("maxWidth");
     if (localWidth !== void 0) {
-      const clampedW = clampDimension({
+      const clampedW2 = clampDimension({
         value: localWidth,
         min: minW,
         max: maxW
       });
-      return Math.max(0, clampedW - padX);
+      return Math.max(0, clampedW2 - padX);
     }
     if (maxW !== void 0) {
       const effectiveMax = minW !== void 0 && minW > maxW ? minW : maxW;
       return Math.max(0, effectiveMax - padX);
     }
-    if ((_a = this.parentUI) == null ? void 0 : _a.isBlock) {
-      const parent = this.parentUI;
-      if (!parent.isGridLayout()) {
-        const parentDir = parent.getContentDirection();
-        const isParentColumn = parentDir === ContentDirection.COLUMN || parentDir === ContentDirection.COLUMN_REVERSE;
-        if (isParentColumn) {
-          const parentAvailW = parent.resolveAvailableInlineWidth();
-          if (Number.isFinite(parentAvailW)) {
-            const margin = this.getResolvedMargin();
-            const bounded = Math.max(
-              0,
-              parentAvailW - margin.left - margin.right
-            );
-            const clampedW = minW !== void 0 && bounded < minW ? minW : bounded;
-            return Math.max(0, clampedW - padX);
-          }
-        }
-      }
+    if (!((_a = this.parentUI) == null ? void 0 : _a.isBlock)) {
+      return Number.POSITIVE_INFINITY;
     }
-    return Number.POSITIVE_INFINITY;
+    const parent = this.parentUI;
+    const parentDir = parent.getContentDirection();
+    const isParentFlexColumn = !parent.isGridLayout() && (parentDir === ContentDirection.COLUMN || parentDir === ContentDirection.COLUMN_REVERSE);
+    if (!isParentFlexColumn) {
+      return Number.POSITIVE_INFINITY;
+    }
+    const parentAvailW = parent.resolveAvailableInlineWidth();
+    if (!Number.isFinite(parentAvailW)) {
+      return Number.POSITIVE_INFINITY;
+    }
+    const margin = this.getResolvedMargin();
+    const bounded = Math.max(0, parentAvailW - margin.left - margin.right);
+    const clampedW = minW !== void 0 && bounded < minW ? minW : bounded;
+    return Math.max(0, clampedW - padX);
   }
   measureHomogeneousInlineSize() {
     const inlineChildren = this.childrenInlines;
@@ -10771,4 +10768,4 @@ export {
   JustifyContent as y,
   TextAlign as z
 };
-//# sourceMappingURL=keyboard-DsqUnKYt.js.map
+//# sourceMappingURL=keyboard-Bsc3xP6b.js.map
