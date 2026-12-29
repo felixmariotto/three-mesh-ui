@@ -1812,6 +1812,7 @@ function applyTextAlign(params) {
     }
   }
 }
+const LINE_BREAK_EPSILON = 1e-6;
 function collapseWhitespaceOnString(rawText, whiteSpace) {
   if (whiteSpace === Whitespace.NOWRAP || whiteSpace === Whitespace.NORMAL) {
     return rawText.replace(/[ \t\n]+/g, " ");
@@ -1830,30 +1831,33 @@ function newlineBreakability(whiteSpace) {
 function distanceToNextBreak(params) {
   const { children, startChildIndex, startGlyphIndex, innerWidth } = params;
   let distance = 0;
+  let visualEnd = 0;
   for (let c = startChildIndex; c < children.length; c++) {
     const child = children[c];
     if (!child.inlines) {
       continue;
     }
     if (c > startChildIndex && child.isInlineBlock) {
-      return distance;
+      return visualEnd;
     }
     const letterSpacing = child.isText ? child.letterSpacing * child.fontSize : 0;
     const firstIndex = c === startChildIndex ? startGlyphIndex : 0;
     for (let i = firstIndex; i < child.inlines.length; i++) {
       const inline = child.inlines[i];
       if (inline.lineBreak) {
-        return distance;
+        return visualEnd;
       }
+      const xoffset = inline.xoffset ?? 0;
       const xadvance = inline.xadvance ?? inline.width;
       const kerning = inline.kerning ?? 0;
+      visualEnd = distance + xoffset + kerning + inline.width;
       distance += xadvance + kerning + letterSpacing;
-      if (distance > innerWidth) {
-        return distance;
+      if (visualEnd > innerWidth + LINE_BREAK_EPSILON) {
+        return visualEnd;
       }
     }
   }
-  return distance;
+  return visualEnd;
 }
 function shouldBreak(params) {
   const {
@@ -1883,8 +1887,7 @@ function shouldBreak(params) {
   }
   const kerning = inline.kerning ?? 0;
   const xoffset = inline.xoffset ?? 0;
-  const xadvance = inline.xadvance ?? inline.width;
-  if (lastInlineOffset + xadvance + xoffset + kerning > innerWidth) {
+  if (lastInlineOffset > 0 && lastInlineOffset + xoffset + kerning + inline.width > innerWidth + LINE_BREAK_EPSILON) {
     return true;
   }
   if (child.isInlineBlock || lastInlineOffset <= 0) {
@@ -1900,7 +1903,7 @@ function shouldBreak(params) {
     startGlyphIndex: glyphIndex,
     innerWidth
   });
-  return lastInlineOffset + nextBreak > innerWidth;
+  return lastInlineOffset + nextBreak > innerWidth + LINE_BREAK_EPSILON;
 }
 function collapseLeftInlines(inlines, targetInline) {
   if (!targetInline) {
@@ -1995,6 +1998,8 @@ function computeInlineLines(params) {
   const { innerWidth, interLine, whiteSpace, children } = params;
   const lines = createLinesResult(interLine);
   let lastInlineOffset = 0;
+  let lineFirstOffsetX = 0;
+  let lineHasNonWhitespace = false;
   let prevInline;
   let prevBreakOn = "";
   let prevIsInlineBlock = false;
@@ -2009,11 +2014,12 @@ function computeInlineLines(params) {
       const kerning = inline.kerning ?? 0;
       const xoffset = inline.xoffset ?? 0;
       const xadvance = inline.xadvance ?? inline.width;
+      const effectiveOffset = lineHasNonWhitespace ? Math.max(0, lastInlineOffset - lineFirstOffsetX) : 0;
       const mustBreak = shouldBreak({
         children,
         childIndex,
         glyphIndex: i,
-        lastInlineOffset,
+        lastInlineOffset: effectiveOffset,
         innerWidth,
         prevInline,
         prevBreakOn,
@@ -2024,10 +2030,16 @@ function computeInlineLines(params) {
         nextLine.push(inline);
         lines.push(nextLine);
         inline.offsetX = xoffset;
+        lineHasNonWhitespace = inline.width > 0;
+        lineFirstOffsetX = lineHasNonWhitespace ? xoffset : 0;
         lastInlineOffset = inline.width === 0 ? 0 : xadvance + letterSpacing;
       } else {
         lines[lines.length - 1].push(inline);
         inline.offsetX = lastInlineOffset + xoffset + kerning;
+        if (!lineHasNonWhitespace && inline.width > 0) {
+          lineHasNonWhitespace = true;
+          lineFirstOffsetX = inline.offsetX;
+        }
         lastInlineOffset = lastInlineOffset + xadvance + kerning + letterSpacing;
       }
       prevInline = inline;
@@ -5177,6 +5189,7 @@ class Block extends UINode {
     return Number.POSITIVE_INFINITY;
   }
   resolveAvailableInlineWidth() {
+    var _a;
     const pad = this.getResolvedPadding();
     const padX = pad.left + pad.right;
     const localWidth = this.styles.getLocal("width");
@@ -5193,6 +5206,25 @@ class Block extends UINode {
     if (maxW !== void 0) {
       const effectiveMax = minW !== void 0 && minW > maxW ? minW : maxW;
       return Math.max(0, effectiveMax - padX);
+    }
+    if ((_a = this.parentUI) == null ? void 0 : _a.isBlock) {
+      const parent = this.parentUI;
+      if (!parent.isGridLayout()) {
+        const parentDir = parent.getContentDirection();
+        const isParentColumn = parentDir === ContentDirection.COLUMN || parentDir === ContentDirection.COLUMN_REVERSE;
+        if (isParentColumn) {
+          const parentAvailW = parent.resolveAvailableInlineWidth();
+          if (Number.isFinite(parentAvailW)) {
+            const margin = this.getResolvedMargin();
+            const bounded = Math.max(
+              0,
+              parentAvailW - margin.left - margin.right
+            );
+            const clampedW = minW !== void 0 && bounded < minW ? minW : bounded;
+            return Math.max(0, clampedW - padX);
+          }
+        }
+      }
     }
     return Number.POSITIVE_INFINITY;
   }
@@ -10739,4 +10771,4 @@ export {
   JustifyContent as y,
   TextAlign as z
 };
-//# sourceMappingURL=keyboard-DeZUpe4N.js.map
+//# sourceMappingURL=keyboard-DsqUnKYt.js.map

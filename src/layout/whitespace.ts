@@ -7,6 +7,8 @@ import {
 } from './constants'
 import type { InlineChildSource, InlineGlyph } from './types'
 
+const LINE_BREAK_EPSILON = 1e-6
+
 export interface ShouldBreakParams {
   readonly children: readonly InlineChildSource[]
   readonly childIndex: number
@@ -59,6 +61,7 @@ function distanceToNextBreak(params: {
   const { children, startChildIndex, startGlyphIndex, innerWidth } = params
 
   let distance = 0
+  let visualEnd = 0
 
   for (let c = startChildIndex; c < children.length; c++) {
     const child = children[c]
@@ -68,7 +71,7 @@ function distanceToNextBreak(params: {
     }
 
     if (c > startChildIndex && child.isInlineBlock) {
-      return distance
+      return visualEnd
     }
 
     const letterSpacing = child.isText
@@ -80,21 +83,23 @@ function distanceToNextBreak(params: {
       const inline = child.inlines[i]
 
       if (inline.lineBreak) {
-        return distance
+        return visualEnd
       }
 
+      const xoffset = inline.xoffset ?? 0
       const xadvance = inline.xadvance ?? inline.width
       const kerning = inline.kerning ?? 0
 
+      visualEnd = distance + xoffset + kerning + inline.width
       distance += xadvance + kerning + letterSpacing
 
-      if (distance > innerWidth) {
-        return distance
+      if (visualEnd > innerWidth + LINE_BREAK_EPSILON) {
+        return visualEnd
       }
     }
   }
 
-  return distance
+  return visualEnd
 }
 
 export function shouldBreak(params: ShouldBreakParams): boolean {
@@ -131,9 +136,12 @@ export function shouldBreak(params: ShouldBreakParams): boolean {
 
   const kerning = inline.kerning ?? 0
   const xoffset = inline.xoffset ?? 0
-  const xadvance = inline.xadvance ?? inline.width
 
-  if (lastInlineOffset + xadvance + xoffset + kerning > innerWidth) {
+  if (
+    lastInlineOffset > 0
+    && lastInlineOffset + xoffset + kerning + inline.width
+      > innerWidth + LINE_BREAK_EPSILON
+  ) {
     return true
   }
 
@@ -156,7 +164,7 @@ export function shouldBreak(params: ShouldBreakParams): boolean {
     innerWidth,
   })
 
-  return lastInlineOffset + nextBreak > innerWidth
+  return lastInlineOffset + nextBreak > innerWidth + LINE_BREAK_EPSILON
 }
 
 function collapseLeftInlines(

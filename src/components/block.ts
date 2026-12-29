@@ -870,7 +870,34 @@ export class Block extends UINode {
       return Math.max(0, effectiveMax - padX)
     }
 
-    return Number.POSITIVE_INFINITY
+    if (!this.parentUI?.isBlock) {
+      return Number.POSITIVE_INFINITY
+    }
+
+    const parent = this.parentUI as Block
+    const parentDir = parent.getContentDirection()
+    const isParentFlexColumn =
+      !parent.isGridLayout()
+      && (
+        parentDir === ContentDirection.COLUMN
+        || parentDir === ContentDirection.COLUMN_REVERSE
+      )
+
+    if (!isParentFlexColumn) {
+      return Number.POSITIVE_INFINITY
+    }
+
+    const parentAvailW = parent.resolveAvailableInlineWidth()
+
+    if (!Number.isFinite(parentAvailW)) {
+      return Number.POSITIVE_INFINITY
+    }
+
+    const margin = this.getResolvedMargin()
+    const bounded = Math.max(0, parentAvailW - margin.left - margin.right)
+    const clampedW = minW !== undefined && bounded < minW ? minW : bounded
+
+    return Math.max(0, clampedW - padX)
   }
 
   private measureHomogeneousInlineSize(): {

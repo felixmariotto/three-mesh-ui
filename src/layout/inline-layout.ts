@@ -90,6 +90,8 @@ export function computeInlineLines(
   const lines = createLinesResult(interLine)
 
   let lastInlineOffset = 0
+  let lineFirstOffsetX = 0
+  let lineHasNonWhitespace = false
   let prevInline: InlineGlyph | undefined
   let prevBreakOn = ''
   let prevIsInlineBlock = false
@@ -110,11 +112,15 @@ export function computeInlineLines(
       const kerning = inline.kerning ?? 0
       const xoffset = inline.xoffset ?? 0
       const xadvance = inline.xadvance ?? inline.width
+      const effectiveOffset =
+        lineHasNonWhitespace
+          ? Math.max(0, lastInlineOffset - lineFirstOffsetX)
+          : 0
       const mustBreak = shouldBreak({
         children,
         childIndex,
         glyphIndex: i,
-        lastInlineOffset,
+        lastInlineOffset: effectiveOffset,
         innerWidth,
         prevInline,
         prevBreakOn,
@@ -127,10 +133,18 @@ export function computeInlineLines(
         nextLine.push(inline)
         lines.push(nextLine)
         inline.offsetX = xoffset
+        lineHasNonWhitespace = inline.width > 0
+        lineFirstOffsetX = lineHasNonWhitespace ? xoffset : 0
         lastInlineOffset = inline.width === 0 ? 0 : xadvance + letterSpacing
       } else {
         lines[lines.length - 1].push(inline)
         inline.offsetX = lastInlineOffset + xoffset + kerning
+
+        if (!lineHasNonWhitespace && inline.width > 0) {
+          lineHasNonWhitespace = true
+          lineFirstOffsetX = inline.offsetX
+        }
+
         lastInlineOffset = lastInlineOffset + xadvance + kerning + letterSpacing
       }
 

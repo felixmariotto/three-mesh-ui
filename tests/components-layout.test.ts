@@ -1355,4 +1355,86 @@ describe('Block, InlineBlock, Text and layout lifecycle', () => {
     stretchRow.dispose()
     mixedWrap.dispose()
   })
+
+  it('grows auto-height column parent around flexWrap child and keeps auto-width text chips single-line', () => {
+    const context = createUIContext()
+    const texture = new Texture()
+
+    context.fonts.addFont({
+      name: 'WrapFixFont',
+      json: robotoJson as unknown as FontJson,
+      texture,
+    })
+
+    const panel = new Block({
+      context,
+      width: 1.45,
+      padding: 0.06,
+      gap: 0.05,
+      contentDirection: 'column',
+      alignItems: 'stretch',
+      fontFamily: 'WrapFixFont',
+      fontTexture: texture,
+      fontSize: 0.045,
+    })
+    const title = new Block({
+      context,
+      padding: [0.03, 0.06],
+    })
+
+    title.add(new Text({ context, content: 'flexWrap + Hug Content' }))
+
+    const chipGrid = new Block({
+      context,
+      padding: 0.04,
+      gap: 0.03,
+      contentDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'start',
+      alignItems: 'center',
+    })
+    const labels = [
+      'WebXR',
+      'Flexbox',
+      'Auto-Sizing',
+      'minWidth',
+      'maxWidth',
+      'flexWrap',
+      'alignSelf',
+      'InlineBlock',
+      'Zero-Alloc',
+    ]
+    const chips: Block[] = []
+
+    for (const label of labels) {
+      const chip = new Block({
+        context,
+        padding: [0.025, 0.055],
+        minWidth: 0.22,
+        justifyContent: 'center',
+      })
+
+      chip.add(new Text({ context, content: label }))
+      chipGrid.add(chip)
+      chips.push(chip)
+    }
+
+    panel.add(title, chipGrid)
+    context.update()
+
+    // Bug 2: No auto-sized chip should spuriously break onto 2 lines
+    for (const chip of chips) {
+      expect(chip.lines?.length).toBe(1)
+    }
+
+    // Bug 1: chipGrid wraps into >= 2 rows and both chipGrid & panel fit them
+    const singleChipHeight = chips[0].getHeight()
+
+    expect(chipGrid.getHeight()).toBeGreaterThan(singleChipHeight * 2)
+    expect(panel.getHeight()).toBeGreaterThan(
+      title.getHeight() + chipGrid.getHeight(),
+    )
+
+    panel.dispose()
+  })
 })
