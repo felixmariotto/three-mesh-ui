@@ -10,7 +10,7 @@ Minimalist TypeScript library for building 3D and WebXR user interfaces on top o
 
 - **Zero runtime dependencies** (only `three >= 0.160.0` as a peer dependency).
 - **Pure ES Modules** with strict TypeScript declarations (`.d.ts`) and a tree-shakeable `three-vr-ui/keyboard` subpath export.
-- **3D Flexbox Layout:** Two-pass $O(N)$ layout engine with `contentDirection`, `justifyContent`, `alignItems`, `alignSelf`, `flexWrap`, `flexGrow`/`flexShrink`, `min`/`max` constraints, intrinsic auto-sizing (*Hug Content*), `gap`, CSS-style per-side `padding`/`margin` tuples, and `InlineBlock` (`verticalAlign`, `margin`).
+- **3D Flexbox & 2D Grid Layout:** Two-pass $O(N)$ layout engine supporting both Flexbox (`contentDirection`, `justifyContent`, `alignItems`, `alignSelf`, `flexWrap`, `flexGrow`/`flexShrink`) and 2D Grid (`display: 'grid'`, typed fixed/`auto`/`fr`/`minmax` tracks, `gridColumn`/`gridRow` placement & spans, `rowGap`/`columnGap`, `justifyItems`/`justifySelf`/`alignContent`), plus `min`/`max` constraints, intrinsic auto-sizing (*Hug Content*), per-side `padding`/`margin` tuples, and `InlineBlock` (`verticalAlign`, `margin`).
 - **Coplanar Depth Layering (`DEFAULT_OFFSET = 0`):** Zero text/background parallax and no *z-fighting* via depth-layered `polygonOffset` and hierarchical `renderOrder`.
 - **GPU & GC Optimizations:** Shared singleton `Frame` geometry, single-pass `TypedArray` MSDF text generation, and in-place `Mesh`/`BufferAttribute` reuse for dynamic text.
 - **Three.js `r152+` Color Management:** Accurate sRGB output (`#include <colorspace_fragment>`) for colors, gradients, borders, and textures.
@@ -98,7 +98,7 @@ renderer.setAnimationLoop(() => {
 | --- | --- |
 | [Documentation Index](./docs/index.md) | Overview and reading paths for `three-vr-ui` |
 | [Getting Started](./docs/getting-started.md) | Installation, first 3D panel, MSDF fonts, and render loop |
-| [Layout & Styling](./docs/layout-and-styling.md) | 3D Flexbox, `gap`, spacing tuples, inline flow, clipping, gradients, `side`, coplanar layering, and sRGB color |
+| [Layout & Styling](./docs/layout-and-styling.md) | 3D Flexbox, 2D Grid (`display: 'grid'`), `gap`/`rowGap`/`columnGap`, spacing tuples, inline flow, clipping, gradients, `side`, coplanar layering, and sRGB color |
 | [Interactivity & States](./docs/interactivity-and-states.md) | Component states, `Easings` transitions, `InteractionManager` (Desktop/WebXR), and `Keyboard` |
 | [Analog VR Demos](./docs/analog-vr-demos.md) | Reusable Cardboard / mobile stereo rig (barrel distortion, gyroscope, dwell/tap gaze, calibration) and `analog_vr_showcase` |
 | [Architecture & Extensibility](./docs/architecture-and-extensibility.md) | `UIContext`, `DirtyFlag` scheduler, GPU/GC design, custom `TextRenderer`, and custom `KeymapRegistry` |
@@ -120,8 +120,7 @@ This package ships agent-ready documentation directly inside the repo and npm ta
 
 ```bash
 pnpm install        # Install dependencies
-pnpm dev            # Start Vite dev server with all 26 interactive examples
-pnpm dev            # Start Vite dev server (HTTPS) with all 27 interactive examples
+pnpm dev            # Start Vite dev server (HTTPS) with all 29 interactive examples
 pnpm test           # Run Vitest unit and integration test suite
 pnpm test:watch     # Run Vitest in watch mode
 pnpm typecheck      # Run strict TypeScript check (tsc --noEmit)
@@ -131,6 +130,19 @@ pnpm build          # Build ESM library (build/) + .d.ts declarations (build/typ
 pnpm build-site     # Build static examples site (dist/)
 pnpm preview        # Preview the built examples site
 ```
+
+---
+
+## Reporting Bugs & Feature Requests
+
+Found a layout issue, rendering glitch, or have an idea for a new feature? Please open an issue on [GitHub Issues](https://github.com/maochoa31415/three-vr-ui/issues).
+
+When reporting a bug, including the following helps us diagnose and fix it quickly:
+
+- **`three-vr-ui` and `three` versions** (plus Node.js version if it is a build/type issue).
+- **Environment:** Browser / OS, or WebXR headset / mobile device.
+- **Minimal reproduction:** The smallest `Block`/`Text` configuration that reproduces the issue (or the name of an example demo).
+- **Expected vs. actual behavior:** A brief description and, for visual/layout bugs, a screenshot.
 
 ---
 
